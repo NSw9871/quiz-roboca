@@ -176,14 +176,14 @@ html[data-still] #sk *,html[data-still] #app *{animation-delay:-2.4s!important}
 </head>
 <body>
 
-<div id="app" data-level="1" data-topic="pos"><div class="wrap" id="screen"></div></div>
+<div id="app" data-level="1" data-topic="g7"><div class="wrap" id="screen"></div></div>
 <div id="sheetroot"></div>
 <div id="toastroot"></div>
 <script src="avatar-custom.js?v=vkq1_20261227_v2"></script>
 <script>
 /* ============================================================
    퀴즈로보카
-   4수준(기본·중급·고급·최고급) × 9과목 + 스페셜
+   7·8·9학년 어휘 (교재 회차 통합)
    색은 palette.css 의 [data-level][data-topic] 토큰을 그대로 쓴다.
    ============================================================ */
 var MF = window.KGV2_MANIFEST;
@@ -211,7 +211,7 @@ function addXP(n){ store.set(K.xp, xp() + n); }
 /* ---------- 겨울 베타: 오늘의 퀘스트 (공용 순위표 XP와 별도) ---------- */
 var KQ_KEY = "vkq_v1.v1.winter.dailyQuest", KQ_MS = 10 * 60 * 1000;
 var KQ_GOALS = [5, 2, 1], KQ_RATES = [1.5, 2, 3];
-var KQ_LABELS = ["서로 다른 일반형 문제 5개 맞히기", "서로 다른 퀴즈 회차 2개 끝내기", "특수 유형 퀴즈 한 회차 끝내기"];
+var KQ_LABELS = ["서로 다른 문제 5개 맞히기", "서로 다른 퀴즈 회차 2개 끝내기", "특수 유형 퀴즈 한 회차 끝내기"];
 var KQ_COLORS = ["#3b82c8", "#9a5cca", "#d46a43"];
 var KQ_GIFT = "M24,16v10c0,0.6-0.4,1-1,1H7c-0.6,0-1-0.4-1-1V16h8v9h2v-9H24z M14,9H5c-0.6,0-1,0.4-1,1v3c0,0.6,0.4,1,1,1h9V9  z M25,9h-9v5h9c0.6,0,1-0.4,1-1v-3C26,9.4,25.6,9,25,9z M22.1,7.9l0.1-0.4c0.4-1,0.3-2.2-0.3-3.1C21.3,3.5,20.2,3,19.1,3  c-1.4,0-2.6,0.8-3.1,2.1l-2,4.9H19C20.3,10,21.6,9.2,22.1,7.9z M17.9,5.8C18.1,5.3,18.6,5,19.1,5c0.4,0,0.8,0.2,1.1,0.6  c0.2,0.4,0.3,0.8,0.1,1.2l-0.1,0.4C20,7.7,19.5,8,19,8h-2L17.9,5.8z M14,5.1C13.5,3.8,12.2,3,10.9,3C9.8,3,8.7,3.5,8.1,4.5  C7.5,5.4,7.4,6.5,7.8,7.6l0.1,0.4C8.4,9.2,9.7,10,11,10h4.9L14,5.1z M12.1,5.8L13,8h-2c-0.5,0-1-0.3-1.2-0.8L9.6,6.8  C9.5,6.4,9.5,5.9,9.8,5.6C10,5.2,10.4,5,10.9,5C11.4,5,11.9,5.3,12.1,5.8z";
 var kqFrom = null, kqMapY = 0;
@@ -308,7 +308,7 @@ function renderWinterQuest(){
        KQ_RATES[i] + '배 · ' + (i === 2 ? (done ? "예약 완료" : "다음 날 첫 접속") : done ? "지급 완료" : "완료 즉시") + '</small></div>' + kqGift(i, done) + '</div>';
     }).join("") +
     '<p class="kq-pending">' + (s.pending ? "3배 선물 예약됨 · 다음 학습일에 다시 열면 시작돼요." : "세 번째 3배 선물은 다음 학습일 첫 접속부터 시작돼요.") + '</p>' +
-    '<p class="kq-note"><strong>나의 XP: ' + (xp() + s.extra) + '</strong> (기본 ' + xp() + ' · 퀘스트 보너스 ' + s.extra + ')<br>보상은 받은 뒤 10분 동안 문법 퀴즈의 정답·회차 완료 XP에 적용돼요. 겹치면 가장 큰 배율만 적용하고, 보너스 XP는 이 기기에만 저장되며 순위표에는 기본 XP만 반영돼요.<br>' +
+    '<p class="kq-note"><strong>나의 XP: ' + (xp() + s.extra) + '</strong> (기본 ' + xp() + ' · 퀘스트 보너스 ' + s.extra + ')<br>보상은 받은 뒤 10분 동안 퀴즈로보카 정답·회차 완료 XP에 적용돼요. 겹치면 가장 큰 배율만 적용하고, 보너스 XP는 이 기기에만 저장되며 순위표에는 기본 XP만 반영돼요.<br>' +
     '선물상자: <a href="https://www.svgrepo.com/svg/424665/gift-present-box" rel="noopener noreferrer" target="_blank">SVG Repo</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener noreferrer" target="_blank">CC0</a> (색상 수정)</p></section></div>';
 }
 function kqRefresh(){
@@ -563,7 +563,7 @@ var COURSES = [
   { id: "g8", name: "8학년", icon: "8", c: "#1CA7EC", d: "#127FB5" },
   { id: "g9", name: "9학년", icon: "9", c: "#9B5DE5", d: "#7440B8" }
 ];
-function courseNow(){ var c = store.get("vkq_v1.v1.course", "pos"); for(var i = 0; i < COURSES.length; i++) if(COURSES[i].id === c && (c === "pos" || courseSeq(c).length)) return c; return "pos"; }
+function courseNow(){ var c = store.get("vkq_v1.v1.course", "g7"); for(var i = 0; i < COURSES.length; i++) if(COURSES[i].id === c && courseSeq(c).length) return c; return "g7"; }
 function courseInfo(id){ for(var i = 0; i < COURSES.length; i++) if(COURSES[i].id === id) return COURSES[i]; return COURSES[0]; }
 function courseSeq(topic){ var out = []; MF.levels.forEach(function(L){ stagesOf(L.id, topic).forEach(function(s){ if(s.status === "ready") out.push(s); }); }); return out; }
 function prevInCourse(m){
@@ -703,6 +703,9 @@ function tl(level, topic){ /* 테마 속성 문자열 */ return ' data-level="' 
 /* ---------- 팩 불러오기 ---------- */
 function indexPack(key){
   (PACKS[key] || []).forEach(function(st){
+    /* 팩의 단계에는 매니페스트에만 있는 status·sp·counts가 없어서, 그대로 덮으면 열린 회차가 잠김으로 보인다. 매니페스트 값을 이어받는다 */
+    var meta = STAGE_BY_ID[st.id];
+    if(meta){ if(st.status == null) st.status = meta.status; if(st.sp == null) st.sp = meta.sp; if(st.counts == null) st.counts = meta.counts; }
     STAGE_FULL[st.id] = st;
     [st.items, st.silver, st.gold].forEach(function(arr){
       (arr || []).forEach(function(it){ var story = it.type === "dialog" && window.KGV2_DIALOG_STORIES && window.KGV2_DIALOG_STORIES[it.id]; if(story) Object.assign(it, story); var example = window.KGV2_QUIZ_EXAMPLES && window.KGV2_QUIZ_EXAMPLES[it.id]; if(example) Object.assign(it, example); ITEM_BY_ID[it.id] = it; it._sid = st.id; });
@@ -748,7 +751,7 @@ function loadAudioPack(stageId, cb){
 
 /* ---------- 화면 상태 ---------- */
 var state = {
-  view: "home", level: 1, topic: "pos",   /* 유저 배포판: 첫 화면은 홈 탭. 학습 길은 탭·과목 카드로 간다 */
+  view: "home", level: 1, topic: "g7",   /* 유저 배포판: 첫 화면은 홈 탭. 학습 길은 탭·과목 카드로 간다 */
   sheet: null,            /* {type:"stage", id} | {type:"mg"} */
   resultCtx: null,
   confirmReset: false
@@ -848,8 +851,8 @@ function renderHome(){
   html += '<div class="home-hero">' +
     '<div class="k">7·8·9학년 어휘 학습</div>' +
     '<h1>퀴즈로보카</h1>' +
-    '<p>기본 → 중급 → 고급 → 최고급 4수준 × 9과목(품사·형태소·문장성분·음운·단어·문장 구조·문장 표현·중세 국어·맞춤법)</p>' +
-    '<div class="tally"><span>⚡ XP ' + xp() + '</span><span>📘 완료 ' + totalDone + '/' + (MF.stages || []).length + '단계</span><span>✏️ 문항 ' + (MF.counts ? MF.counts.items : 0) + '개</span><span>🎮 미니게임 5종</span></div>' +
+    '<p>7·8·9학년 교재 어휘를 회차별로 묶어, 탭마다 8문항씩 풀어요. 모든 어휘가 2가지 유형으로 출제되고, 오답 후보 9개에서 선지가 랜덤으로 섞여요.</p>' +
+    '<div class="tally"><span>⚡ XP ' + xp() + '</span><span>📘 완료 ' + totalDone + '/' + (MF.stages || []).length + '단계</span><span>✏️ 문항 ' + (MF.counts ? MF.counts.items : 0) + '개</span></div>' +
   '</div>';
 
   html += avatarHomeCardHTML();
@@ -885,14 +888,14 @@ function renderHome(){
     '<button class="btn ghost" data-act="reset-all">' + (state.confirmReset ? "정말 지울까요? 한 번 더 누르기" : "기록 지우기") + '</button>' +
   '</div>';
 
-  html += '<p class="home-note">수준마다 <b>9과목 각 10단계(90단계)</b>와 과목 구간마다 놓인 <b>스페셜 48단계</b>, 모두 <b>138단계</b>가 있어요(4수준 합계 ' + (MF.stages || []).length + '단계). ' +
-    '품사·형태소·문장성분 핵심 30단계 중 24단계(80%)를 완료하면 다음 수준이 열립니다.</p>';
+  html += '<p class="home-note">7학년 45회차 · 8학년 45회차 · 9학년 43회차, 모두 <b>' + (MF.stages || []).length + '회차</b>예요. ' +
+    '탭마다 정답률 80% 이상이면 다음 탭이 열립니다.</p>';
   html += '</div>';
   return html;
 }
 
 /* ============================================================
-   지도 — 한 수준의 34단계 (품사10 → 형태소10 → 문장성분10 → 스페셜4)
+   지도 — 학년별 어휘 길
    ============================================================ */
 /* Future format placements are display-only; never insert these into MF.stages. */
 var WINTER_MAP_FORMATS = [
@@ -937,7 +940,7 @@ function renderMap(){
 
   var html = '<div class="wrap">';
   html += courseBarHTML();
-  html += '<div class="kq-launch">' + kqEntryHTML() + '<p>' + courseInfo(COURSE).name + ' 과목 길이에요. 기본에서 최고급까지 한 길로 이어지고, 위에서 과목을 바꿀 수 있어요.</p></div>';
+  html += '<div class="kq-launch">' + kqEntryHTML() + '<p>' + courseInfo(COURSE).name + ' 어휘 길이에요. 위에서 학년을 바꿀 수 있어요.</p></div>';
   html += '<div class="progrow"><span>' + courseInfo(COURSE).name + ' 진행</span><div class="progbar"><i style="width:' + Math.round(doneAll / Math.max(1, all.length) * 100) + '%"></i></div><b>' + doneAll + '/' + all.length + '</b></div>';
 
   /* 한 줄로 이어지는 길 — 수준·주제 구간이 바뀔 때마다 배경색과 아이콘 색이 바뀐다 */
@@ -1021,7 +1024,7 @@ function renderMap(){
     '<button class="btn primary" data-act="open-mg" data-game="">🎮 미니게임</button>' +
     '<button class="btn ghost" data-act="reset-all">' + (state.confirmReset ? "정말 지울까요? 한 번 더" : "기록 지우기") + '</button>' +
   '</div>';
-  html += '<p class="footnote">길은 기본 품사에서 최고급 스페셜까지 한 줄로 이어지고, 구간이 바뀔 때마다 색이 <b>빨 주 노 초 파 남 보</b> 순서로 바뀌어요. 버튼은 처음엔 옅은 파스텔색이고, 1회차를 마치면 진한 색, 2회차를 마치면 은색, 3회차까지 마치면 금색(👑)이 돼요.</p>';
+  html += '<p class="footnote">길은 한 줄로 이어지고, 구간이 바뀔 때마다 색이 <b>빨 주 노 초 파 남 보</b> 순서로 바뀌어요. 버튼은 처음엔 옅은 파스텔색이고, 1회차를 마치면 진한 색, 2회차를 마치면 은색, 3회차까지 마치면 금색(👑)이 돼요.</p>';
   html += '</div>';
   return html;
 }
@@ -1059,14 +1062,13 @@ function renderStageSheet(st){
     ], foot: "" };
   }
   else if(st.sp === "write" && !(st.items || []).some(function(it){ return it.vocabKind; })){
-    html += '<p class="hint">현재는 기존 문법 연습이에요. 고사성어·격언·한자어·순우리말 퀴즈는 준비 중이에요.</p>';
   }
   html += '<div class="ccard"><div class="k">30초 개념 카드</div><h3>' + esc(c.head || "") + '</h3>' +
     (c.blocks || []).map(function(b){ return '<div class="blk"><b>' + esc(b.b) + '</b><p>' + esc(b.p) + '</p></div>'; }).join("") +
     (c.foot ? '<div class="foot">' + esc(c.foot) + '</div>' : '') + '</div>';
 
   if(st.status === "soon"){
-    html += '<div class="soonbox">🧩 <b>준비 중인 단계예요.</b> 이 단계의 문항은 2차 업데이트에서 채워집니다. 지금은 기본(L1)의 품사·형태소·문장성분 30단계와 품사 중급·고급·최고급을 풀어 보세요.</div>';
+    html += '<div class="soonbox">🧩 <b>준비 중인 단계예요.</b> 이 단계의 문항은 다음 업데이트에서 채워집니다.</div>';
   } else if(!open){
     html += '<div class="soonbox">🔒 <b>아직 잠긴 단계예요.</b> 앞 단계를 완료하면 바로 풀 수 있어요.</div>';
   }
@@ -1376,7 +1378,7 @@ function renderStack(it, answered){
   }).join("");
   return '<div class="stk-ui">' +
     '<div class="stk-bar"><span class="stk-count">' + (idx + 1) + ' / ' + d.cards.length + '</span><div class="stk-dots">' + dots + '</div><span>맞힘 ' + (d.results.filter(function(r){ return r.ok; }).length) + '</span></div>' +
-    '<div class="stk-deck">' + stkUnders(d.cards.length - idx - 1) + '<article class="stk-card"><div><span class="stk-cno">' + pad2(idx + 1) + '</span><span class="stk-cq">' + esc(it.prompt || "이 단어의 품사는?") + '</span></div>' +
+    '<div class="stk-deck">' + stkUnders(d.cards.length - idx - 1) + '<article class="stk-card"><div><span class="stk-cno">' + pad2(idx + 1) + '</span><span class="stk-cq">' + esc(it.prompt || "이 어휘의 분류는?") + '</span></div>' +
       (stkIsPlaceholder(c)
         ? '<div class="stk-cword stk-cword-ex" role="text" aria-label="' + esc(stkPlain(c.ex)) + '">' + rich(c.ex) + '</div></article>'
         : '<div class="stk-cword">' + esc(c.word) + '</div><div class="stk-cex">' + rich(c.ex) + '</div></article>') + '</div>' +
@@ -1493,7 +1495,7 @@ function radioBoxHTML(it, answered){
     segs += '<div class="rd-seg' + (k === run.i ? " cur" : " prev") + '"><div class="rd-seghead"><span>' + (k + 1) + '구간</span><span>' + esc(ri.title || "") + '</span>' + (k === run.i ? '<span style="margin-left:auto">지금</span>' : '') + '</div>' + lines + '</div>';
   }
   return '<div class="radio' + (radio.playing ? " playing" : "") + '" id="radioBox" data-radio-id="' + it.id + '">' +
-    '<div class="rd-top"><span class="rd-live"><i></i>ON AIR</span><span>' + esc(it.station || "국어문법 FM 92.6") + '</span><span style="margin-left:auto">' + (run.i + 1) + ' / ' + run.len + '</span></div>' +
+    '<div class="rd-top"><span class="rd-live"><i></i>ON AIR</span><span>' + esc(it.station || "퀴즈로보카 FM 92.6") + '</span><span style="margin-left:auto">' + (run.i + 1) + ' / ' + run.len + '</span></div>' +
     '<div class="rd-title">' + esc(it.title || "") + '</div>' +
     '<div class="rd-wave" aria-hidden="true">' + bars + '</div>' +
     '<div class="rd-ctrl">' +
@@ -1631,7 +1633,7 @@ function checkWrite(it, text){
     if(!ok && key && reqPos){
       var gp = posOfWordKey(key);
       if(gp && gp !== reqPos) note = "'" + t + "'은/는 " + gp + "이에요. 이 자리에는 '" + reqPos + "'가 와야 해요.";
-      else note = "뜻과 품사 조건을 다시 확인해 보세요. (" + reqPos + " 자리)";
+      else note = "뜻과 조건을 다시 확인해 보세요. (" + reqPos + " 자리)";
     }
     return { ok: ok, flags: it.mode === "cloze" ? [ok, ok] : [ok], lenOk: true, text: t, note: note };
   }
@@ -1678,7 +1680,7 @@ function writeNoteHTML(it, answered){
 function writeHintHTML(it){
   if(it.mode !== "cloze" || !it.hint) return "";
   return '<p class="wr-hintrow"><b class="wr-hint">의미 힌트</b> ' + rich(it.hint) +
-    (!it.vocabKind && it.pos ? ' <span class="wr-pos">품사 · ' + esc(it.pos) + '</span>' : '') + '</p>';
+    (!it.vocabKind && it.pos ? ' <span class="wr-pos">' + esc(it.pos) + '</span>' : '') + '</p>';
 }
 function writeAskInnerHTML(it, answered){
   var text = (run.draft && run.draft.text) ? run.draft.text : "";
@@ -1696,7 +1698,7 @@ function writeAskInnerHTML(it, answered){
   return '<ul class="wr-conds">' + conds + '</ul>' +
     '<textarea class="wr-in" data-write-input rows="' + (it.mode === "sentence" ? 3 : 2) + '" placeholder="' + esc(it.placeholder || (it.mode === "word" || it.mode === "cloze" ? "빈칸에 들어갈 낱말을 쓰세요" : "여기에 쓰세요")) + '"' + (answered ? ' disabled' : '') + '>' + esc(text) + '</textarea>' +
     (!answered ? '<div style="margin-top:10px"><button class="btn primary" data-act="write-check"' + (normWrite(text) ? '' : ' disabled') + '>확인</button></div>' : '') +
-    '<div class="hint">' + (answered ? '' : (it.mode === "sentence" ? "입력하면 조건 칸이 초록색으로 바뀌어요. 조건을 지켰으면 정답으로 인정해요." : "쓴 낱말이 뜻과 품사에 맞으면 정답이에요. 비슷한 뜻의 다른 낱말도 정답으로 인정해요.")) + '</div>';
+    '<div class="hint">' + (answered ? '' : (it.mode === "sentence" ? "입력하면 조건 칸이 초록색으로 바뀌어요. 조건을 지켰으면 정답으로 인정해요." : "쓴 낱말이 뜻에 맞으면 정답이에요. 비슷한 뜻의 다른 낱말도 정답으로 인정해요.")) + '</div>';
 }
 
 /* ---- 채점 & 피드백 ---- */
@@ -2028,7 +2030,7 @@ var MG_META = {
   claw: { emoji: "🕹️", short: "인형 뽑기", tag: "집게로 미션 인형을 뽑아라!" }
 };
 var MG_ORDER = ["mole", "mem", "relay", "pet", "claw"];
-var mg = { game: null, ctx: { level: 1, topic: "pos" }, phase: "hub", mole: null, mem: null, relay: null, pet: null, claw: null, timers: [], interval: null, fb: "" };
+var mg = { game: null, ctx: { level: 1, topic: "g7" }, phase: "hub", mole: null, mem: null, relay: null, pet: null, claw: null, timers: [], interval: null, fb: "" };
 function mgClearTimers(){
   mg.timers.forEach(function(t){ try{ clearTimeout(t); }catch(e){} }); mg.timers = [];
   if(mg.interval){ try{ clearInterval(mg.interval); }catch(e){} mg.interval = null; }
@@ -2107,13 +2109,13 @@ function renderMinhub(){
   var prof = mgCtxProfile();
   var html = '<div class="sheetbg" data-act="close-sheet-bg"><div class="sheet mg-sheet" id="mgSheet" data-game="' + esc(mg.game || "hub") + '"' + tl(mg.ctx.level, mg.ctx.topic) + ' data-prof="' + esc(JSON.stringify(prof)) + '" role="dialog" aria-modal="true">';
   html += '<div class="mg-top"><button class="mg-close" data-act="mg-close" aria-label="미니게임 닫기">✕</button>' +
-    '<div class="mg-t">🎮 문법 미니게임 ' + (mg.game ? '· ' + esc(MG_META[mg.game].short) : '5종') + '</div></div>';
+    '<div class="mg-t">🎮 어휘 미니게임 ' + (mg.game ? '· ' + esc(MG_META[mg.game].short) : '5종') + '</div></div>';
   /* 난이도 기준 (수준 × 주제) */
   html += '<div class="mgctx" aria-label="미니게임 난이도 기준">' +
     '<div class="c-row"><span class="c-lbl">수준</span>' + MF.levels.map(function(l){
       return '<button class="' + (l.id === mg.ctx.level ? "on" : "") + '" data-act="mg-ctx-level" data-lv="' + l.id + '">' + l.medal + ' ' + esc(l.name) + '</button>';
     }).join("") + '</div>' +
-    '<div class="c-row"><span class="c-lbl">주제</span>' + [["pos", "품사"], ["morph", "형태소"], ["syn", "문장성분"]].map(function(t){
+    '<div class="c-row"><span class="c-lbl">주제</span>' + (MF.topics || []).map(function(t){ return [t.id, t.short || t.name]; }); [].map(function(t){
       return '<button class="' + (t[0] === mg.ctx.topic ? "on" : "") + '" data-act="mg-ctx-topic" data-tp="' + t[0] + '">' + t[1] + '</button>';
     }).join("") + '</div>' +
     '<div class="mg-prof" id="mgProf">' + lv.medal + ' ' + esc(lv.name) + ' · ' + esc(ti.name) + ' · 완료 ' + prof.done + '단계' +
@@ -2356,7 +2358,7 @@ function mgRelayMakeQ(pool, opt, trapProb){
     var others = shuffleCopy(labels.filter(function(l){ return l !== e.ans; }));
     for(var i = 0; i < opt - 1 && others.length; i++) opts.splice(Math.floor(Math.random() * (opts.length + 1)), 0, others.shift());
     a = opts.indexOf(e.ans);
-    return { q: "‘" + e.w + "’의 품사/분류는?", options: opts, a: a, word: e.w };
+    return { q: "‘" + e.w + "’의 분류는?", options: opts, a: a, word: e.w };
   }
   var others2 = shuffleCopy(pool.filter(function(x){ return x.ans !== e.ans && x.w !== e.w; }));
   opts.push(e.w);
@@ -2452,7 +2454,7 @@ function mgRelayHTML(){
 }
 
 /* ---- ④ 쓰다듬기 & 행운 뽑기 ---- */
-var MG_PET_LINES = ["히히, 간질간질! 기분 좋아~", "도토리 하나 줄게! 🌰", "꼬리가 복슬복슬해졌어!", "책갈피는 내가 지켜 줄게! 📖", "오늘도 문법 한 조각, 화이팅!", "쓰다듬어 줘서 용기 백배 충전! ⚡", "너는 이미 충분히 멋진 사람이야!", "같이 공부하니까 정말 신나! 🐿️", "후후, 머리도 꼬리도 말랑말랑~", "한 번 더 쓰다듬어도 좋아!"];
+var MG_PET_LINES = ["히히, 간질간질! 기분 좋아~", "도토리 하나 줄게! 🌰", "꼬리가 복슬복슬해졌어!", "책갈피는 내가 지켜 줄게! 📖", "오늘도 어휘 한 조각, 화이팅!", "쓰다듬어 줘서 용기 백배 충전! ⚡", "너는 이미 충분히 멋진 사람이야!", "같이 공부하니까 정말 신나! 🐿️", "후후, 머리도 꼬리도 말랑말랑~", "한 번 더 쓰다듬어도 좋아!"];
 var MG_FORTUNES = ["오늘은 관형사처럼 내 꿈을 살며시 꾸며 봐요! ✨", "부사처럼 콕콕! 작은 걸음 하나가 오늘을 바꿔요.", "감탄사처럼 가끔은 ‘와!’ 하고 감탄하는 하루 어때요?", "명사처럼 반짝이는 이름이 될 준비가 됐어요!", "조사처럼 소중한 건 꼭 붙잡고 놓치지 마요.", "동사처럼 씩씩하게! 오늘 할 일 하나는 꼭 해내요.", "형용사처럼 오늘 기분은 ‘기분 좋다’로 정해요!", "수사처럼 하나, 둘, 셋! 차근차근 세어 가면 돼요.", "대명사 ‘우리’처럼, 혼자보다 같이 가면 더 멀리 가요.", "문장이 길어져도 괜찮아요. 너는 이미 멋진 문장이에요.", "도토리 한 알처럼 작은 공부가 내일의 큰 나무가 돼요. 🌰", "틀린 문제는 성장의 씨앗! 오늘 한 번 더 봐 주면 좋아요."];
 function mgPetOpen(){
   var prof = mgCtxProfile();

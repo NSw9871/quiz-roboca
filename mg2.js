@@ -724,7 +724,7 @@ function onClick(ev){
 }
 function open(game, ctx, fromMap){
   if(!root){
-    root = document.createElement("div"); root.id = "mg2"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "문법 미니게임");
+    root = document.createElement("div"); root.id = "mg2"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "어휘 미니게임");
     root.innerHTML = '<div class="m2-app"></div>';
     document.body.appendChild(root);
     root.addEventListener("click", onClick);

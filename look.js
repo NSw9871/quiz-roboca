@@ -50,7 +50,7 @@
     var days = 0; try{ days = streakDays(); }catch(e){}
     var h = '<div class="wrap lk-home">';
     h += '<div class="lk-hello"><button type="button" class="lk-facebtn" data-act="avatar-open" aria-label="내 캐릭터 꾸미기">' + faceHTML(46) + '</button>' +
-      '<div class="lk-hi"><p class="lk-hi1">' + (name ? '안녕, ' + name + '!' : '안녕!') + '</p><p class="lk-hi2">오늘도 문법 한 걸음</p></div>' +
+      '<div class="lk-hi"><p class="lk-hi1">' + (name ? '안녕, ' + name + '!' : '안녕!') + '</p><p class="lk-hi2">오늘도 어휘 한 걸음</p></div>' +
       '<button type="button" class="lk-ib" data-rd="settings" aria-label="설정">' + ic(I.gear) + '</button></div>';
     h += '<div class="lk-chips"><span class="lk-chip">' + STAR + xp().toLocaleString('ko-KR') + ' XP</span>' +
       '<span class="lk-chip">' + FIRE + days + '일 연속</span>' +
@@ -78,7 +78,7 @@
       return '<button type="button" class="lk-tile' + (lvOpen ? '' : ' lk-locked') + '" data-lk="course" data-c="' + k.id + '" data-lv="' + lv + '">' +
         '<span class="lk-tic" style="background:' + k.c + '">' + esc(k.icon) + '</span><span class="lk-tn">' + esc(k.name.replace('·바른 문장', '')) + '</span><span class="lk-ts">' + d + '/' + list.length + '단계</span></button>';
     }).join('') + '</div>';
-    if(!lvOpen) h += '<p class="lk-note">' + ic(I.lock, 14) + ' ' + LV_NAMES[lv - 1] + ' 품사·형태소·문장성분 30단계 중 24단계를 끝내면 열려요.</p>';
+    if(!lvOpen) h += '<p class="lk-note">' + ic(I.lock, 14) + ' ' + LV_NAMES[lv - 1] + ' 단계를 끝내면 열려요.</p>';
     var qDone = 0, qLeft = 3;
     try{ var s = kqRead(Date.now()); qDone = 0; for(var i = 0; i < KQ_GOALS.length; i++) if(s.counts[i].length >= KQ_GOALS[i]) qDone++; qLeft = KQ_GOALS.length - qDone; }catch(e){}
     h += '<button type="button" class="lk-card lk-quest" data-act="winter-quest-open"><span class="lk-qic">' + ic(I.gift) + '</span>' +

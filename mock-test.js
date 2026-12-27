@@ -254,40 +254,64 @@
     renderQ();
   }
 
-  function injectMockTabs() {
-    var nodes = document.querySelectorAll('[data-stage-id], [data-id]');
-    nodes.forEach(function (el) {
-      var sid = el.getAttribute('data-stage-id') || el.getAttribute('data-id');
-      if (!sid) return;
-      var st = findStage(sid);
-      if (!st) return;
-      var unlocked = isMockUnlocked(st);
-      var best = getMockBest(st.id);
-      var labelHtml = unlocked
-        ? ('모의테스트' + (best ? ' <span>' + esc(best) + '%</span>' : ' <span>주관식</span>'))
-        : '모의테스트 (잠김)';
+  function mockLabel(st) {
+    var unlocked = isMockUnlocked(st);
+    var best = getMockBest(st.id);
+    return unlocked
+      ? ('모의테스트' + (best ? ' <span>' + esc(best) + '%</span>' : ' <span>주관식</span>'))
+      : '모의테스트 (잠김)';
+  }
 
-      var existing = el.querySelector('.vkq-mock-tab');
-      if (existing) {
-        existing.disabled = !unlocked;
-        existing.classList.toggle('locked', !unlocked);
-        existing.innerHTML = labelHtml;
-        return;
-      }
-      var tabRow = el.querySelector('.rounds, .kg-rounds, .rd-rounds') || el;
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'vkq-mock-tab';
-      btn.disabled = !unlocked;
-      if (!unlocked) btn.classList.add('locked');
-      btn.innerHTML = labelHtml;
-      btn.onclick = function (e) {
-        e.stopPropagation();
-        if (!isMockUnlocked(st)) return;
-        startMockTest(st);
-      };
-      tabRow.appendChild(btn);
-    });
+  /* 화면을 다시 그릴 때마다 들어오므로, 이미 붙인 버튼은 내용이 달라졌을 때만 고쳐 쓴다.
+     (매번 innerHTML을 다시 쓰면 MutationObserver가 스스로를 다시 불러 끝없이 돈다) */
+  function fillMockTab(btn, st) {
+    var unlocked = isMockUnlocked(st);
+    var labelHtml = mockLabel(st);
+    if (btn.getAttribute('data-lh') !== labelHtml) { btn.innerHTML = labelHtml; btn.setAttribute('data-lh', labelHtml); }
+    if (btn.disabled === unlocked) btn.disabled = !unlocked;
+    btn.classList.toggle('locked', !unlocked);
+  }
+
+  function makeMockTab(st, extraStyle) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'vkq-mock-tab';
+    if (extraStyle) btn.setAttribute('style', extraStyle);
+    btn.onclick = function (e) {
+      e.stopPropagation();
+      if (!isMockUnlocked(st)) return;
+      startMockTest(st);
+    };
+    fillMockTab(btn, st);
+    return btn;
+  }
+
+  function injectMockTabs() {
+    /* 1) 지금 쓰는 화면(시안 스킨): 회차 시트(.sk-sheet) 안의 '회차 시작' 버튼에서 단계를 찾아 시트 맨 아래에 모의테스트 버튼을 붙인다 */
+    var sheets = document.querySelectorAll('.sk-sheet');
+    for (var s = 0; s < sheets.length; s++) {
+      var sheet = sheets[s];
+      var sidS = (window.state && state.sheet && state.sheet.type === 'stage' && state.sheet.stage) ? state.sheet.stage.id : null;
+      if (!sidS) { var anchor = sheet.querySelector('[data-id]'); sidS = anchor ? anchor.getAttribute('data-id') : null; }
+      if (!sidS) continue;
+      var stS = findStage(sidS);
+      if (!stS) continue;
+      var exS = sheet.querySelector('.vkq-mock-tab');
+      if (exS) { fillMockTab(exS, stS); continue; }
+      sheet.appendChild(makeMockTab(stS, 'display:flex;justify-content:center;align-self:stretch;width:100%;margin:14px 0 4px;padding:12px 16px;border-radius:16px;font-size:15px;box-sizing:border-box'));
+    }
+    /* 2) 예전 회차 줄(.rounds 등)이 있으면 그 줄 끝에 붙인다 */
+    var rows = document.querySelectorAll('.rounds, .kg-rounds, .rd-rounds');
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var sid = row.getAttribute('data-stage-id') || (row.parentNode && row.parentNode.getAttribute && row.parentNode.getAttribute('data-id'));
+      if (!sid) continue;
+      var st = findStage(sid);
+      if (!st) continue;
+      var existing = row.querySelector('.vkq-mock-tab');
+      if (existing) { fillMockTab(existing, st); continue; }
+      row.appendChild(makeMockTab(st));
+    }
   }
 
   window.VKQ_MOCK = {

@@ -22,7 +22,7 @@ function me(){ var c = C(); return c.S.member ? { uid: c.S.uid, nick: c.S.nick }
 function toast2(m){ try{ toast(m); }catch(e){} }
 function ms(ts){ return ts && ts.toMillis ? ts.toMillis() : 0; }
 function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-function kindName(k){ return k === 'spell' ? '맞춤법' : '어휘'; }
+function kindName(k){ return '어휘'; }
 function modeName(m){ return m === 'live' ? '실시간' : '도전장'; }
 
 /* ---------- 문제 만들기 ---------- */
@@ -180,7 +180,7 @@ function duelBody(){
   if(!c.S.member) return '<div class="kgo-card"><p class="kgo-sub">대결은 가입하고 로그인한 사람끼리 할 수 있어요.</p><a data-kgo="open" data-v="account" role="button" tabindex="0" class="kgo-btn pri" style="margin-top:10px">가입·로그인</a></div>';
   if(c.S.banned) return '<p class="kgo-warn kgo-pad">선생님이 대결 신청을 막아 두었어요.</p>';
   if(D.wait) return waitHTML();
-  var h = '<p class="kgo-lbl">' + face(34) + ' 대결 신청하기</p>' + seg('kind', D.kind, [['vocab', '어휘 퀴즈'], ['spell', '맞춤법 퀴즈']]) + seg('mode', D.mode, [['live', '실시간 대결'], ['chal', '도전장 대결']]);
+  var h = '<p class="kgo-lbl">' + face(34) + ' 대결 신청하기</p>' + seg('mode', D.mode, [['live', '실시간 대결'], ['chal', '도전장 대결']]);
   h += '<div class="kgo-card"><p class="kgo-sub">' + (D.mode === 'live' ? '친구가 지금 앱을 켜 두었을 때 함께 풀어요. 친구가 2분 안에 받으면 같은 ' + N_LIVE + '문제를 동시에 풀고, 서로의 진행이 바로 보여요.' : '내가 먼저 ' + N_CHAL + '문제를 풀고 도전장을 보내요. 친구는 7일 안에 같은 문제를 풀어 점수를 겨뤄요.') + '</p>' +
     '<div class="kgo-row" style="margin-top:10px"><input id="kgd-nick" type="text" maxlength="10" placeholder="친구 닉네임" class="kgo-in" aria-label="친구 닉네임">' + c.btn(D.mode === 'live' ? '신청하기' : '먼저 풀기', 'data-kgd="send"', 'kgo-btn pri') + '</div>' +
     '<p class="kgo-sub kgo-small">한 문제에 ' + Q_SEC + '초예요. 맞히면 100점이고, 빨리 맞힐수록 최대 100점을 더 받아요. 뒤로 갈수록 어려운 문제가 나와요. 점수가 같으면 더 빨리 푼 사람이 이겨요. 대결은 하트를 쓰지 않아요.</p></div>';
@@ -217,7 +217,7 @@ function waitHTML(){
   return '<div class="kgo-card" style="text-align:center">' + face(72) + '<p class="kgo-big" style="margin-top:6px">' + esc(w.nick) + ' 님을 기다리는 중</p><p class="kgo-sub">친구가 앱에서 신청을 받으면 바로 시작해요.</p><p class="kgd-count" id="kgd-left">' + left + '초</p>' + C().btn('신청 취소', 'data-kgd="cancel"', 'kgo-btn ghost') + '</div>';
 }
 O.addPage('duel', '친구와 대결', duelBody);
-O.addRow({ title: '친구와 대결', sub: '어휘·맞춤법 퀴즈로 실시간 대결이나 도전장 대결을 해요', page: 'duel' });
+O.addRow({ title: '친구와 대결', sub: '어휘 퀴즈로 실시간 대결이나 도전장 대결을 해요', page: 'duel' });
 
 /* ---------- 신청 보내기 ---------- */
 function findNick(nick){

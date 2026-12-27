@@ -129,7 +129,7 @@ function rankShell(){
     '<p class="kgx-sub">XP가 높은 순서예요. 닉네임과 숫자 4자리 PIN을 한 번 정하면, 문제 세트를 끝낼 때마다 내 점수가 저절로 갱신돼요.</p>' +
     '<div id="kgx-me"></div><div id="kgx-list" class="kgx-list"><p class="kgx-msg">순위표를 불러오는 중…</p></div>' +
     '<div id="kgx-form" class="kgx-form" hidden>' +
-      '<label for="kgx-nick">닉네임 (2~12자)</label><input class="kgx-input" id="kgx-nick" maxlength="12" autocomplete="off" placeholder="예: 문법왕">' +
+      '<label for="kgx-nick">닉네임 (2~12자)</label><input class="kgx-input" id="kgx-nick" maxlength="12" autocomplete="off" placeholder="예: 어휘왕">' +
       '<label for="kgx-pin">PIN (숫자 4자리)</label><input class="kgx-input" id="kgx-pin" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="예: 1234">' +
       '<p class="kgx-err" id="kgx-err" hidden></p>' +
       '<button class="kgx-btn wide" data-xa="rank-register" id="kgx-submit">순위표에 올리기</button>' +

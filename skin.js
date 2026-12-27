@@ -30,10 +30,10 @@ function act(name, attrs){
 
 /* ---------- 앱 데이터 읽기 ---------- */
 function stInfo(m){ return levelInfo(m.level); }
-function course(){ try{ return courseNow(); }catch(e){ return 'pos'; } }
+function course(){ try{ return courseNow(); }catch(e){ return 'g7'; } }
 function cInfo(id){ return courseInfo(id); }
 function cName(id){ return String(cInfo(id).name).replace('·바른 문장', ''); }
-function stTopicOf(m){ return m.topic === 'special' ? (m.slotTopic || 'pos') : m.topic; }
+function stTopicOf(m){ return m.topic === 'special' ? (m.slotTopic || 'g7') : m.topic; }
 function stLabel(m){ return m.sp ? spLabel(m.sp) + ' 스페셜' : levelInfo(m.level).name + ' ' + m.order + '단계'; }
 function stTitle(m){ return specialTitle(m); }
 function spsAfter(m, c){
@@ -100,7 +100,7 @@ function homeView(){
   var nm = nick();
   var h = '<div class="sk-ph sk-scr">';
   var avHead = ''; try{ if(window.V2Avatar && V2Avatar.hasSaved && V2Avatar.hasSaved() && V2Avatar.thumbHTML) avHead = '<span class="sk-avhome">' + V2Avatar.thumbHTML(52, 'joy') + '</span>'; }catch(e){}
-  h += '<div style="display:flex;align-items:center;gap:12px;padding:18px 18px 0">' + (avHead || face(P(meWho()), 46)) + '<div style="flex:1"><p style="font-size:19px;font-weight:900">' + (nm ? '안녕, ' + E(nm) + '!' : '안녕하세요!') + '</p><p class="sk-sub">오늘도 문법 한 걸음</p></div></div>';
+  h += '<div style="display:flex;align-items:center;gap:12px;padding:18px 18px 0">' + (avHead || face(P(meWho()), 46)) + '<div style="flex:1"><p style="font-size:19px;font-weight:900">' + (nm ? '안녕, ' + E(nm) + '!' : '안녕하세요!') + '</p><p class="sk-sub">오늘도 어휘 한 걸음</p></div></div>';
   h += '<div style="display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 0">' + chip(IC(33), totalXP().toLocaleString('ko-KR') + ' XP') + chip(IC(42), streakDays() + '일 연속') + chip(IC(24), heartsNow()) + diaChip() + '</div>';
   if(cont){
     var reg = stagesOf(lv, c).filter(function(m){ return m.status === 'ready'; });
@@ -160,22 +160,22 @@ function mapView(){
   try{ for(var Ln = 2; Ln <= 4; Ln++){ if(!levelUnlocked(Ln)){ lockNext = Ln; break; } } if(lockNext){ var core = levelStages(lockNext - 1).filter(function(s){ return CORE3[s.topic]; }); need = Math.max(0, Math.ceil(core.length * 0.8) - levelCoreDone(lockNext - 1)); } }catch(e){}
   var h = '<div class="sk-ph sk-scr" style="overflow:hidden">';
   h += '<div style="position:relative;display:flex;align-items:center;gap:8px;padding:14px 16px 0;z-index:3"><button type="button" data-sk="topic-sheet" class="sk-card" style="flex:1;min-width:0;height:48px;border:0;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:16px;font-weight:700;color:#1E2030"><span style="width:26px;height:26px;border-radius:9px;background:' + t.c + ';color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none">' + E(t.icon) + '</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + E(cName(c)) + ' · 전체 길' + '</span>' + IC(48) + '</button><span class="sk-card" style="height:48px;padding:0 12px;border-radius:16px;display:flex;align-items:center;gap:5px;font-weight:700;font-size:14px">' + IC(33) + totalXP().toLocaleString('ko-KR') + '</span><a data-act="winter-quest-open" role="button" tabindex="0" class="sk-card sk-ib" aria-label="오늘의 퀘스트" style="width:48px;height:48px;border-radius:16px;color:#C98A00;cursor:pointer">' + IC(44) + '</a></div>';
-  h += '<p style="position:relative;text-align:center;margin-top:10px;z-index:3" class="sk-lbl">기본~최고급 ' + reg.length + '단계 중 ' + dn + '단계 완료' + (need ? ' · ' + E(levelInfo(lockNext).name) + '까지 ' + need + '단계' : '') + '</p>';
+  h += '<p style="position:relative;text-align:center;margin-top:10px;z-index:3" class="sk-lbl">전체 ' + reg.length + '단계 중 ' + dn + '단계 완료' + (need ? ' · ' + E(levelInfo(lockNext).name) + '까지 ' + need + '단계' : '') + '</p>';
   if(!list.length){
     h += '<div style="padding:40px 22px;text-align:center"><p class="sk-sub" style="font-size:15px;line-height:1.6">' + E(cName(c)) + ' 단계는 아직 준비 중이에요.</p><button type="button" data-sk="topic-sheet" class="sk-btn sk-b-gho" style="margin:18px auto 0">다른 과목·수준 고르기</button></div>' + tabs(1) + '</div>';
     return h;
   }
-  /* 빠른 이동 칩(기본·중급·고급·최고급) — 누르면 그 수준 표지판으로 스크롤 */
-  h += '<div class="sk-lvjump" role="group" aria-label="수준 빠른 이동">' + [1, 2, 3, 4].map(function(Lj){
-    var has = false; for(var q0 = 0; q0 < lvLists.length; q0++) if(lvLists[q0].lv === Lj) has = true;
-    return '<button type="button" data-sk="lvjump" data-lv="' + Lj + '" class="' + (cur && cur.level === Lj ? 'on' : '') + '"' + (has ? '' : ' disabled aria-disabled="true"') + '>' + E(levelInfo(Lj).name) + '</button>';
+  /* 빠른 이동 칩 — 학년 길에 수준 구간이 둘 이상일 때만 (지금 어휘 길은 한 구간이라 감춘다) */
+  if(lvLists.length > 1) h += '<div class="sk-lvjump" role="group" aria-label="수준 빠른 이동">' + lvLists.map(function(seg){
+    var Lj = seg.lv;
+    return '<button type="button" data-sk="lvjump" data-lv="' + Lj + '" class="' + (cur && cur.level === Lj ? 'on' : '') + '">' + E(levelInfo(Lj).name) + '</button>';
   }).join('') + '</div>';
   var MW = Math.max(300, Math.min(390, (box.clientWidth || window.innerWidth || 390))), KX = MW / 390;
   var pts = [], marks = [], y = 60, pxi = 0;
   lvLists.forEach(function(seg){
     marks.push({ lv: seg.lv, y: y, locked: !levelUnlocked(seg.lv) });
     y += 58;
-    var spots = window.MG2 ? mgSpots(seg.list) : {};
+    var spots = {}; /* 어휘 미니게임은 준비 중이라 길 위 미니게임 자리는 그리지 않는다 */
     seg.list.forEach(function(s, i){
       var x = Math.round(XS[pxi % XS.length] * KX); pxi++;
       pts.push({ x: x, y: y + 33, s: s });
@@ -279,7 +279,7 @@ function stageSheet(st){
   var c = conceptOf(st), tp = stTopicOf(st), open = st.status === 'ready' && isStageOpen(st);
   var h = '<div class="sk-sheetbg" data-sk="close"></div><section class="sk-sheet" role="dialog" aria-modal="true" aria-label="' + E(stTitle(st)) + '" style="display:flex;flex-direction:column">' + grip();
   h += '<div style="display:flex;align-items:flex-start;gap:8px;margin-top:12px"><div style="flex:1;min-width:0"><span class="sk-tag">' + E(levelInfo(st.level).name) + ' · ' + E(cName(tp)) + ' · ' + E(st.sp ? spLabel(st.sp) + ' 스페셜' : st.order + '단계') + '</span><h1 style="font-size:24px;font-weight:900;margin-top:10px">' + E(stTitle(st)) + '</h1><p class="sk-sub" style="margin-top:3px">' + E(st.sub || '') + '</p></div><a data-sk="close" role="button" tabindex="0" class="sk-ib" aria-label="닫기" style="background:#F1F2F6;border-radius:50%;cursor:pointer">' + IC(79) + '</a></div>';
-  if(st.sp === 'write' && !(window.VP_STAGES && VP_STAGES[st.id]) && !(st.items || []).some(function(x){ return x.vocabKind; })) h += '<p class="sk-sub" style="margin-top:10px;line-height:1.5">현재는 기존 문법 연습이에요. 고사성어·격언·한자어·순우리말 퀴즈는 준비 중이에요.</p>';
+  if(st.sp === 'write' && !(window.VP_STAGES && VP_STAGES[st.id]) && !(st.items || []).some(function(x){ return x.vocabKind; })) h += '<p class="sk-sub" style="margin-top:10px;line-height:1.5">이 유형은 준비 중이에요.</p>';
   if(c.head || (c.blocks || []).length){
     h += '<div style="margin-top:14px;background:#F4F2FF;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px"><p style="display:flex;align-items:center;gap:6px;font-size:15px;font-weight:900;color:#3B2DB8">' + IC(80) + E(c.head || '') + '</p>' +
       (c.blocks || []).map(function(b){ return '<div style="background:#fff;border-radius:14px;padding:11px 13px"><p style="font-size:13px;font-weight:900;color:#4B3BC9">' + E(b.b) + '</p><p style="font-size:14px;line-height:1.5;margin-top:2px">' + E(b.p) + '</p></div>'; }).join('') +
@@ -537,7 +537,7 @@ function quizView(){
     }
     if(last && !ok7) h += card('<p class="sk-lbl">정답</p><p style="font-size:17px;font-weight:700;margin-top:4px">' + E((it.answer || [it.sample || '']).join(' / ')) + '</p>', 'padding:14px 18px');
     var can = false; try{ can = !!normWrite(d7.text || ''); }catch(e){ can = !!String(d7.text || '').trim(); }
-    if(!last) h += '<p class="sk-sub" style="padding:14px 20px 0;line-height:1.5">' + (sent7 ? '조건을 지켜 쓰면 정답이에요.' : '뜻과 품사에 맞는 낱말이면 정답으로 쳐요. 쓰고 나서 엔터를 누르세요.') + '</p>';
+    if(!last) h += '<p class="sk-sub" style="padding:14px 20px 0;line-height:1.5">' + (sent7 ? '조건을 지켜 쓰면 정답이에요.' : '뜻에 맞는 낱말이면 정답으로 쳐요. 쓰고 나서 엔터를 누르세요.') + '</p>';
     h += foot('확인', can, 'data-act="write-check"', false);
   }
   else {
@@ -627,9 +627,9 @@ function resultView(){
 }
 
 /* ---------- 미니게임 고르기 (시안 17) — 게임은 앱의 예전 미니게임(mg2.js)을 그대로 연다 ---------- */
-var GT = { pos: '품사', morph: '형태소', syn: '문장 성분', phon: '음운', word: '단어', sent: '문장 구조', expr: '문장 표현', mk: '중세 국어', norm: '맞춤법' };
+var GT = {}; (MF.topics || []).forEach(function(t){ GT[t.id] = t.name; });
 function gctx(){
-  if(!SK.gctx){ var tp = state.topic; SK.gctx = { level: state.level || 1, topic: GT[tp] ? tp : 'pos' }; }
+  if(!SK.gctx){ var tp = state.topic; SK.gctx = { level: state.level || 1, topic: GT[tp] ? tp : (MF.topics && MF.topics[0] ? MF.topics[0].id : 'g7') }; }
   return SK.gctx;
 }
 function gUsed(k){ try{ return mgDailyUsed(k); }catch(e){ return 0; } }
@@ -639,17 +639,9 @@ function mgTier(g, lv, tp){ if(window.MG2 && MG2.tier){ try{ return MG2.tier(g, 
 function mgStars(n, size){ var h = ''; for(var i = 0; i < 5; i++) h += '<svg width="' + (size || 12) + '" height="' + (size || 12) + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="' + (i < n ? '#FFC531' : '#DCDDE6') + '"/></svg>'; return '<span style="display:inline-flex;gap:1px;vertical-align:middle">' + h + '</span>'; }
 /* 게임 고르기(시안 17) — 게임은 앱의 미니게임(난이도 1~5 클리어, 해설, 하루 XP 3번)을 그대로 연다 */
 function gamesView(){
-  var c = gctx(), L = levelInfo(c.level);
-  var used = MGT.reduce(function(a, x){ return a + gUsed(x[0]); }, 0);
-  var h = '<div class="sk-ph sk-scr"><div style="padding:18px 20px 0;display:flex;align-items:center;justify-content:space-between"><h1 style="font-size:24px;font-weight:900">미니게임</h1><span class="sk-card" style="display:flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:12px;font-weight:900;font-size:14px;color:#1E2030">' + IC(33) + '오늘 XP ' + used + '/15번</span></div>';
-  h += '<div role="group" aria-label="게임 수준" style="display:flex;gap:6px;padding:12px 18px 0">' + MF.levels.map(function(Lx){ var on = Lx.id === c.level; return '<button type="button" data-sk="g-lv" data-v="' + Lx.id + '" aria-pressed="' + on + '" style="flex:1;height:38px;border-radius:12px;border:2px solid ' + (on ? '#6B5BEF' : '#E8E9F0') + ';background:' + (on ? '#F4F2FF' : '#fff') + ';color:' + (on ? '#3B2DB8' : '#5F6375') + ';font:inherit;font-size:13.5px;font-weight:700">' + E(Lx.name) + '</button>'; }).join('') + '</div>';
-  h += '<div role="group" aria-label="게임 주제" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 18px 0">' + Object.keys(GT).map(function(k){ var on = k === c.topic; return '<button type="button" data-sk="g-tp" data-v="' + k + '" aria-pressed="' + on + '" style="flex:1;height:38px;border-radius:12px;border:2px solid ' + (on ? '#6B5BEF' : '#E8E9F0') + ';background:' + (on ? '#F4F2FF' : '#fff') + ';color:' + (on ? '#3B2DB8' : '#5F6375') + ';font:inherit;font-size:13.5px;font-weight:700">' + GT[k] + '</button>'; }).join('') + '</div>';
-  h += '<p class="sk-sub" style="padding:10px 20px 0;line-height:1.5">길에서 미니게임 앞의 버튼 3개를 깨면 그 게임이 열려요. 난이도 1을 깨면 다음 난이도가 열려요(별 5개까지). 게임마다 하루 3번까지 XP를 받아요.</p>';
-  h += '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 18px 0">' + MGT.map(function(x, i){
-    var t = mgTier(x[0], c.level, c.topic), wide = i === 4;
-    if(!mgSpotOpen(x[0], c.level, c.topic)) return '<a data-sk="mg-lock" role="button" tabindex="0" aria-label="' + x[3] + ' 잠김 · 길에서 앞의 버튼 3개를 깨면 열려요" style="' + (wide ? 'grid-column:1 / -1;flex-direction:row;align-items:center;min-height:104px;' : 'flex-direction:column;justify-content:space-between;min-height:168px;') + 'border-radius:24px;background:#EEEFF4;border:2px dashed #C9CCD8;padding:14px;text-decoration:none;color:#5B5F73;display:flex;gap:8px;cursor:pointer"><span style="display:flex;filter:grayscale(1);opacity:.62">' + mgIc(x[0], wide ? 72 : 64, x[2]) + '</span><span><b style="font-size:16px;display:block;color:#5F6375">' + x[3] + '</b><span style="font-size:12.5px;font-weight:700">' + IC(52).replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px"') + ' 길에서 버튼 3개를 깨면 열려요</span></span></a>';
-    return '<a data-sk="mg" data-g="' + x[0] + '" role="button" tabindex="0" aria-label="' + x[3] + ' · 난이도 ' + t + '/5 클리어" style="' + (wide ? 'grid-column:1 / -1;flex-direction:row;align-items:center;min-height:104px;' : 'flex-direction:column;justify-content:space-between;min-height:168px;') + 'border-radius:24px;background:' + x[1] + ';padding:16px;text-decoration:none;color:#1E2030;display:flex;gap:8px;cursor:pointer"><span style="display:flex">' + mgIc(x[0], wide ? 72 : 64, x[2]) + '</span><span><b style="font-size:16px;display:block">' + x[3] + '</b><span style="font-size:12.5px;color:' + x[4] + ';font-weight:700">' + x[5] + '</span><span style="display:flex;align-items:center;gap:6px;margin-top:4px">' + mgStars(t) + '<span style="font-size:11.5px;color:#686C7E">XP ' + gUsed(x[0]) + '/3</span></span></span></a>';
-  }).join('') + '</div>';
+  /* 어휘 미니게임(두더지·짝 맞추기 등)은 아직 준비 전이라, 게임 탭에는 친구와 대결(duel.js가 위에 붙임)만 보여 준다 */
+  var h = '<div class="sk-ph sk-scr"><div style="padding:18px 20px 0;display:flex;align-items:center;justify-content:space-between"><h1 style="font-size:24px;font-weight:900">미니게임</h1></div>';
+  h += '<div class="sk-card" style="margin:14px 18px 0;padding:18px 16px;text-align:center"><p style="font-size:15px;font-weight:800;color:#1E2030">어휘 미니게임은 준비 중이에요</p><p class="sk-sub" style="margin-top:6px;line-height:1.5;font-size:13px">어휘로 즐기는 미니게임은 다음 업데이트에서 열려요. 지금은 위의 친구와 대결에서 어휘 퀴즈로 겨뤄 보세요.</p></div>';
   h += tabs(2) + '</div>';
   return h;
 }
@@ -677,7 +669,7 @@ function recordView(){
     '<div class="sk-card" style="padding:14px;display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:12px;background:#E4F1FB;color:#1E6FA8;display:flex;align-items:center;justify-content:center;flex:none">' + IC(69) + '</span><span><span class="sk-sub" style="font-size:12px">이번 주 학습</span><b style="display:block;font-size:18px">' + (hh ? hh + '시간 ' : '') + mm + '분</b></span></div>' +
     '<div class="sk-card" style="padding:14px;display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:12px;background:#EEEBFF;color:#4B3BC9;display:flex;align-items:center;justify-content:center;flex:none">' + IC(70) + '</span><span><span class="sk-sub" style="font-size:12px">이번 주 푼 문제</span><b style="display:block;font-size:18px">' + tq + '개</b></span></div></div>';
   if(Lg){
-    h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px 16px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">요일별 푼 문제</b><span style="display:flex;gap:10px;font-size:12px;color:#5F6375"><span style="display:flex;align-items:center;gap:4px"><i style="width:8px;height:8px;border-radius:50%;background:#6B5BEF;display:block"></i>일반형</span><span style="display:flex;align-items:center;gap:4px"><i style="width:8px;height:8px;border-radius:50%;background:#FFC531;display:block"></i>스페셜</span></span></div><div style="display:flex;margin-top:12px">' + wk.map(function(d){
+    h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px 16px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">요일별 푼 문제</b></div><div style="display:flex;margin-top:12px">' + wk.map(function(d){
       return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="height:110px;display:flex;flex-direction:column;justify-content:flex-end;width:16px;gap:3px">' + (d.s ? '<i style="display:block;height:' + Math.max(6, Math.round(d.s * 104 / mx)) + 'px;border-radius:99px;background:#FFC531"></i>' : '') + (d.g ? '<i style="display:block;height:' + Math.max(6, Math.round(d.g * 104 / mx)) + 'px;border-radius:99px;background:#6B5BEF"></i>' : '') + (!d.g && !d.s ? '<i style="display:block;height:4px;border-radius:99px;background:#ECEDF3"></i>' : '') + '</div><span style="font-size:12px;' + (d.n === '오늘' ? 'font-weight:900;color:#1E2030' : 'color:#686C7E') + '">' + d.n + '</span></div>';
     }).join('') + '</div></div>';
     var rows = '';

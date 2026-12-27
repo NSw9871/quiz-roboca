@@ -459,7 +459,7 @@ function rankList(){
 }
 function boardBody(){
   var h = offline(); if(S.failed) return h;
-  h += '<div class="kgo-card kgo-note"><p class="kgo-sub">문법 공부 이야기, 앱에 바라는 점을 자유롭게 써 주세요. 실명, 전화번호, 학교, 사는 곳은 쓰지 마세요. 욕설이나 친구를 놀리는 글은 선생님이 지우고 글쓰기를 막을 수 있어요.</p></div>';
+  h += '<div class="kgo-card kgo-note"><p class="kgo-sub">어휘 공부 이야기, 앱에 바라는 점을 자유롭게 써 주세요. 실명, 전화번호, 학교, 사는 곳은 쓰지 마세요. 욕설이나 친구를 놀리는 글은 선생님이 지우고 글쓰기를 막을 수 있어요.</p></div>';
   if(S.member && !S.banned) h += '<div class="kgo-card"><textarea id="kgo-text" maxlength="300" rows="3" class="kgo-in kgo-ta" placeholder="글을 적어 주세요 (300자까지)"></textarea><div class="kgo-row kgo-between"><span id="kgo-count" class="kgo-sub kgo-small">0 / 300</span>' + btn('올리기', 'data-kgo="post"', 'kgo-btn pri') + '</div></div>';
   else if(S.member) h += '<p class="kgo-warn kgo-pad">선생님이 글쓰기를 막아 두었어요.</p>';
   else h += '<div class="kgo-card"><p class="kgo-sub">글쓰기와 신고는 가입한 사람만 할 수 있어요. 읽기는 누구나 할 수 있어요.</p>' + '<a data-kgo="open" data-v="account" role="button" tabindex="0" class="kgo-btn pri" style="margin-top:10px">가입·로그인</a></div>';

@@ -1,0 +1,55 @@
+/* 퀴즈로보카 - 주관식 모의테스트 탭 & 모달 스타일 */
+.vkq-mock-tab{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;margin:4px 0 0 6px;
+  border:2px solid #0EA5A4;border-bottom-width:4px;border-radius:12px;
+  background:#E6FFFA;color:#0B7E7D;font-weight:700;font-size:13px;
+  cursor:pointer;transition:transform .08s ease,background .15s ease;
+}
+.vkq-mock-tab:active{transform:translateY(2px);border-bottom-width:2px;}
+.vkq-mock-tab.locked{
+  border-color:#CBD5E1;background:#F1F5F9;color:#94A3B8;cursor:not-allowed;
+}
+.vkq-mock-tab span{
+  background:#0EA5A4;color:#fff;padding:1px 6px;border-radius:999px;font-size:11px;
+}
+.vkq-mock-tab.locked span{background:#94A3B8;}
+.vkq-mock-ov{
+  position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:24px 14px;overflow-y:auto;
+}
+.vkq-mock-card{
+  width:100%;max-width:540px;background:#fff;color:#0F172A;
+  border:2px solid #E2E8F0;border-bottom-width:5px;border-radius:20px;
+  padding:18px 20px;box-sizing:border-box;
+}
+.vkq-mock-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.vkq-mock-badge{font-size:12px;font-weight:700;color:#0B7E7D;background:#E6FFFA;padding:4px 10px;border-radius:999px;}
+.vkq-mock-close{border:none;background:transparent;font-size:24px;line-height:1;color:#64748B;cursor:pointer;}
+.vkq-mock-bar{height:10px;background:#E2E8F0;border-radius:999px;overflow:hidden;margin-bottom:14px;}
+.vkq-mock-fill{height:100%;background:#0EA5A4;transition:width .25s ease;}
+.vkq-mock-guide{font-size:14px;color:#475569;margin:0 0 8px;font-weight:600;}
+.vkq-mock-sent{background:#F8FAFC;border:2px solid #E2E8F0;border-radius:12px;padding:14px;margin-bottom:10px;font-size:16px;line-height:1.55;}
+.vkq-mock-hints{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.vkq-mock-hint{font-size:12px;font-weight:600;color:#0B7E7D;background:#F0FDFA;border:1px solid #99F6E4;padding:2px 8px;border-radius:999px;}
+.vkq-mock-form{display:flex;gap:8px;}
+.vkq-mock-input{
+  flex:1;padding:12px 14px;border:2px solid #CBD5E1;border-radius:12px;
+  font-size:16px;font-weight:600;color:#0F172A;outline:none;box-sizing:border-box;
+}
+.vkq-mock-input:focus{border-color:#0EA5A4;}
+.vkq-mock-input.ok{border-color:#2BB673;background:#ECFDF5;color:#166534;}
+.vkq-mock-input.ng{border-color:#E5484D;background:#FEF2F2;color:#991B1B;}
+.vkq-mock-fb{margin-top:12px;padding:12px;border-radius:12px;font-size:14px;line-height:1.6;}
+.vkq-mock-fb.ok{background:#ECFDF5;border:2px solid #2BB673;color:#166534;}
+.vkq-mock-fb.ng{background:#FEF2F2;border:2px solid #E5484D;color:#991B1B;}
+.vkq-mock-actions{display:flex;gap:8px;margin-top:14px;justify-content:flex-end;}
+.vkq-mock-btn{
+  padding:10px 18px;border:2px solid #CBD5E1;border-bottom-width:4px;
+  border-radius:12px;background:#fff;color:#0F172A;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.vkq-mock-btn.primary{border-color:#0B7E7D;background:#0EA5A4;color:#fff;}
+.vkq-mock-score{font-size:46px;font-weight:800;color:#0EA5A4;text-align:center;margin:10px 0;}
+.vkq-mock-title,.vkq-mock-sub,.vkq-mock-note{text-align:center;}
+.vkq-mock-note{font-size:13px;color:#64748B;}

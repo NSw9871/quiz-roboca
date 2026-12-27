@@ -372,3 +372,9 @@ html[data-calm] #sk *{animation:none!important;transition:none!important}
 #sk .sk-mypos{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:19;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 18px;border:0;border-radius:999px;background:#6B5BEF;color:#fff;font:inherit;font-size:14px;font-weight:800;box-shadow:0 6px 18px rgba(75,59,201,.35);cursor:pointer}
 #sk .sk-mypos[hidden]{display:none}
 #sk .sk-mypos-a{font-size:16px;line-height:1}
+
+/* Nam 12-27: 긴 뜻풀이·낱말이 보기/말풍선/카드에서 잘리지 않도록 (높이는 내용에 맞춰 늘어남) */
+#sk .sk-opt span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+#sk .sk-bub{word-break:keep-all;overflow-wrap:anywhere}
+#sk .sk-opt{height:auto}
+#sk .sk-pr,#sk .sk-slot,#sk .sk-tray button{word-break:keep-all;overflow-wrap:anywhere}

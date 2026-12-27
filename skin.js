@@ -349,7 +349,7 @@ function optsHTML(it, cols, pad){
 function answerFoot(){ return foot('확인', SK.sel !== null, 'data-act="answer" data-v="' + (SK.sel === null ? '' : SK.sel) + '"'); }
 var BUB = { mc: '알맞은 답을 고르세요.', ox: '맞으면 O, 틀리면 X를 고르세요.', stack: '카드를 한 장씩 넘기며 알맞은 답을 고르세요.' };
 var PAST = [['#DFF3E7', '#8FD3AE'], ['#DEEFFF', '#8EC0EE'], ['#EEE4FA', '#BFA4EC'], ['#FCE7EA', '#EDA6B0'], ['#FFF1CC', '#EFCB6A'], ['#FCE9D8', '#EDB27C']];
-var CARDBTN = 'min-width:64px;height:52px;padding:0 18px;border-radius:16px;font:inherit;font-size:19px;font-weight:700;';
+var CARDBTN = 'min-width:64px;height:auto;min-height:52px;max-width:100%;padding:8px 16px;border-radius:16px;font:inherit;font-size:19px;font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;text-align:center;';
 function stkPh(c){ var w = String((c && c.word) || '').trim(); return (w === '' || /^[가-힣]{1,4}\s*\d+$/.test(w)) && String((c && c.ex) || '').trim() !== ''; }
 /* Nam 12-26 2차: 대화의 '나'는 학생이 고른 캐릭터(서윤·하준), 상대 하준과 겹치면 상대를 서윤으로 */
 function dlgArt(cast, who){ if(who === 'me') return P(meWho()); var k = cast && cast[who] ? cast[who] : 'hajun'; if(k === 'student') return P(meWho()); if(k === 'hajun' && meWho() === 'hajun') return P('seoyun'); return artOf(k); }
@@ -395,7 +395,7 @@ function quizView(){
           if(v >= 0){
             var bg = '#6B5BEF', sh = '#4F3FD0';
             if(last){ var ok = String(it.chips[v]).trim() === String(it.a[idx]).trim(); bg = ok ? '#18B47B' : '#F08A24'; sh = ok ? '#0F8A5C' : '#C96A12'; }
-            out += '<button type="button" class="sk-slot' + (last && bg === '#F08A24' ? ' sk-no' : '') + '" data-si="' + idx + '"' + (last ? ' disabled' : ' data-act="slot" data-i="' + idx + '"') + ' style="display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:44px;padding:0 12px;margin:0 4px;vertical-align:middle;border:0;border-radius:12px;background:' + bg + ';color:#fff;font:inherit;font-weight:900;box-shadow:0 3px 0 ' + sh + '">' + E(it.chips[v]) + '</button>';
+            out += '<button type="button" class="sk-slot' + (last && bg === '#F08A24' ? ' sk-no' : '') + '" data-si="' + idx + '"' + (last ? ' disabled' : ' data-act="slot" data-i="' + idx + '"') + ' style="display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:44px;height:auto;padding:4px 12px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;text-align:center;margin:0 4px;vertical-align:middle;border:0;border-radius:12px;background:' + bg + ';color:#fff;font:inherit;font-weight:900;box-shadow:0 3px 0 ' + sh + '">' + E(it.chips[v]) + '</button>';
           } else out += '<span class="sk-slot" role="img" aria-label="빈칸 ' + (idx + 1) + '" style="display:inline-flex;min-width:64px;height:44px;margin:0 4px;vertical-align:middle;border-radius:12px;border:2px dashed #C9C2F7;background:#F8F7FF"></span>';
         }
       });
@@ -417,7 +417,7 @@ function quizView(){
     var tray = d3.placed.map(function(ci, p){
       var bg = '#6B5BEF', sh = '#4F3FD0';
       if(last){ var ok = ci === it.answer[p]; bg = ok ? '#18B47B' : '#F08A24'; sh = ok ? '#0F8A5C' : '#C96A12'; }
-      return '<button type="button"' + (last && bg === '#F08A24' ? ' class="sk-no"' : '') + ' data-tp="' + p + '"' + (last ? ' disabled' : ' data-act="oplace" data-p="' + p + '"') + ' style="display:inline-flex;align-items:center;justify-content:center;min-width:58px;height:48px;padding:0 14px;border:0;border-radius:14px;background:' + bg + ';color:#fff;font:inherit;font-size:18px;font-weight:700;box-shadow:0 3px 0 ' + sh + '">' + E(it.cards[ci]) + '</button>';
+      return '<button type="button"' + (last && bg === '#F08A24' ? ' class="sk-no"' : '') + ' data-tp="' + p + '"' + (last ? ' disabled' : ' data-act="oplace" data-p="' + p + '"') + ' style="display:inline-flex;align-items:center;justify-content:center;min-width:58px;min-height:48px;height:auto;max-width:100%;padding:6px 14px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;text-align:center;border:0;border-radius:14px;background:' + bg + ';color:#fff;font:inherit;font-size:18px;font-weight:700;box-shadow:0 3px 0 ' + sh + '">' + E(it.cards[ci]) + '</button>';
     }).join('');
     for(var e = d3.placed.length; e < it.answer.length; e++) tray += '<span style="display:inline-block;width:58px;height:48px;border-radius:14px;border:2px dashed #C9C2F7;background:#F8F7FF"></span>';
     h += bubble(it.q) + card((it.cond ? '<p class="sk-lbl" style="display:flex;justify-content:space-between"><span>조건</span><span>' + run.draft.placed.length + ' / ' + it.answer.length + '</span></p><p style="margin-top:6px;font-size:15px;font-weight:700;color:#3B2DB8;background:#F4F2FF;border-radius:12px;padding:10px 12px">' + E(it.cond) + '</p>' : '') + '<div class="sk-tray" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:' + (it.cond ? 16 : 0) + 'px;padding:14px 0 16px;border-bottom:2px solid #ECEDF3;min-height:80px">' + tray + '</div>', 'padding:18px');
@@ -445,7 +445,7 @@ function quizView(){
         else if(c[4] !== null){ var pc = PAST[c[4] % PAST.length]; st = 'background:' + pc[0] + ';border:2px solid ' + pc[1]; }
         var mk = ''; if(last && c[4] !== null){ var ok2 = it.pairs[d4.map[c[4]]][1] === it.pairs[c[4]][1]; mk = '<span aria-hidden="true" style="position:absolute;right:6px;top:6px;width:20px;height:20px;border-radius:50%;background:' + (ok2 ? '#18B47B' : '#F08A24') + ';color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center">' + (ok2 ? '✓' : '✕') + '</span><span class="sk-sr"> · ' + (ok2 ? '맞게 이음' : '틀리게 이음') + '</span>'; }
         var mcls = ''; if(last && c[4] !== null) mcls = it.pairs[d4.map[c[4]]][1] === it.pairs[c[4]][1] ? ' class="sk-mok"' : ' class="sk-no"';
-        cells += '<button type="button"' + mcls + (last ? ' disabled' : ' data-act="' + c[0] + '" ' + c[1] + '="' + c[2] + '"') + ' aria-pressed="' + (!!c[5]) + '" style="position:relative;min-height:64px;border-radius:18px;font:inherit;font-size:16px;font-weight:500;color:#1E2030;padding:6px 10px;line-height:1.35;' + st + '">' + c[3] + mk + '</button>';
+        cells += '<button type="button"' + mcls + (last ? ' disabled' : ' data-act="' + c[0] + '" ' + c[1] + '="' + c[2] + '"') + ' aria-pressed="' + (!!c[5]) + '" style="position:relative;min-height:64px;border-radius:18px;font:inherit;font-size:15.5px;font-weight:500;color:#1E2030;padding:8px 10px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;' + st + '">' + c[3] + mk + '</button>';
       });
     });
     var np = Object.keys(d4.map).filter(function(k){ return d4.map[k] !== undefined; }).length, allp = np === it.pairs.length;
@@ -467,8 +467,8 @@ function quizView(){
     } else {
       var c5 = d5.cards[d5.idx] || {}, fl = SK.flash, plh = stkPh(c5), left5 = d5.cards.length - d5.idx;
       h += '<div style="display:flex;justify-content:center;gap:5px;padding:14px 18px 0" aria-hidden="true">' + d5.cards.map(function(_, j){ var r = d5.results[j]; return '<i style="width:' + (j === d5.idx ? 18 : 8) + 'px;height:8px;border-radius:99px;background:' + (r ? (r.ok ? '#18B47B' : '#F08A24') : j === d5.idx ? '#6B5BEF' : '#DCDDE6') + '"></i>'; }).join('') + '</div>';
-      h += '<div style="position:relative;height:250px;margin:16px 34px 0"><div class="sk-under" data-p="2" style="position:absolute;inset:0;border-radius:26px;background:#fff;border:1.5px solid #DCD6FF;box-shadow:0 8px 14px -12px rgba(32,37,43,.22);transform-origin:50% 100%;transform:translateY(14px) rotate(1.4deg) scale(.932);' + (left5 < 3 ? 'display:none' : '') + '"></div><div class="sk-under" data-p="1" style="position:absolute;inset:0;border-radius:26px;background:#fff;border:1.5px solid #E3E0F7;box-shadow:0 8px 14px -12px rgba(32,37,43,.22);transform-origin:50% 100%;transform:translateY(7px) rotate(-1.2deg) scale(.966);' + (left5 < 2 ? 'display:none' : '') + '"></div>' +
-        '<div class="sk-card sk-stkcard' + (fl === false ? ' sk-shake' : '') + '" style="position:absolute;inset:0;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:2px solid ' + (fl === true ? '#18B47B' : fl === false ? '#F08A24' : '#E3E0F7') + ';box-shadow:0 10px 18px -14px rgba(32,37,43,.32);transform-origin:50% 100%"><span class="sk-lbl" style="position:absolute;top:16px;right:18px">' + (d5.idx + 1) + ' / ' + d5.cards.length + '</span><span class="sk-lbl" style="position:absolute;top:16px;left:18px;color:#0B7A51">맞힘 ' + d5.results.filter(function(r){ return r.ok; }).length + '</span><span class="sk-lbl">' + E(it.prompt || '이 단어의 품사는?') + '</span><p style="font-size:' + (plh ? 24 : 46) + 'px;font-weight:900;color:#3B2DB8;text-align:center;padding:0 14px;line-height:1.3">' + (plh ? Rt(c5.ex) : E(c5.word)) + '</p>' + (plh ? '' : '<p style="font-size:18px;text-align:center;padding:0 12px">' + Rt(c5.ex || '') + '</p>') +
+      h += '<div style="position:relative;min-height:250px;margin:16px 34px 0;display:flex"><div class="sk-under" data-p="2" style="position:absolute;inset:0;border-radius:26px;background:#fff;border:1.5px solid #DCD6FF;box-shadow:0 8px 14px -12px rgba(32,37,43,.22);transform-origin:50% 100%;transform:translateY(14px) rotate(1.4deg) scale(.932);' + (left5 < 3 ? 'display:none' : '') + '"></div><div class="sk-under" data-p="1" style="position:absolute;inset:0;border-radius:26px;background:#fff;border:1.5px solid #E3E0F7;box-shadow:0 8px 14px -12px rgba(32,37,43,.22);transform-origin:50% 100%;transform:translateY(7px) rotate(-1.2deg) scale(.966);' + (left5 < 2 ? 'display:none' : '') + '"></div>' +
+        '<div class="sk-card sk-stkcard' + (fl === false ? ' sk-shake' : '') + '" style="position:relative;width:100%;min-height:250px;padding:50px 16px 22px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;border:2px solid ' + (fl === true ? '#18B47B' : fl === false ? '#F08A24' : '#E3E0F7') + ';box-shadow:0 10px 18px -14px rgba(32,37,43,.32);transform-origin:50% 100%"><span class="sk-lbl" style="position:absolute;top:16px;right:18px">' + (d5.idx + 1) + ' / ' + d5.cards.length + '</span><span class="sk-lbl" style="position:absolute;top:16px;left:18px;color:#0B7A51">맞힘 ' + d5.results.filter(function(r){ return r.ok; }).length + '</span><span class="sk-lbl">' + E(it.prompt || '이 단어의 품사는?') + '</span><p style="font-size:' + (plh ? 23 : 'clamp(28px,9.5vw,46px)') + 'px;font-weight:900;color:#3B2DB8;text-align:center;padding:0 6px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere">' + (plh ? Rt(c5.ex) : E(c5.word)) + '</p>' + (plh ? '' : '<p style="font-size:18px;text-align:center;padding:0 12px">' + Rt(c5.ex || '') + '</p>') +
         (fl != null ? '<p style="font-size:14px;font-weight:900;color:' + (fl ? '#0B7A51' : '#B45309') + '">' + (fl ? '맞았어요!' : '정답은 ' + E(c5.pos)) + '</p>' : '') + '</div></div>';
       h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:34px 18px 0">' + (it.options || []).map(function(o, i){
         var on = SK.sel === o;
@@ -1661,7 +1661,7 @@ window.KGSkin = { SK: SK, draw: skDraw, on: ON, pathOf: pathOf, mgSpotOpen: mgSp
   }, true);
   /* Nam 12-25 12:17: 문제 아래 20초 타이머 (책 읽기형 40초). 대화형은 대사가 다 나온 뒤, 정리 덮개가 닫힌 뒤에 시작.
      정답을 확인하면 멈추고, 그 시간으로 index.html kgTimeGain()이 XP를 정함 */
-  var TM = { k: '', t0: null, sec: null }, tmI = null, tmLbl = '';
+  var TM = { k: '', t0: null, sec: null }, tmI = null, tmLbl = '', tmFitKey = '';
   function tmLim(){ var it = null; try{ it = currentItem(); }catch(e){} return typeof window.kgTimeLimit === 'function' ? kgTimeLimit(it) : 20; }
   function tmReady(){
     if(document.querySelector('.skx-ov')) return false;
@@ -1700,7 +1700,29 @@ window.KGSkin = { SK: SK, draw: skDraw, on: ON, pathOf: pathOf, mgSpotOpen: mgSp
     var fr = fx.getBoundingClientRect();
     bar.style.left = fr.left + 'px'; bar.style.width = fr.width + 'px'; bar.style.top = (fr.top - 4) + 'px';
     /* Nam 12-26: 시간 막대가 보기 카드 위에 겹치지 않게 — 막대 뒤를 바탕색으로 덮고, 문제 화면 아래 여백을 막대만큼 늘려 끝까지 올려 볼 수 있게 */
-    try{ var ph = fx.closest('.sk-ph') || document.querySelector('#sk .sk-ph'), need = Math.ceil(fr.height + bar.offsetHeight + 18); if(ph && ph.__tmPad !== need){ ph.__tmPad = need; ph.style.paddingBottom = 'calc(' + need + 'px + env(safe-area-inset-bottom))'; } var bgc = getComputedStyle(ph || document.body).backgroundColor; if(/^rgba\(.*,\s*0(\.0+)?\)$/.test(bgc) || bgc === 'transparent') bgc = getComputedStyle(document.body).backgroundColor; var bgk = (root.getAttribute('data-theme') || '') + '|' + bgc; if(bar.__bg !== bgk){ bar.style.background = 'linear-gradient(' + tmFade(bgc) + ',' + bgc + ' 40%)'; bar.style.paddingTop = '10px'; bar.__bg = bgk; } }catch(x){}
+    try{
+      var ph = fx.closest('.sk-ph') || document.querySelector('#sk .sk-ph'), need = Math.ceil(fr.height + bar.offsetHeight + 26);
+      if(ph && ph.__tmPad !== need){ ph.__tmPad = need; ph.style.paddingBottom = 'calc(' + need + 'px + env(safe-area-inset-bottom))'; }
+      var bgc = getComputedStyle(ph || document.body).backgroundColor; if(/^rgba\(.*,\s*0(\.0+)?\)$/.test(bgc) || bgc === 'transparent') bgc = getComputedStyle(document.body).backgroundColor;
+      var bgk = (root.getAttribute('data-theme') || '') + '|' + bgc;
+      /* Nam 12-27: 타이머 막대가 안내 문구 위에 겹쳐 보이지 않도록 막대 바탕을 불투명하게 덮는다 */
+      if(bar.__bg !== bgk){ bar.style.background = bgc; bar.style.paddingTop = '10px'; bar.__bg = bgk; }
+      /* Nam 12-27: 내용이 길어 마지막 안내 문구·보기가 타이머 막대 아래로 들어가면, 문항을 열 때 한 번만 막대 위로 보이도록 맞춘다(겹침 0) */
+      if(ph && tmFitKey !== k){
+        var lastB = 0, kids = ph.children;
+        for(var ci = 0; ci < kids.length; ci++){
+          var ch = kids[ci];
+          if(ch === fx || ch === bar || (ch.matches && ch.matches('.sk-fxb,.sk-fbs,.sk-sheet,.sk-sheetbg,.skx-tmr'))) continue;
+          var cr = ch.getBoundingClientRect(); if(cr.height > 0 && cr.bottom > lastB) lastB = cr.bottom;
+        }
+        var gapFit = lastB - (bar.getBoundingClientRect().top - 12);
+        if(gapFit > 0){
+          var maxY = Math.max(0, ((document.documentElement.scrollHeight || document.body.scrollHeight || 0) - window.innerHeight));
+          if(maxY > 0) window.scrollBy(0, Math.min(gapFit, maxY));
+          tmFitKey = k;
+        }
+      }
+    }catch(x){}
     bar.classList.toggle('late', late); bar.classList.toggle('low', !late && left <= 5); bar.classList.toggle('wait', TM.t0 === null);
     bar.querySelector('.skx-tmr-bar i').style.width = (late ? 0 : left / lim * 100) + '%';
     bar.querySelector('.a').textContent = TM.t0 === null ? (it && it.type === 'dialog' ? '대사를 다 보면 시작해요' : '곧 시작해요') : late ? '시간이 지났어요 · 계속 풀어도 돼요' : Math.ceil(left) + '초 남음';

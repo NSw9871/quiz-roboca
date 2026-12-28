@@ -1,286 +1,428 @@
-/* === 한자 부수형 퀴즈 (8급~1급) 스타일 (vkq_v1.hanja 격리) === */
-.kgh-fab {
-  position: fixed;
-  left: 16px;
-  bottom: calc(86px + env(safe-area-inset-bottom));
-  z-index: 60;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 44px;
-  padding: 0 14px;
-  border-radius: 99px;
-  border: 0;
-  background: linear-gradient(135deg, #0F766E, #14B8A6);
-  color: #fff;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  box-shadow: 0 6px 18px rgba(20, 184, 166, .35), 0 3px 0 #115E59;
-  cursor: pointer;
-}
-.kgh-fab:active { transform: translateY(2px); }
-.kgh-fab-ch { font-size: 15px; font-weight: 900; line-height: 1; }
-
+/* === 퀴즈로보카 한자 학습 길 (8급~1급 3,500자 전수 · 상단 탭 진입 · 20문항 진단) === */
 .kgh-ov {
   position: fixed;
   inset: 0;
-  z-index: 9600;
-  max-width: 480px;
-  margin: 0 auto;
+  z-index: 9500;
   background: #F4F5F9;
-  color: #1E2030;
   display: flex;
   flex-direction: column;
-  font-family: "KG Old Hangul", "Noto Sans KR", system-ui, sans-serif;
+  font-family: inherit;
+  color: #1E2030;
   overflow: hidden;
-  box-sizing: border-box;
 }
-.kgh-ov * { box-sizing: border-box; }
-.dark .kgh-ov, [data-theme="dark"] .kgh-ov {
-  background: #141726;
-  color: #F1F5F9;
-}
-
-.kgh-hd {
+.kgh-hdr {
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 16px 10px;
-  flex: none;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #fff;
+  border-bottom: 1px solid #E8E9F0;
+  z-index: 10;
 }
-.kgh-close {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
+.kgh-back {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   border: 0;
-  background: #E2E5F0;
+  background: #F2F3F8;
   color: #1E2030;
   font-size: 20px;
   font-weight: 900;
-  cursor: pointer;
-  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
+  flex: none;
 }
-.dark .kgh-close, [data-theme="dark"] .kgh-close { background: #262B45; color: #F1F5F9; }
-.kgh-prog {
+.kgh-hdr-title {
   flex: 1;
-  height: 10px;
-  border-radius: 99px;
-  background: #E2E5F0;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 900;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
-.kgh-prog > i {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, #14B8A6, #6B5BEF);
+.kgh-hdr-pill {
+  flex: none;
+  height: 32px;
+  padding: 0 10px;
   border-radius: 99px;
-  transition: width .35s cubic-bezier(.22, 1, .36, 1);
-}
-.kgh-combo {
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: #FEF3C7;
-  color: #B45309;
+  background: #FFF6DB;
+  color: #92400E;
   font-size: 12px;
   font-weight: 900;
-  flex: none;
-  animation: kgh-pop .35s cubic-bezier(.22, 1.25, .36, 1) both;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
 }
-.kgh-combo.is-hot { background: #FEE2E2; color: #B91C1C; box-shadow: 0 0 0 3px rgba(239,68,68,.2); }
-
 .kgh-body {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 10px 16px calc(28px + env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(48px + env(safe-area-inset-bottom));
 }
-
-.kgh-grade-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.kgh-gcard {
-  background: #fff;
-  border-radius: 20px;
-  padding: 14px;
-  border: 2px solid transparent;
-  box-shadow: 0 2px 8px rgba(30, 32, 48, .06);
-  text-align: left;
-  cursor: pointer;
-  font: inherit;
-  color: inherit;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.dark .kgh-gcard, [data-theme="dark"] .kgh-gcard { background: #1E233A; }
-.kgh-gcard:active { transform: scale(.98); }
-.kgh-gcard.is-done { border-color: #14B8A6; }
-.kgh-gcard-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.kgh-gbadge { font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 99px; background: #CCFBF1; color: #0F766E; }
-.kgh-gcard.is-done .kgh-gbadge { background: #14B8A6; color: #fff; }
-.kgh-gname { font-size: 20px; font-weight: 900; }
-.kgh-gmeta { font-size: 11px; color: #64748B; line-height: 1.4; }
-.kgh-gbar { height: 7px; border-radius: 99px; background: #E2E8F0; overflow: hidden; margin-top: 2px; }
-.kgh-gbar > i { display: block; height: 100%; background: #14B8A6; border-radius: 99px; }
-
-/* Step cards */
-.kgh-step-tag { font-size: 12px; font-weight: 900; color: #0F766E; margin: 0 0 6px; }
-.kgh-q { font-size: 20px; font-weight: 900; margin: 0 0 14px; line-height: 1.35; }
-
-.kgh-morph-card {
+.kgh-wrap {
   width: 100%;
-  min-height: 220px;
-  border-radius: 26px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 14px 16px 0;
+  box-sizing: border-box;
+}
+
+/* 20문항 진단 배너 */
+.kgh-diag-card {
+  background: linear-gradient(135deg, #6B5BEF 0%, #4E3CC9 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 6px 18px rgba(107, 91, 239, .24);
+  margin-bottom: 12px;
+}
+.kgh-diag-info { flex: 1; min-width: 0; }
+.kgh-diag-t { font-size: 15px; font-weight: 900; margin: 0 0 3px; }
+.kgh-diag-s { font-size: 12px; opacity: .9; margin: 0; line-height: 1.35; }
+.kgh-diag-btn {
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
   background: #fff;
-  border: 2px solid #CCFBF1;
-  box-shadow: 0 6px 20px rgba(15, 118, 110, .1);
+  color: #4E3CC9;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .14);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* 빠른 이동 칩 */
+.kgh-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 10px;
+  scrollbar-width: none;
+}
+.kgh-chips::-webkit-scrollbar { display: none; }
+.kgh-chip {
+  flex: none;
+  height: 30px;
+  padding: 0 11px;
+  border: 1.5px solid #E2E4EF;
+  border-radius: 99px;
+  background: #fff;
+  color: #4A4E62;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.kgh-chip.is-placed { border-color: #6B5BEF; background: #F1EEFF; color: #4E3CC9; }
+
+/* 이어진 학습 길 */
+.kgh-sec-banner {
+  border-radius: 18px;
+  padding: 12px 16px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0 6px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .14);
+}
+.kgh-sec-left { min-width: 0; }
+.kgh-sec-name { font-size: 17px; font-weight: 900; margin: 0; }
+.kgh-sec-sub { font-size: 11.5px; opacity: .92; margin: 2px 0 0; }
+.kgh-sec-prog {
+  flex: none;
+  font-size: 12px;
+  font-weight: 900;
+  background: rgba(255, 255, 255, .22);
+  padding: 5px 10px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.kgh-sec-badge {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .28);
+  vertical-align: middle;
+}
+
+.kgh-road {
+  position: relative;
+  width: 100%;
+  margin: 0 auto 10px;
+}
+.kgh-node-wrap {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  margin: 0;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.kgh-node {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 0;
+  background: #6B5BEF;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  box-shadow: 0 6px 0 #4F3FD0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   cursor: pointer;
-  padding: 20px;
-  font: inherit;
-  color: #0F766E;
+  z-index: 3;
 }
-.dark .kgh-morph-card, [data-theme="dark"] .kgh-morph-card { background: #1E233A; border-color: #14B8A6; color: #5EEAD4; }
-.kgh-morph-svg { width: 104px; height: 104px; transition: transform .45s cubic-bezier(.22, 1.25, .36, 1), opacity .3s; }
-.kgh-morph-ch { font-size: 88px; font-weight: 900; line-height: 1; color: #1E2030; animation: kgh-pop .45s cubic-bezier(.22, 1.25, .36, 1) both; }
-.dark .kgh-morph-ch, [data-theme="dark"] .kgh-morph-ch { color: #F8FAFC; }
-.kgh-morph-hint { font-size: 14px; font-weight: 700; color: #64748B; }
+.kgh-node:active { transform: translateY(3px); box-shadow: 0 3px 0 #4F3FD0; }
+.kgh-node.is-done { background: #FFC531; color: #5C3D00; box-shadow: 0 6px 0 #D89B00; }
+.kgh-node.is-skip { background: #C7D2FE; color: #312E81; box-shadow: 0 6px 0 #93A3F8; }
+.kgh-node.is-lock { background: #E4E5EE; color: #9EA2B3; box-shadow: 0 6px 0 #CFD1DD; }
+.kgh-node-lbl {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #565A6E;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, .92);
+  padding: 1px 6px;
+  border-radius: 99px;
+  pointer-events: none;
+  z-index: 4;
+}
+.kgh-ring-svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 96px;
+  margin: 0;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+  animation: kgh-ring-breathe 2.4s ease-in-out infinite;
+}
+.kgh-bolt-svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 92px;
+  height: 92px;
+  margin: 0;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 6;
+}
+.kgh-bolt-path {
+  stroke-dasharray: 52 150;
+  stroke-dashoffset: 150;
+  animation: kgh-bolt-flow 2.4s ease-in-out infinite;
+}
+@keyframes kgh-ring-breathe {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.06); }
+}
+@keyframes kgh-bolt-flow {
+  0% { stroke-dashoffset: 150; opacity: 0; }
+  18% { opacity: 1; }
+  45% { stroke-dashoffset: 0; opacity: .95; }
+  60% { opacity: 0; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
 
-.kgh-big-ch {
-  font-size: 76px;
-  font-weight: 900;
-  text-align: center;
-  background: #fff;
-  border-radius: 24px;
-  padding: 18px 12px;
+/* 퀴즈·진단 화면 */
+.kgh-qwrap { max-width: 440px; margin: 0 auto; padding: 14px 16px 100px; box-sizing: border-box; }
+.kgh-prog-bar {
+  height: 10px;
+  border-radius: 99px;
+  background: #E2E4EF;
+  overflow: hidden;
   margin-bottom: 14px;
-  box-shadow: 0 3px 12px rgba(30, 32, 48, .06);
-  line-height: 1.1;
 }
-.dark .kgh-big-ch, [data-theme="dark"] .kgh-big-ch { background: #1E233A; }
-.kgh-word-hint { font-size: 13px; color: #64748B; font-weight: 700; margin-top: 6px; }
+.kgh-prog-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #58C322, #18B47B);
+  transition: width .25s ease;
+}
+.kgh-qcard {
+  background: #fff;
+  border-radius: 22px;
+  padding: 20px 18px;
+  box-shadow: 0 4px 14px rgba(30, 32, 48, .06);
+  text-align: center;
+  margin-bottom: 14px;
+}
+.kgh-tag {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #F1EEFF;
+  color: #4E3CC9;
+  margin-bottom: 10px;
+}
+.kgh-big-ch { font-size: 68px; font-weight: 900; line-height: 1.1; color: #1E2030; margin: 4px 0; }
+.kgh-qtitle { font-size: 17px; font-weight: 800; margin: 6px 0 0; line-height: 1.45; }
+.kgh-qsub { font-size: 13px; color: #686C7E; margin: 6px 0 0; }
+.kgh-rad-box {
+  width: 96px;
+  height: 96px;
+  margin: 8px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F6F5FF;
+  border-radius: 20px;
+  color: #6B5BEF;
+}
+.kgh-rad-box svg { width: 72px; height: 72px; }
 
 .kgh-opts { display: flex; flex-direction: column; gap: 10px; }
 .kgh-opt {
   width: 100%;
-  padding: 14px 16px;
+  min-height: 52px;
+  padding: 10px 14px;
   border-radius: 16px;
-  border: 2px solid #E2E8F0;
+  border: 2px solid #E5E7F0;
   background: #fff;
   color: #1E2030;
   font: inherit;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
-  text-align: center;
+  text-align: left;
+  box-shadow: 0 3px 0 #E5E7F0;
   cursor: pointer;
 }
-.dark .kgh-opt, [data-theme="dark"] .kgh-opt { background: #1E233A; border-color: #334155; color: #F1F5F9; }
-.kgh-opt.is-ok { background: #D1FAE5; border-color: #10B981; color: #065F46; }
-.kgh-opt.is-no { background: #FEE2E2; border-color: #EF4444; color: #991B1B; }
+.kgh-opt.is-sel { border-color: #6B5BEF; background: #F4F2FF; box-shadow: 0 3px 0 #6B5BEF; }
+.kgh-opt.is-ok { border-color: #18B47B; background: #EBF9F3; color: #0B7A51; box-shadow: 0 3px 0 #18B47B; }
+.kgh-opt.is-no { border-color: #F08A24; background: #FFF5E6; color: #B45309; box-shadow: 0 3px 0 #F08A24; }
 
 .kgh-grid6 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
-.kgh-tile {
-  aspect-ratio: 1 / 1;
-  border-radius: 18px;
-  border: 2px solid #E2E8F0;
+.kgh-cell {
+  min-height: 76px;
+  border-radius: 16px;
+  border: 2px solid #E5E7F0;
   background: #fff;
   color: #1E2030;
-  font-size: 38px;
+  font-size: 32px;
   font-weight: 900;
+  box-shadow: 0 3px 0 #E5E7F0;
   cursor: pointer;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
 }
-.dark .kgh-tile, [data-theme="dark"] .kgh-tile { background: #1E233A; border-color: #334155; color: #F8FAFC; }
-.kgh-tile.is-sel { border-color: #6B5BEF; background: #EDE9FE; color: #4C1D95; }
-.kgh-tile.is-ok { border-color: #10B981; background: #D1FAE5; color: #065F46; }
-.kgh-tile.is-no { border-color: #EF4444; background: #FEE2E2; color: #991B1B; }
-.kgh-tile small { font-size: 11px; font-weight: 700; color: #64748B; }
+.kgh-cell.is-sel { border-color: #6B5BEF; background: #F1EEFF; box-shadow: 0 3px 0 #6B5BEF; }
+.kgh-cell.is-ok { border-color: #18B47B; background: #EBF9F3; color: #0B7A51; }
+.kgh-cell.is-no { border-color: #F08A24; background: #FFF5E6; color: #B45309; }
 
-.kgh-match-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.kgh-mcol { display: flex; flex-direction: column; gap: 8px; }
-.kgh-mbtn {
-  padding: 12px 8px;
+.kgh-match-grid {
+  display: grid;
+  grid-template-columns: 0.4fr 0.6fr;
+  gap: 8px;
+}
+.kgh-mcell {
+  min-height: 52px;
+  padding: 8px 10px;
   border-radius: 14px;
-  border: 2px solid #E2E8F0;
+  border: 2px solid #E5E7F0;
   background: #fff;
   color: #1E2030;
   font: inherit;
-  font-size: 15px;
   font-weight: 800;
+  box-shadow: 0 3px 0 #E5E7F0;
   cursor: pointer;
-  min-height: 52px;
 }
-.dark .kgh-mbtn, [data-theme="dark"] .kgh-mbtn { background: #1E233A; border-color: #334155; color: #F8FAFC; }
-.kgh-mbtn.is-sel { border-color: #6B5BEF; background: #EDE9FE; color: #4C1D95; }
-.kgh-mbtn.is-done { border-color: #10B981; background: #D1FAE5; color: #065F46; opacity: .7; cursor: default; }
+.kgh-mcell.is-ch { font-size: 26px; font-weight: 900; }
+.kgh-mcell.is-hm { font-size: 13px; }
+.kgh-mcell.is-sel { border-color: #6B5BEF; background: #F1EEFF; }
+.kgh-mcell.is-done { border-color: #18B47B; background: #EBF9F3; color: #0B7A51; opacity: .78; }
+.kgh-mcell.is-err { border-color: #E5484D; background: #FEF2F2; }
 
-.kgh-fb {
-  margin-top: 12px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.45;
+.kgh-cta-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 16px calc(18px + env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 1px solid #E8E9F0;
+  box-sizing: border-box;
+  z-index: 20;
 }
-.kgh-fb.is-ok { background: #D1FAE5; color: #065F46; }
-.kgh-fb.is-no { background: #FEF3C7; color: #92400E; }
-
+.kgh-cta-bar.is-ok { background: #E8F9F0; border-top-color: #BFEBD8; }
+.kgh-cta-bar.is-no { background: #FFF3E8; border-top-color: #F7D199; }
+.kgh-fb-msg { font-size: 14px; font-weight: 900; margin: 0 0 8px; }
 .kgh-cta {
   width: 100%;
   height: 50px;
-  margin-top: 14px;
-  border-radius: 16px;
   border: 0;
-  background: #0F766E;
+  border-radius: 16px;
+  background: #6B5BEF;
   color: #fff;
   font: inherit;
   font-size: 16px;
   font-weight: 900;
-  box-shadow: 0 4px 0 #115E59;
+  box-shadow: 0 4px 0 #4F3FD0;
   cursor: pointer;
 }
-.kgh-cta:disabled { opacity: .45; cursor: not-allowed; }
+.kgh-cta:disabled { background: #CFD1DD; box-shadow: 0 4px 0 #B3B7C7; cursor: not-allowed; }
+.kgh-cta-bar.is-ok .kgh-cta { background: #18B47B; box-shadow: 0 4px 0 #0E8A5C; }
+.kgh-cta-bar.is-no .kgh-cta { background: #F08A24; box-shadow: 0 4px 0 #C26B13; }
 
-.kgh-res-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 18px 0;
+/* 진단 결과 표 */
+.kgh-rule-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin-top: 12px;
 }
-.kgh-rcard {
-  background: #fff;
-  border-radius: 18px;
-  padding: 12px 6px;
+.kgh-rule-tbl th, .kgh-rule-tbl td {
+  border: 1px solid #E8E9F0;
+  padding: 6px 8px;
   text-align: center;
-  box-shadow: 0 2px 8px rgba(30, 32, 48, .06);
 }
-.dark .kgh-rcard, [data-theme="dark"] .kgh-rcard { background: #1E233A; }
-.kgh-rcard p { margin: 0; font-size: 12px; color: #64748B; }
-.kgh-rcard b { display: block; font-size: 20px; font-weight: 900; color: #0F766E; margin-top: 4px; }
-
-@keyframes kgh-pop {
-  0% { opacity: 0; transform: scale(.78); }
-  65% { opacity: 1; transform: scale(1.06); }
-  100% { opacity: 1; transform: scale(1); }
-}
+.kgh-rule-tbl tr.is-me td { background: #F1EEFF; font-weight: 900; color: #4E3CC9; }
 
 @media (prefers-reduced-motion: reduce) {
-  .kgh-combo, .kgh-morph-ch, .kgh-prog > i, .kgh-morph-svg { animation: none !important; transition: none !important; }
+  .kgh-ring-svg, .kgh-bolt-path { animation: none !important; }
 }

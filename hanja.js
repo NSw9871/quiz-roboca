@@ -1,40 +1,63 @@
-/* === 퀴즈로보카 8급~1급 한자 부수형 퀴즈 (vkq_v1.hanja.* 단독 격리) === */
+/* === 퀴즈로보카 한국어문회 8급~1급(3,500자) 이어진 학습 길 + 20문항 급수 진단 === */
+/* 네임스페이스: vkq_v1.hanja.* 단독 격리 */
 (function () {
   'use strict';
   var STORE_KEY = 'vkq_v1.hanja.progress';
-  var DATA = window.KGHanjaData || { radicals: {}, grades: [] };
+  var DATA = window.KGHanjaData || { manifest: {}, radicals: {}, grades: [] };
+  var STAGE_SIZE = (DATA.manifest && DATA.manifest.stageSize) || 10;
+
+  var PLACEMENT_RULES = [
+    { min: 0, max: 3, grade: '8', label: '8급' },
+    { min: 4, max: 6, grade: '7', label: '7급' },
+    { min: 7, max: 9, grade: '6', label: '6급' },
+    { min: 10, max: 12, grade: '5', label: '5급' },
+    { min: 13, max: 14, grade: '4', label: '4급' },
+    { min: 15, max: 16, grade: '3', label: '3급' },
+    { min: 17, max: 18, grade: '2', label: '2급' },
+    { min: 19, max: 20, grade: '1', label: '1급' }
+  ];
 
   var S = {
-    view: 'closed', // closed | grades | quiz | result
+    view: 'closed', // closed | map | quiz | diag | result | diagResult
+    mode: 'stage',  // stage | diag
     gradeId: '8',
+    stageIdx: 0,
+    stageId: '',
     steps: [],
     idx: 0,
     combo: 0,
     maxCombo: 0,
     correct: 0,
     totalQ: 0,
-    startedAt: 0,
-    endedAt: 0,
     xpEarned: 0,
-    morphed: false,
     picked: null,
     sel3: [],
-    checked3: false,
     matchLeft: null,
     matchDone: {},
+    matchErr: null,
     matchWrong: 0,
     fb: null,
-    el: null
+    placedRes: null,
+    el: null,
+    scrollTarget: null
   };
 
   function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function loadProg() {
     try {
       var o = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
-      return (o && typeof o === 'object') ? o : {};
-    } catch (e) { return {}; }
+      if (!o || typeof o !== 'object') o = {};
+      if (!o.doneStages || typeof o.doneStages !== 'object') o.doneStages = {};
+      if (!o.skippedGrades || typeof o.skippedGrades !== 'object') o.skippedGrades = {};
+      if (typeof o.xp !== 'number') o.xp = 0;
+      return o;
+    } catch (e) {
+      return { doneStages: {}, skippedGrades: {}, xp: 0 };
+    }
   }
   function saveProg(p) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(p)); } catch (e) {}
@@ -47,362 +70,600 @@
     }
     return a;
   }
-  function allChars() {
-    var out = [];
-    DATA.grades.forEach(function (g) {
-      g.items.forEach(function (it) { out.push(it); });
-    });
-    return out;
+  function gradeObj(gid) {
+    for (var i = 0; i < DATA.grades.length; i++) {
+      if (String(DATA.grades[i].id) === String(gid)) return DATA.grades[i];
+    }
+    return DATA.grades[0] || null;
   }
-  function getGrade(id) {
-    return DATA.grades.filter(function (g) { return g.id === String(id); })[0] || DATA.grades[0];
-  }
-  function addSafeXP(n) {
-    if (n <= 0) return;
-    try { if (typeof window.addXP === 'function') window.addXP(n); } catch (e) {}
-    try { if (window.KGLeague && typeof KGLeague.addXP === 'function') KGLeague.addXP(n); } catch (e) {}
-  }
-
-  function buildSession(gradeId) {
-    var g = getGrade(gradeId);
-    var pool = g.items.slice();
-    var globalPool = allChars();
-    // Pick a featured radical that has an inline SVG and at least 2 chars (or borrow from globalPool)
-    var radCounts = {};
-    pool.forEach(function (it) {
-      if (DATA.radicals[it.radical]) radCounts[it.radical] = (radCounts[it.radical] || 0) + 1;
-    });
-    var radKeys = Object.keys(radCounts);
-    var rad = radKeys.length ? radKeys[Math.floor(Math.random() * radKeys.length)] : '木';
-    var radInfo = DATA.radicals[rad] || { name: rad, mean: '글자', svg: '' };
-
-    var matching = pool.filter(function (it) { return it.radical === rad; });
-    if (matching.length < 3) {
-      globalPool.forEach(function (it) {
-        if (matching.length < 3 && it.radical === rad && !matching.some(function (m) { return m.ch === it.ch; })) {
-          matching.push(it);
-        }
+  function stagesOfGrade(g) {
+    var out = [], items = (g && g.items) || [];
+    for (var i = 0; i < items.length; i += STAGE_SIZE) {
+      var chunk = items.slice(i, i + STAGE_SIZE);
+      var sIdx = Math.floor(i / STAGE_SIZE);
+      out.push({
+        id: 'g' + g.id + '_s' + (sIdx + 1),
+        gradeId: String(g.id),
+        order: sIdx + 1,
+        items: chunk
       });
     }
-    var pos3 = matching.slice(0, 3);
-    var nonMatch = globalPool.filter(function (it) { return it.radical !== rad; });
-    var neg3 = shuffle(nonMatch).slice(0, 3);
-    var grid6 = shuffle(pos3.concat(neg3));
+    return out;
+  }
+  function allPool(gid) {
+    var gIdx = -1;
+    for (var i = 0; i < DATA.grades.length; i++) {
+      if (String(DATA.grades[i].id) === String(gid)) { gIdx = i; break; }
+    }
+    var pool = [];
+    if (gIdx >= 0) {
+      pool = pool.concat(DATA.grades[gIdx].items || []);
+      if (pool.length < 12 && gIdx > 0) pool = pool.concat(DATA.grades[gIdx - 1].items || []);
+      if (pool.length < 12 && gIdx < DATA.grades.length - 1) pool = pool.concat(DATA.grades[gIdx + 1].items || []);
+    }
+    return pool;
+  }
+  function pickDistractors(target, pool, count) {
+    var seen = {};
+    seen[target.ch] = true;
+    var cands = shuffle(pool).filter(function (x) {
+      if (!x || seen[x.ch]) return false;
+      if (x.hun === target.hun && x.eum === target.eum) return false;
+      seen[x.ch] = true;
+      return true;
+    });
+    return cands.slice(0, count);
+  }
+  function splitRingSVG(total, done, col) {
+    var n = Math.max(1, total || 1), d = Math.max(0, Math.min(n, done || 0));
+    var cx = 50, cy = 50, r = 43, gap = n === 1 ? 0 : 12;
+    var step = 360 / n, out = '';
+    for (var i = 0; i < n; i++) {
+      var a0 = -90 + i * step + gap / 2, a1 = -90 + (i + 1) * step - gap / 2;
+      var r0 = a0 * Math.PI / 180, r1 = a1 * Math.PI / 180;
+      var x0 = (cx + r * Math.cos(r0)).toFixed(2), y0 = (cy + r * Math.sin(r0)).toFixed(2);
+      var x1 = (cx + r * Math.cos(r1)).toFixed(2), y1 = (cy + r * Math.sin(r1)).toFixed(2);
+      var lg = (a1 - a0) > 180 ? 1 : 0;
+      var stroke = i < d ? (col || '#6B5BEF') : '#DFE2EE';
+      out += '<path d="M ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 ' + lg + ' 1 ' + x1 + ' ' + y1 + '" fill="none" stroke="' + stroke + '" stroke-width="6.5" stroke-linecap="round"/>';
+    }
+    return '<svg class="kgh-ring-svg" viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">' + out + '</svg>';
+  }
+  function lightningSVG() {
+    return '<svg class="kgh-bolt-svg" viewBox="0 0 96 96" width="92" height="92" aria-hidden="true">' +
+      '<path class="kgh-bolt-path" d="M 0 54 L 18 40 L 28 50 L 48 28 L 62 42 L 78 26 L 96 42" fill="none" stroke="#5CE1FF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path class="kgh-bolt-path" d="M 2 30 L 22 44 L 34 36 L 52 58 L 68 48 L 84 68 L 96 60" fill="none" stroke="#8CEEFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+  }
 
-    // Step 2 distractors for radical meaning
-    var allMeans = Object.keys(DATA.radicals).map(function (k) { return DATA.radicals[k].mean; })
-      .filter(function (m, i, a) { return m !== radInfo.mean && a.indexOf(m) === i; });
-    var meanOpts = shuffle([radInfo.mean].concat(shuffle(allMeans).slice(0, 2)));
+  /* 단계 퀴즈 생성: 해당 단계의 모든 한자(최대 10자)가 최소 1회 이상 반드시 출제됨 */
+  function buildStageSteps(st) {
+    var items = st.items;
+    var pool = allPool(st.gradeId);
+    var steps = [];
+    // 1. 부수 개념 카드 (첫 1자, SVG 있을 때)
+    var first = items[0];
+    if (first && DATA.radicals && DATA.radicals[first.radical]) {
+      steps.push({ kind: 'morph', item: first, rad: DATA.radicals[first.radical] });
+    }
+    // 2. 모든 한자를 최소 1회 이상 출제 (mean 훈음 고르기 + grid6 한자 찾기 + match 4쌍)
+    items.forEach(function (it, idx) {
+      if (idx < 6 || items.length <= 4) {
+        var dist = pickDistractors(it, pool, 2);
+        var opts = shuffle([it].concat(dist)).map(function (x) {
+          return { label: x.hun + ' ' + x.eum, ch: x.ch };
+        });
+        steps.push({ kind: 'mean', item: it, opts: opts, answer: it.ch });
+      }
+    });
+    // 3. grid6: 3정답 + 3오답 (중복 없음)
+    if (items.length >= 3) {
+      var targets = items.slice(Math.max(0, items.length - 6), Math.max(3, items.length - 3)).slice(0, 3);
+      if (targets.length < 3) targets = items.slice(0, 3);
+      var seen = {};
+      targets.forEach(function (t) { seen[t.ch] = true; });
+      var d3 = shuffle(pool).filter(function (x) { if (!x || seen[x.ch]) return false; seen[x.ch] = true; return true; }).slice(0, 3);
+      if (d3.length === 3) {
+        steps.push({
+          kind: 'grid6',
+          targets: targets,
+          prompt: targets.map(function (t) { return t.hun + ' ' + t.eum; }).join(', '),
+          cells: shuffle(targets.concat(d3))
+        });
+      }
+    }
+    // 4. match: 마지막 4자 짝 맞추기 (모든 한자 출제 보장)
+    if (items.length >= 4) {
+      var mp = items.slice(items.length - 4);
+      steps.push({
+        kind: 'match',
+        pairs: mp,
+        right: shuffle(mp.slice())
+      });
+    } else {
+      items.forEach(function (it) {
+        var d2 = pickDistractors(it, pool, 2);
+        steps.push({
+          kind: 'mean',
+          item: it,
+          opts: shuffle([it].concat(d2)).map(function (x) { return { label: x.hun + ' ' + x.eum, ch: x.ch }; }),
+          answer: it.ch
+        });
+      });
+    }
+    return steps;
+  }
 
-    // Step 4 target char (first from featured grade)
-    var target = pos3[0] || pool[0];
-    var huneum = target.hun + ' ' + target.eum;
-    var otherHE = shuffle(globalPool.filter(function (it) { return it.ch !== target.ch; }))
-      .map(function (it) { return it.hun + ' ' + it.eum; })
-      .filter(function (v, i, a) { return v !== huneum && a.indexOf(v) === i; })
-      .slice(0, 2);
-    var heOpts = shuffle([huneum].concat(otherHE));
-
-    // Step 5 match 4 pairs (chars <-> hun+eum)
-    var matchPool = shuffle(pool).slice(0, 4);
-    var matchPairs = matchPool.map(function (it) { return { l: it.ch, r: it.hun + ' ' + it.eum }; });
-
-    return [
-      { kind: 'discover', radical: rad, radInfo: radInfo },
-      { kind: 'rad-mean', radical: rad, radInfo: radInfo, opts: meanOpts, answer: radInfo.mean },
-      { kind: 'grid6', radical: rad, radInfo: radInfo, tiles: grid6, answerSet: pos3.map(function (x) { return x.ch; }) },
-      { kind: 'huneum', item: target, opts: heOpts, answer: huneum },
-      { kind: 'match', pairs: matchPairs, rightOrder: shuffle(matchPairs.map(function (p) { return p.r; })) }
+  /* 20문제 급수 진단(배치) 테스트: 8급~1급 계층 추출 */
+  function buildDiagnosticSteps() {
+    var quotas = [
+      { gid: '8', n: 3 }, { gid: '7', n: 3 }, { gid: '6', n: 3 }, { gid: '5', n: 3 },
+      { gid: '4', n: 2 }, { gid: '3', n: 2 }, { gid: '2', n: 2 }, { gid: '1', n: 2 }
     ];
+    var steps = [];
+    var used = {};
+    quotas.forEach(function (q, qi) {
+      var g = gradeObj(q.gid);
+      if (!g) return;
+      var pool = allPool(q.gid);
+      var picks = shuffle(g.items || []).filter(function (x) { if (used[x.ch]) return false; used[x.ch] = true; return true; }).slice(0, q.n);
+      picks.forEach(function (it, idx) {
+        var dist = pickDistractors(it, pool, 3);
+        var isCharMode = ((qi + idx) % 2 === 1);
+        var opts = shuffle([it].concat(dist)).map(function (x) {
+          return { label: isCharMode ? x.ch : (x.hun + ' ' + x.eum), ch: x.ch };
+        });
+        steps.push({
+          kind: 'diag',
+          gradeId: q.gid,
+          item: it,
+          charMode: isCharMode,
+          opts: opts,
+          answer: it.ch
+        });
+      });
+    });
+    return steps.slice(0, 20);
+  }
+
+  function gradeFromScore(score) {
+    for (var i = 0; i < PLACEMENT_RULES.length; i++) {
+      var r = PLACEMENT_RULES[i];
+      if (score >= r.min && score <= r.max) return r.grade;
+    }
+    return '8';
   }
 
   function ensureEl() {
-    if (!S.el) {
-      S.el = document.createElement('div');
-      S.el.id = 'kgh-root';
-      S.el.className = 'kgh-ov';
-      S.el.setAttribute('role', 'dialog');
-      S.el.setAttribute('aria-modal', 'true');
-      S.el.setAttribute('aria-label', '한자 퀴즈');
-      document.body.appendChild(S.el);
-    }
-    return S.el;
+    if (S.el && S.el.isConnected) return S.el;
+    var el = document.createElement('div');
+    el.className = 'kgh-ov';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', '퀴즈로보카 한자 학습 길');
+    document.body.appendChild(el);
+    S.el = el;
+    return el;
   }
-  function close() {
-    S.view = 'closed';
-    if (S.el && S.el.parentNode) { S.el.parentNode.removeChild(S.el); S.el = null; }
-  }
-  function openGrades() {
-    S.view = 'grades';
-    render();
-  }
-  function startGrade(gid) {
-    S.gradeId = String(gid);
-    S.steps = buildSession(S.gradeId);
-    S.idx = 0;
-    S.combo = 0;
-    S.maxCombo = 0;
-    S.correct = 0;
-    S.totalQ = 4; // steps 2, 3, 4, 5 scored
-    S.startedAt = Date.now();
-    S.endedAt = 0;
-    S.xpEarned = 0;
-    resetStepState();
-    S.view = 'quiz';
-    render();
-  }
-  function resetStepState() {
-    S.morphed = false;
-    S.picked = null;
-    S.sel3 = [];
-    S.checked3 = false;
-    S.matchLeft = null;
-    S.matchDone = {};
-    S.matchWrong = 0;
-    S.fb = null;
-  }
-  function recordHit(ok) {
-    if (ok) {
-      S.correct += 1;
-      S.combo += 1;
-      if (S.combo > S.maxCombo) S.maxCombo = S.combo;
-    } else {
-      S.combo = 0;
-    }
-  }
-  function finishQuiz() {
-    S.endedAt = Date.now();
-    var pct = Math.round(S.correct / Math.max(1, S.totalQ) * 100);
-    S.xpEarned = 15 + S.correct * 5 + (S.maxCombo >= 3 ? 5 : 0);
-    addSafeXP(S.xpEarned);
+
+  function renderMap() {
     var prog = loadProg();
-    var prev = prog[S.gradeId] || { plays: 0, bestPct: 0, learned: 0 };
-    var g = getGrade(S.gradeId);
-    prev.plays = (prev.plays || 0) + 1;
-    prev.bestPct = Math.max(prev.bestPct || 0, pct);
-    prev.learned = Math.min(g.items.length, (prev.learned || 0) + 4);
-    prog[S.gradeId] = prev;
-    saveProg(prog);
-    S.view = 'result';
-    render();
+    var totalStages = 0, doneStages = 0;
+    var firstUnfinished = null;
+    DATA.grades.forEach(function (g) {
+      var sts = stagesOfGrade(g);
+      totalStages += sts.length;
+      sts.forEach(function (st) {
+        if (prog.doneStages[st.id]) doneStages++;
+        else if (!firstUnfinished && !prog.skippedGrades[g.id]) firstUnfinished = st.id;
+      });
+    });
+    if (!firstUnfinished && DATA.grades.length) {
+      var fsts = stagesOfGrade(DATA.grades[0]);
+      if (fsts.length) firstUnfinished = fsts[0].id;
+    }
+    var totChars = (DATA.manifest && DATA.manifest.totalChars) || 3500;
+    var placedText = prog.placedGrade ? (' · 최근 진단: ' + prog.placedGrade + '급 (' + (prog.lastScore || 0) + '/20)') : '';
+
+    var h = '<div class="kgh-hdr">' +
+      '<button type="button" class="kgh-back" data-kgh-act="close" aria-label="닫기">←</button>' +
+      '<div class="kgh-hdr-title">한자 학습 길 · ' + totChars.toLocaleString('ko-KR') + '자</div>' +
+      '<span class="kgh-hdr-pill">★ ' + (prog.xp || 0).toLocaleString('ko-KR') + ' XP</span>' +
+      '</div>';
+
+    h += '<div class="kgh-body" id="kgh-map-body"><div class="kgh-wrap">';
+    h += '<div class="kgh-diag-card">' +
+      '<div class="kgh-diag-info">' +
+      '<p class="kgh-diag-t">나의 급수 확인하기 (20문제 테스트)</p>' +
+      '<p class="kgh-diag-s">8급~1급 전 범위 계층 추출 진단' + esc(placedText) + '</p>' +
+      '</div>' +
+      '<button type="button" class="kgh-diag-btn" data-kgh-act="start-diag">테스트</button>' +
+      '</div>';
+
+    h += '<div class="kgh-chips" role="tablist" aria-label="급수 빠른 이동">';
+    DATA.grades.forEach(function (g) {
+      var cls = 'kgh-chip' + (String(prog.placedGrade) === String(g.id) ? ' is-placed' : '');
+      h += '<button type="button" class="' + cls + '" data-kgh-act="jump" data-gid="' + g.id + '">' + esc(g.name) + '</button>';
+    });
+    h += '</div>';
+
+    h += '<p style="text-align:center;font-size:12px;color:#686C7E;font-weight:700;margin:0 0 4px">전체 ' + totalStages + '단계 중 ' + doneStages + '단계 완료 · 10자 = 1단계</p>';
+
+    var xs = [50, 74, 82, 74, 50, 26, 18, 26]; // % width
+    DATA.grades.forEach(function (g) {
+      var sts = stagesOfGrade(g);
+      var gDone = sts.filter(function (st) { return !!prog.doneStages[st.id]; }).length;
+      var skipped = !!prog.skippedGrades[g.id];
+      h += '<div class="kgh-sec-banner" id="kgh-sec-' + g.id + '" style="background:' + g.color + '">' +
+        '<div class="kgh-sec-left">' +
+        '<p class="kgh-sec-name">' + esc(g.name) + (skipped ? '<span class="kgh-sec-badge">진단 완료</span>' : '') + '</p>' +
+        '<p class="kgh-sec-sub">신규 ' + g.newCount + '자 (누적 ' + g.cumCount.toLocaleString('ko-KR') + '자) · ' + esc(g.sub) + '</p>' +
+        '</div>' +
+        '<span class="kgh-sec-prog">' + gDone + '/' + sts.length + '단계</span>' +
+        '</div>';
+
+      var rowH = 98;
+      var roadH = sts.length * rowH + 24;
+      h += '<div class="kgh-road" style="height:' + roadH + 'px">';
+      sts.forEach(function (st, i) {
+        var cx = xs[i % xs.length];
+        var cy = i * rowH + 54;
+        var isDone = !!prog.doneStages[st.id];
+        var isCur = (st.id === firstUnfinished);
+        var cls = 'kgh-node' + (isDone ? ' is-done' : (skipped ? ' is-skip' : ''));
+        var labelTxt = st.order + '단계 (' + st.items.length + '자)';
+        h += '<div class="kgh-node-wrap" style="left:' + cx + '%;top:' + cy + 'px">';
+        if (isCur) {
+          h += splitRingSVG(4, isDone ? 4 : 0, g.color);
+          h += lightningSVG();
+        }
+        h += '<button type="button" class="' + cls + '" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + i + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '"' + (isDone || skipped ? '' : ' style="background:' + g.color + ';box-shadow:0 6px 0 ' + g.dark + '"') + '>' +
+          (isDone ? '✓' : st.order) +
+          '</button>';
+        h += '<span class="kgh-node-lbl">' + esc(st.order + '단계') + '</span>';
+        h += '</div>';
+      });
+      h += '</div>';
+    });
+
+    h += '</div></div>';
+    return h;
   }
-  function nextStep() {
-    S.idx += 1;
-    if (S.idx >= S.steps.length) finishQuiz();
-    else { resetStepState(); render(); }
+
+  function renderQuiz() {
+    var st = S.steps[S.idx];
+    var pct = S.steps.length ? Math.round(((S.idx + (S.fb ? 1 : 0)) / S.steps.length) * 100) : 0;
+    var title = S.mode === 'diag' ? '20문제 급수 진단' : (S.gradeId + '급 · ' + (S.stageIdx + 1) + '단계');
+    var h = '<div class="kgh-hdr">' +
+      '<button type="button" class="kgh-back" data-kgh-act="to-map" aria-label="길로 돌아가기">←</button>' +
+      '<div class="kgh-hdr-title">' + esc(title) + ' (' + (S.idx + 1) + '/' + S.steps.length + ')</div>' +
+      '<span class="kgh-hdr-pill">연속 ' + S.combo + '</span>' +
+      '</div>';
+
+    h += '<div class="kgh-body"><div class="kgh-qwrap">';
+    h += '<div class="kgh-prog-bar"><div class="kgh-prog-fill" style="width:' + pct + '%"></div></div>';
+
+    if (st.kind === 'morph') {
+      h += '<div class="kgh-qcard">' +
+        '<span class="kgh-tag">부수 개념 · ' + esc(st.rad.name) + '</span>' +
+        '<div class="kgh-rad-box">' + st.rad.svg + '</div>' +
+        '<div class="kgh-big-ch">' + esc(st.item.ch) + '</div>' +
+        '<p class="kgh-qtitle">' + esc(st.item.hun + ' ' + st.item.eum) + '</p>' +
+        '<p class="kgh-qsub">부수: ' + esc(st.item.radical + ' (' + st.item.radMean + ')') + ' · 총 ' + (st.item.totalStrokes || '-') + '획</p>' +
+        '</div>';
+    } else if (st.kind === 'mean' || st.kind === 'diag') {
+      var askChar = (st.kind === 'diag' && st.charMode);
+      h += '<div class="kgh-qcard">' +
+        '<span class="kgh-tag">' + (st.kind === 'diag' ? ('진단 · ' + st.gradeId + '급 수준') : '훈·음 고르기') + '</span>' +
+        (askChar
+          ? '<p class="kgh-qtitle" style="font-size:24px;margin:18px 0">' + esc(st.item.hun + ' ' + st.item.eum) + '</p><p class="kgh-qsub">알맞은 한자를 고르세요.</p>'
+          : '<div class="kgh-big-ch">' + esc(st.item.ch) + '</div><p class="kgh-qsub">알맞은 훈·음을 고르세요.</p>') +
+        '</div><div class="kgh-opts">';
+      st.opts.forEach(function (o, oi) {
+        var cls = 'kgh-opt';
+        if (S.fb) {
+          if (o.ch === st.answer) cls += ' is-ok';
+          else if (S.picked === oi) cls += ' is-no';
+        } else if (S.picked === oi) {
+          cls += ' is-sel';
+        }
+        h += '<button type="button" class="' + cls + '" data-kgh-act="pick-opt" data-oi="' + oi + '"' + (S.fb ? ' disabled' : '') + (askChar ? ' style="font-size:24px;text-align:center"' : '') + '>' + esc(o.label) + '</button>';
+      });
+      h += '</div>';
+    } else if (st.kind === 'grid6') {
+      h += '<div class="kgh-qcard">' +
+        '<span class="kgh-tag">한자 찾기 (3개 선택)</span>' +
+        '<p class="kgh-qtitle">' + esc(st.prompt) + '</p>' +
+        '<p class="kgh-qsub">해당하는 한자 3개를 모두 고르세요.</p>' +
+        '</div><div class="kgh-grid6">';
+      var tSet = {};
+      st.targets.forEach(function (t) { tSet[t.ch] = true; });
+      st.cells.forEach(function (c, ci) {
+        var cls = 'kgh-cell';
+        var selected = S.sel3.indexOf(ci) >= 0;
+        if (S.fb) {
+          if (tSet[c.ch]) cls += ' is-ok';
+          else if (selected) cls += ' is-no';
+        } else if (selected) {
+          cls += ' is-sel';
+        }
+        h += '<button type="button" class="' + cls + '" data-kgh-act="toggle-g6" data-ci="' + ci + '"' + (S.fb ? ' disabled' : '') + '>' + esc(c.ch) + '</button>';
+      });
+      h += '</div>';
+    } else if (st.kind === 'match') {
+      h += '<div class="kgh-qcard">' +
+        '<span class="kgh-tag">4쌍 짝 맞추기</span>' +
+        '<p class="kgh-qtitle">한자와 알맞은 훈·음을 짝지어 보세요</p>' +
+        '</div><div class="kgh-match-grid">';
+      for (var mi = 0; mi < st.pairs.length; mi++) {
+        var lp = st.pairs[mi];
+        var rp = st.right[mi];
+        var lDone = !!S.matchDone[lp.ch];
+        var rDone = !!S.matchDone[rp.ch];
+        var lCls = 'kgh-mcell is-ch' + (lDone ? ' is-done' : (S.matchLeft === lp.ch ? ' is-sel' : ''));
+        var rCls = 'kgh-mcell is-hm' + (rDone ? ' is-done' : (S.matchErr === rp.ch ? ' is-err' : ''));
+        h += '<button type="button" class="' + lCls + '" data-kgh-act="match-l" data-ch="' + esc(lp.ch) + '"' + (lDone ? ' disabled' : '') + '>' + esc(lp.ch) + '</button>';
+        h += '<button type="button" class="' + rCls + '" data-kgh-act="match-r" data-ch="' + esc(rp.ch) + '"' + (rDone ? ' disabled' : '') + '>' + esc(rp.hun + ' ' + rp.eum) + '</button>';
+      }
+      h += '</div>';
+    }
+
+    h += '</div></div>';
+
+    var barCls = 'kgh-cta-bar' + (S.fb ? (S.fb.ok ? ' is-ok' : ' is-no') : '');
+    var btnLbl = '확인';
+    var dis = false;
+    if (st.kind === 'morph') btnLbl = '다음으로';
+    else if (S.fb) btnLbl = (S.idx >= S.steps.length - 1) ? '결과 보기' : '계속하기';
+    else if (st.kind === 'mean' || st.kind === 'diag') dis = (S.picked === null);
+    else if (st.kind === 'grid6') dis = (S.sel3.length !== 3);
+    else if (st.kind === 'match') { dis = Object.keys(S.matchDone).length < st.pairs.length; btnLbl = '다음으로'; }
+
+    h += '<div class="' + barCls + '">' +
+      (S.fb ? '<p class="kgh-fb-msg">' + esc(S.fb.msg) + '</p>' : '') +
+      '<button type="button" class="kgh-cta" data-kgh-act="submit-step"' + (dis ? ' disabled' : '') + '>' + btnLbl + '</button>' +
+      '</div>';
+    return h;
+  }
+
+  function renderResult() {
+    var acc = S.totalQ ? Math.round((S.correct / S.totalQ) * 100) : 100;
+    var h = '<div class="kgh-hdr">' +
+      '<button type="button" class="kgh-back" data-kgh-act="to-map" aria-label="길로 돌아가기">←</button>' +
+      '<div class="kgh-hdr-title">학습 완료</div>' +
+      '</div>';
+    h += '<div class="kgh-body"><div class="kgh-wrap"><div class="kgh-qcard">' +
+      '<span class="kgh-tag">' + esc(S.gradeId + '급 · ' + (S.stageIdx + 1) + '단계 완료') + '</span>' +
+      '<div class="kgh-big-ch">🎉</div>' +
+      '<p class="kgh-qtitle">정확도 ' + acc + '% · +' + S.xpEarned + ' XP</p>' +
+      '<p class="kgh-qsub">최고 연속 정답 ' + S.maxCombo + '회</p>' +
+      '<button type="button" class="kgh-cta" style="margin-top:16px" data-kgh-act="to-map">학습 길로 돌아가기</button>' +
+      '</div></div></div>';
+    return h;
+  }
+
+  function renderDiagResult() {
+    var sc = S.correct;
+    var rec = gradeFromScore(sc);
+    var h = '<div class="kgh-hdr">' +
+      '<button type="button" class="kgh-back" data-kgh-act="to-map" aria-label="길로 돌아가기">←</button>' +
+      '<div class="kgh-hdr-title">급수 진단 결과</div>' +
+      '</div>';
+    h += '<div class="kgh-body"><div class="kgh-wrap"><div class="kgh-qcard">' +
+      '<span class="kgh-tag">20문제 계층 진단 결과</span>' +
+      '<p class="kgh-qtitle" style="font-size:28px;margin:10px 0">' + sc + ' / 20</p>' +
+      '<p class="kgh-qtitle" style="color:#4E3CC9">추천 시작 급수: <b>' + esc(rec) + '급</b></p>' +
+      '<p class="kgh-qsub">시작 버튼을 누르면 이전 급수는 "진단 완료"로 표시되고 언제든 직접 선택해 학습할 수 있습니다.</p>' +
+      '<button type="button" class="kgh-cta" style="margin-top:16px" data-kgh-act="apply-placement" data-gid="' + esc(rec) + '">' + esc(rec) + '급부터 시작하기</button>' +
+      '<table class="kgh-rule-tbl"><thead><tr><th>정답 수</th><th>추천 급수</th></tr></thead><tbody>';
+    PLACEMENT_RULES.forEach(function (r) {
+      h += '<tr class="' + (r.grade === rec ? 'is-me' : '') + '"><td>' + r.min + ' ~ ' + r.max + '문항</td><td>' + r.label + '</td></tr>';
+    });
+    h += '</tbody></table></div></div></div>';
+    return h;
   }
 
   function render() {
-    if (S.view === 'closed') return;
-    var el = ensureEl();
-
-    if (S.view === 'grades') {
-      var prog = loadProg();
-      var totalStored = DATA.grades.reduce(function (a, g) { return a + g.items.length; }, 0);
-      var cards = DATA.grades.map(function (g) {
-        var p = prog[g.id] || { plays: 0, bestPct: 0, learned: 0 };
-        var pct = Math.min(100, Math.round((p.learned || 0) / Math.max(1, g.items.length) * 100));
-        var done = pct >= 100;
-        return '<button type="button" class="kgh-gcard' + (done ? ' is-done' : '') + '" data-kgh-grade="' + esc(g.id) + '">' +
-          '<div class="kgh-gcard-top"><span class="kgh-gname">' + esc(g.name) + '</span><span class="kgh-gbadge">' + (done ? '완료 ✓' : esc(g.label)) + '</span></div>' +
-          '<div class="kgh-gmeta">수록 ' + g.items.length + '자 / 어문회 목표 ' + g.goalCount.toLocaleString('ko-KR') + '자<br>진행 ' + pct + '% · 최고 ' + (p.bestPct || 0) + '%</div>' +
-          '<div class="kgh-gbar"><i style="width:' + pct + '%"></i></div>' +
-        '</button>';
-      }).join('');
-      el.innerHTML =
-        '<div class="kgh-hd"><h2 style="margin:0;font-size:20px;font-weight:900">한자 퀴즈 (8급~1급)</h2><button type="button" class="kgh-close" data-kgh="close" aria-label="닫기" style="margin-left:auto">×</button></div>' +
-        '<div class="kgh-body">' +
-          '<p style="margin:0 0 12px;font-size:13px;color:#64748B;line-height:1.45">부수 일러스트 변신부터 3개 고르기·훈음·짝 맞추기까지 5단계로 익혀 보세요. (현재 총 <b>' + totalStored + '자</b> 정밀 검수 수록 · 8급 50자 전수)</p>' +
-          '<div class="kgh-grade-grid">' + cards + '</div>' +
-        '</div>';
-    } else if (S.view === 'quiz') {
-      var st = S.steps[S.idx];
-      var pctW = Math.round(((S.idx + 1) / S.steps.length) * 100);
-      var comboHtml = S.combo >= 2 ? '<span class="kgh-combo' + (S.combo >= 5 ? ' is-hot' : '') + '">' + (S.combo >= 5 ? '⚡ ' : '') + '콤보 x' + S.combo + '</span>' : '';
-      var body = '';
-
-      if (st.kind === 'discover') {
-        body = '<p class="kgh-step-tag">1단계 · 부수 발견</p>' +
-          '<h3 class="kgh-q">이 그림이 어떤 부수로 바뀔까요?</h3>' +
-          '<button type="button" class="kgh-morph-card" data-kgh="morph">' +
-            (S.morphed
-              ? '<div class="kgh-morph-ch">' + esc(st.radical) + '</div><div class="kgh-morph-hint"><b>' + esc(st.radInfo.name) + '</b> · 뜻: ' + esc(st.radInfo.mean) + '</div>'
-              : '<svg class="kgh-morph-svg" viewBox="0 0 100 100" aria-hidden="true">' + st.radInfo.svg + '</svg><div class="kgh-morph-hint">탭하여 확인하세요!</div>') +
-          '</button>' +
-          '<button type="button" class="kgh-cta" data-kgh="next"' + (S.morphed ? '' : ' disabled') + '>다음 단계</button>';
-      } else if (st.kind === 'rad-mean') {
-        body = '<p class="kgh-step-tag">2단계 · 부수 의미</p>' +
-          '<h3 class="kgh-q">이 부수의 뜻은 무엇인가요?</h3>' +
-          '<div class="kgh-big-ch">' + esc(st.radical) + '</div>' +
-          '<div class="kgh-opts">' + st.opts.map(function (o) {
-            var cls = 'kgh-opt';
-            if (S.picked !== null) {
-              if (o === st.answer) cls += ' is-ok';
-              else if (o === S.picked) cls += ' is-no';
-            }
-            return '<button type="button" class="' + cls + '" data-kgh-opt="' + esc(o) + '"' + (S.picked !== null ? ' disabled' : '') + '>' + esc(o) + '</button>';
-          }).join('') + '</div>' +
-          (S.fb ? '<div class="kgh-fb ' + (S.fb.ok ? 'is-ok' : 'is-no') + '">' + esc(S.fb.msg) + '</div><button type="button" class="kgh-cta" data-kgh="next">다음 단계</button>' : '');
-      } else if (st.kind === 'grid6') {
-        body = '<p class="kgh-step-tag">3단계 · 부수 포함 한자 찾기</p>' +
-          '<h3 class="kgh-q">‘' + esc(st.radical) + '(' + esc(st.radInfo.mean) + ')’ 부수가 들어간 한자 3개를 고르세요.</h3>' +
-          '<div class="kgh-grid6">' + st.tiles.map(function (t) {
-            var cls = 'kgh-tile';
-            var isSel = S.sel3.indexOf(t.ch) >= 0;
-            var isAns = st.answerSet.indexOf(t.ch) >= 0;
-            if (S.checked3) {
-              if (isAns) cls += ' is-ok';
-              else if (isSel) cls += ' is-no';
-            } else if (isSel) cls += ' is-sel';
-            return '<button type="button" class="' + cls + '" data-kgh-tile="' + esc(t.ch) + '"' + (S.checked3 ? ' disabled' : '') + '><span>' + esc(t.ch) + '</span>' + (S.checked3 ? '<small>' + esc(t.hun + ' ' + t.eum) + '</small>' : '') + '</button>';
-          }).join('') + '</div>' +
-          (S.checked3
-            ? '<div class="kgh-fb ' + (S.fb.ok ? 'is-ok' : 'is-no') + '">' + esc(S.fb.msg) + '</div><button type="button" class="kgh-cta" data-kgh="next">다음 단계</button>'
-            : '<button type="button" class="kgh-cta" data-kgh="check3"' + (S.sel3.length === 3 ? '' : ' disabled') + '>확인 (' + S.sel3.length + '/3)</button>');
-      } else if (st.kind === 'huneum') {
-        body = '<p class="kgh-step-tag">4단계 · 훈·음 고르기</p>' +
-          '<h3 class="kgh-q">이 한자의 훈과 음은?</h3>' +
-          '<div class="kgh-big-ch">' + esc(st.item.ch) + '<div class="kgh-word-hint">힌트: ' + esc(st.item.word) + ' · ' + esc(st.item.wordMean) + '</div></div>' +
-          '<div class="kgh-opts">' + st.opts.map(function (o) {
-            var cls = 'kgh-opt';
-            if (S.picked !== null) {
-              if (o === st.answer) cls += ' is-ok';
-              else if (o === S.picked) cls += ' is-no';
-            }
-            return '<button type="button" class="' + cls + '" data-kgh-opt="' + esc(o) + '"' + (S.picked !== null ? ' disabled' : '') + '>' + esc(o) + '</button>';
-          }).join('') + '</div>' +
-          (S.fb ? '<div class="kgh-fb ' + (S.fb.ok ? 'is-ok' : 'is-no') + '">' + esc(S.fb.msg) + '</div><button type="button" class="kgh-cta" data-kgh="next">다음 단계</button>' : '');
-      } else if (st.kind === 'match') {
-        var doneCount = Object.keys(S.matchDone).length;
-        var allDone = doneCount === st.pairs.length;
-        body = '<p class="kgh-step-tag">5단계 · 한자↔훈음 짝 맞추기</p>' +
-          '<h3 class="kgh-q">왼쪽 한자와 오른쪽 훈·음을 짝지어 보세요.</h3>' +
-          '<div class="kgh-match-cols">' +
-            '<div class="kgh-mcol">' + st.pairs.map(function (p) {
-              var cls = 'kgh-mbtn' + (S.matchDone[p.l] ? ' is-done' : (S.matchLeft === p.l ? ' is-sel' : ''));
-              return '<button type="button" class="' + cls + '" data-kgh-ml="' + esc(p.l) + '"' + (S.matchDone[p.l] ? ' disabled' : '') + ' style="font-size:24px">' + esc(p.l) + '</button>';
-            }).join('') + '</div>' +
-            '<div class="kgh-mcol">' + st.rightOrder.map(function (r) {
-              var matched = st.pairs.some(function (p) { return p.r === r && S.matchDone[p.l]; });
-              return '<button type="button" class="kgh-mbtn' + (matched ? ' is-done' : '') + '" data-kgh-mr="' + esc(r) + '"' + (matched ? ' disabled' : '') + '>' + esc(r) + '</button>';
-            }).join('') + '</div>' +
-          '</div>' +
-          (allDone ? '<div class="kgh-fb is-ok">모든 짝을 맞췄어요! (오답 ' + S.matchWrong + '회)</div><button type="button" class="kgh-cta" data-kgh="next">결과 보기</button>' : '');
-      }
-
-      el.innerHTML =
-        '<div class="kgh-hd"><button type="button" class="kgh-close" data-kgh="grades" aria-label="급수 목록">‹</button><div class="kgh-prog"><i style="width:' + pctW + '%"></i></div>' + comboHtml + '</div>' +
-        '<div class="kgh-body">' + body + '</div>';
-    } else if (S.view === 'result') {
-      var pct = Math.round(S.correct / Math.max(1, S.totalQ) * 100);
-      var secs = Math.max(1, Math.floor((S.endedAt - S.startedAt) / 1000));
-      el.innerHTML =
-        '<div class="kgh-hd"><h2 style="margin:0;font-size:20px;font-weight:900">한자 퀴즈 완료!</h2><button type="button" class="kgh-close" data-kgh="close" aria-label="닫기" style="margin-left:auto">×</button></div>' +
-        '<div class="kgh-body" style="text-align:center">' +
-          '<div style="font-size:56px;margin:10px 0 4px">🎉</div>' +
-          '<h3 style="margin:0;font-size:24px;font-weight:900">' + esc(getGrade(S.gradeId).name) + ' 5단계 클리어!</h3>' +
-          (S.maxCombo >= 2 ? '<p style="margin:8px 0 0"><span class="kgh-combo is-hot">⚡ 최고 콤보 x' + S.maxCombo + '</span></p>' : '') +
-          '<div class="kgh-res-grid">' +
-            '<div class="kgh-rcard"><p>얻은 XP</p><b>+' + S.xpEarned + '</b></div>' +
-            '<div class="kgh-rcard"><p>정확도</p><b>' + pct + '%</b></div>' +
-            '<div class="kgh-rcard"><p>소요 시간</p><b>' + secs + '초</b></div>' +
-          '</div>' +
-          '<button type="button" class="kgh-cta" data-kgh-retry="' + esc(S.gradeId) + '">같은 급수 한 번 더</button>' +
-          '<button type="button" class="kgh-opt" data-kgh="grades" style="margin-top:10px">다른 급수 고르기</button>' +
-        '</div>';
+    if (S.view === 'closed') {
+      if (S.el && S.el.parentNode) S.el.parentNode.removeChild(S.el);
+      S.el = null;
+      return;
     }
-    bind(el);
+    var el = ensureEl();
+    if (S.view === 'map') el.innerHTML = renderMap();
+    else if (S.view === 'quiz' || S.view === 'diag') el.innerHTML = renderQuiz();
+    else if (S.view === 'result') el.innerHTML = renderResult();
+    else if (S.view === 'diagResult') el.innerHTML = renderDiagResult();
+
+    if (S.view === 'map' && S.scrollTarget) {
+      var tid = S.scrollTarget;
+      S.scrollTarget = null;
+      setTimeout(function () {
+        var node = el.querySelector('#' + tid);
+        if (node && node.scrollIntoView) node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
   }
 
-  function bind(el) {
-    el.querySelectorAll('[data-kgh]').forEach(function (b) {
-      b.onclick = function () {
-        var a = b.getAttribute('data-kgh');
-        if (a === 'close') close();
-        else if (a === 'grades') openGrades();
-        else if (a === 'morph') { S.morphed = true; render(); }
-        else if (a === 'next') nextStep();
-        else if (a === 'check3') {
-          var st = S.steps[S.idx];
-          var hit = S.sel3.filter(function (c) { return st.answerSet.indexOf(c) >= 0; }).length;
-          var ok = hit === 3;
-          S.checked3 = true;
-          recordHit(ok);
-          S.fb = { ok: ok, msg: ok ? '정답! ‘' + st.radical + '’ 부수 한자 3개를 모두 찾았어요.' : '3개 중 ' + hit + '개를 맞혔어요. 초록색 한자를 확인해 보세요.' };
-          render();
+  function startStage(gid, sidx) {
+    var g = gradeObj(gid);
+    var sts = stagesOfGrade(g);
+    var st = sts[sidx];
+    if (!st) return;
+    S.mode = 'stage';
+    S.gradeId = String(gid);
+    S.stageIdx = sidx;
+    S.stageId = st.id;
+    S.steps = buildStageSteps(st);
+    S.idx = 0; S.combo = 0; S.maxCombo = 0; S.correct = 0;
+    S.totalQ = S.steps.filter(function (x) { return x.kind !== 'morph'; }).length;
+    S.xpEarned = 0; S.picked = null; S.sel3 = []; S.matchLeft = null; S.matchDone = {}; S.matchErr = null; S.matchWrong = 0; S.fb = null;
+    S.view = 'quiz';
+    render();
+  }
+
+  function startDiag() {
+    S.mode = 'diag';
+    S.steps = buildDiagnosticSteps();
+    S.idx = 0; S.combo = 0; S.maxCombo = 0; S.correct = 0; S.totalQ = S.steps.length;
+    S.xpEarned = 0; S.picked = null; S.sel3 = []; S.fb = null;
+    S.view = 'diag';
+    render();
+  }
+
+  function handleAction(act, btn) {
+    if (act === 'close') { S.view = 'closed'; render(); return; }
+    if (act === 'to-map') { S.view = 'map'; render(); return; }
+    if (act === 'start-diag') { startDiag(); return; }
+    if (act === 'jump') {
+      var jg = btn.getAttribute('data-gid');
+      var sec = S.el && S.el.querySelector('#kgh-sec-' + jg);
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (act === 'open-stage') {
+      startStage(btn.getAttribute('data-gid'), parseInt(btn.getAttribute('data-sidx'), 10) || 0);
+      return;
+    }
+    if (act === 'apply-placement') {
+      var targetG = btn.getAttribute('data-gid') || '8';
+      var order = ['8', '7', '6', '5', '4', '3', '2', '1'];
+      var prog = loadProg();
+      prog.placedGrade = targetG;
+      prog.lastScore = S.correct;
+      prog.lastTotal = 20;
+      prog.lastAt = Date.now();
+      prog.skippedGrades = {};
+      var tPos = order.indexOf(String(targetG));
+      for (var i = 0; i < tPos; i++) prog.skippedGrades[order[i]] = true;
+      saveProg(prog);
+      S.scrollTarget = 'kgh-sec-' + targetG;
+      S.view = 'map';
+      render();
+      return;
+    }
+    if (act === 'pick-opt') {
+      if (S.fb) return;
+      S.picked = parseInt(btn.getAttribute('data-oi'), 10);
+      render();
+      return;
+    }
+    if (act === 'toggle-g6') {
+      if (S.fb) return;
+      var ci = parseInt(btn.getAttribute('data-ci'), 10);
+      var pos = S.sel3.indexOf(ci);
+      if (pos >= 0) S.sel3.splice(pos, 1);
+      else if (S.sel3.length < 3) S.sel3.push(ci);
+      render();
+      return;
+    }
+    if (act === 'match-l') {
+      S.matchLeft = btn.getAttribute('data-ch');
+      S.matchErr = null;
+      render();
+      return;
+    }
+    if (act === 'match-r') {
+      var rch = btn.getAttribute('data-ch');
+      if (!S.matchLeft) return;
+      if (S.matchLeft === rch) {
+        S.matchDone[rch] = true;
+        S.matchLeft = null;
+        S.matchErr = null;
+        if (Object.keys(S.matchDone).length >= S.steps[S.idx].pairs.length) {
+          S.combo++;
+          if (S.combo > S.maxCombo) S.maxCombo = S.combo;
+          S.correct++;
+          S.fb = { ok: true, msg: '모두 정확하게 맞혔어요!' };
         }
-      };
-    });
-    el.querySelectorAll('[data-kgh-grade]').forEach(function (b) {
-      b.onclick = function () { startGrade(b.getAttribute('data-kgh-grade')); };
-    });
-    el.querySelectorAll('[data-kgh-retry]').forEach(function (b) {
-      b.onclick = function () { startGrade(b.getAttribute('data-kgh-retry')); };
-    });
-    el.querySelectorAll('[data-kgh-opt]').forEach(function (b) {
-      b.onclick = function () {
-        var st = S.steps[S.idx];
-        var val = b.getAttribute('data-kgh-opt');
-        S.picked = val;
-        var ok = val === st.answer;
-        recordHit(ok);
-        S.fb = { ok: ok, msg: ok ? '정답이에요!' : '정답은 ‘' + st.answer + '’이에요.' };
-        render();
-      };
-    });
-    el.querySelectorAll('[data-kgh-tile]').forEach(function (b) {
-      b.onclick = function () {
-        var ch = b.getAttribute('data-kgh-tile');
-        var i = S.sel3.indexOf(ch);
-        if (i >= 0) S.sel3.splice(i, 1);
-        else if (S.sel3.length < 3) S.sel3.push(ch);
-        render();
-      };
-    });
-    el.querySelectorAll('[data-kgh-ml]').forEach(function (b) {
-      b.onclick = function () { S.matchLeft = b.getAttribute('data-kgh-ml'); render(); };
-    });
-    el.querySelectorAll('[data-kgh-mr]').forEach(function (b) {
-      b.onclick = function () {
-        if (!S.matchLeft) return;
-        var r = b.getAttribute('data-kgh-mr');
-        var st = S.steps[S.idx];
-        var pair = st.pairs.filter(function (p) { return p.l === S.matchLeft; })[0];
-        if (pair && pair.r === r) {
-          S.matchDone[pair.l] = true;
-          S.matchLeft = null;
-          if (Object.keys(S.matchDone).length === st.pairs.length) {
-            recordHit(S.matchWrong === 0);
+      } else {
+        S.matchErr = rch;
+        S.matchWrong++;
+        S.combo = 0;
+      }
+      render();
+      return;
+    }
+    if (act === 'submit-step') {
+      var st = S.steps[S.idx];
+      if (!st) return;
+      if (st.kind === 'morph' || S.fb) {
+        if (S.idx >= S.steps.length - 1) {
+          if (S.mode === 'diag') {
+            S.view = 'diagResult';
+          } else {
+            var p = loadProg();
+            p.doneStages[S.stageId] = true;
+            S.xpEarned = 10 + S.correct * 3;
+            p.xp = (p.xp || 0) + S.xpEarned;
+            saveProg(p);
+            S.view = 'result';
           }
-        } else {
-          S.matchWrong += 1;
-          S.matchLeft = null;
+          render();
+          return;
         }
+        S.idx++;
+        S.picked = null; S.sel3 = []; S.matchLeft = null; S.matchDone = {}; S.matchErr = null; S.fb = null;
         render();
-      };
-    });
+        return;
+      }
+      if (st.kind === 'mean' || st.kind === 'diag') {
+        var chosen = st.opts[S.picked];
+        var ok = !!(chosen && chosen.ch === st.answer);
+        if (ok) { S.correct++; S.combo++; if (S.combo > S.maxCombo) S.maxCombo = S.combo; }
+        else { S.combo = 0; }
+        S.fb = {
+          ok: ok,
+          msg: ok ? '정답이에요! (' + st.item.ch + ' · ' + st.item.hun + ' ' + st.item.eum + ')' : '정답: ' + st.item.ch + ' · ' + st.item.hun + ' ' + st.item.eum
+        };
+        render();
+        return;
+      }
+      if (st.kind === 'grid6') {
+        var tSet = {};
+        st.targets.forEach(function (t) { tSet[t.ch] = true; });
+        var allOk = S.sel3.length === 3 && S.sel3.every(function (idx) { return !!tSet[st.cells[idx].ch]; });
+        if (allOk) { S.correct++; S.combo++; if (S.combo > S.maxCombo) S.maxCombo = S.combo; }
+        else { S.combo = 0; }
+        S.fb = {
+          ok: allOk,
+          msg: allOk ? '3개 모두 정확해요!' : '정답: ' + st.targets.map(function (t) { return t.ch; }).join(', ')
+        };
+        render();
+      }
+    }
   }
 
-  function ensureEntry() {
-    if (document.getElementById('kgh-fab-btn')) return;
-    var btn = document.createElement('button');
-    btn.id = 'kgh-fab-btn';
-    btn.type = 'button';
-    btn.className = 'kgh-fab';
-    btn.setAttribute('aria-label', '한자 퀴즈 열기');
-    btn.innerHTML = '<span class="kgh-fab-ch" aria-hidden="true">漢</span><span>한자 퀴즈</span>';
-    btn.onclick = function () { openGrades(); };
-    document.body.appendChild(btn);
-  }
+  document.addEventListener('click', function (e) {
+    var openBtn = e.target && e.target.closest ? e.target.closest('[data-kgh-open]') : null;
+    if (openBtn) {
+      e.preventDefault();
+      S.view = 'map';
+      var prog = loadProg();
+      if (prog.placedGrade) S.scrollTarget = 'kgh-sec-' + prog.placedGrade;
+      render();
+      return;
+    }
+    var actBtn = e.target && e.target.closest ? e.target.closest('[data-kgh-act]') : null;
+    if (actBtn && S.el && S.el.contains(actBtn)) {
+      e.preventDefault();
+      handleAction(actBtn.getAttribute('data-kgh-act'), actBtn);
+    }
+  });
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureEntry);
-  else ensureEntry();
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && S.view !== 'closed') {
+      S.view = 'closed';
+      render();
+    }
+  });
 
   window.KGHanja = {
-    open: openGrades,
-    start: startGrade,
-    close: close,
-    buildSession: buildSession,
-    _state: function () { return S; }
+    open: function () { S.view = 'map'; render(); },
+    close: function () { S.view = 'closed'; render(); },
+    buildDiagnosticSteps: buildDiagnosticSteps,
+    buildStageSteps: buildStageSteps,
+    gradeFromScore: gradeFromScore,
+    stagesOfGrade: stagesOfGrade
   };
 })();

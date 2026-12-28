@@ -46,9 +46,7 @@ html[data-sk] body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y
 #sk .sk-face{display:block}
 #sk .sk-sheetbg{position:fixed;inset:0;background:rgba(24,24,40,.42);z-index:40;animation:sk-fadeIn .2s}
 #sk .sk-sheet{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:480px;bottom:0;max-height:92dvh;overflow:auto;background:#fff;border-radius:30px 30px 0 0;padding:12px 20px 28px;z-index:41;animation:sk-up .28s cubic-bezier(.2,.8,.2,1)}
-@keyframes sk-up{from{transform:translate(-50%,100%)}
-to{transform:translate(-50%,0)}
-}
+@keyframes sk-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @keyframes sk-fadeIn{from{opacity:0}
 to{opacity:1}
 }
@@ -77,7 +75,7 @@ to{transform:none;opacity:1}
 #sk .sk-scr{animation:sk-fadeIn .25s ease-out}
 #sk .sk-shake{animation:sk-shake .4s}
 #sk .sk-hop{animation:sk-hop .45s}
-#sk .sk-fbs{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:480px;bottom:0;z-index:30;animation:sk-up .3s cubic-bezier(.2,.8,.2,1)}
+#sk .sk-fbs{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:480px;margin:0 auto;box-sizing:border-box;transform:none;z-index:30;animation:sk-up .3s cubic-bezier(.2,.8,.2,1)}
 #sk .sk-toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#1E2030;color:#fff;border-radius:14px;padding:10px 16px;font-size:14px;font-weight:700;z-index:60;animation:sk-fadeIn .2s;max-width:90%}
 #sk .sk-typing i{animation:sk-dot 1.2s infinite}
 #sk .sk-typing i:nth-child(2){animation-delay:.2s}
@@ -136,7 +134,7 @@ html[data-calm] #sk *,html[data-calm] #sk *::before,html[data-calm] #sk *::after
 html[data-calm] .sk-combo{animation:none;opacity:0}
 /* 채점 움직임: 2차 베타와 같게 */
 #sk .sk-fbs{animation:sk-up2 .34s cubic-bezier(.2,.9,.3,1.1) both}
-@keyframes sk-up2{from{transform:translate(-50%,105%)}to{transform:translate(-50%,0)}}
+@keyframes sk-up2{from{transform:translateY(105%)}to{transform:translateY(0)}}
 #sk .sk-caret{display:inline-block;width:2px;height:1em;background:currentColor;vertical-align:-2px;margin-left:2px;animation:sk-blink .8s steps(1) infinite}
 @keyframes sk-blink{50%{opacity:0}}
 #sk .sk-react{display:block;margin-top:6px;font-size:13px;font-weight:800}
@@ -340,7 +338,7 @@ html[data-sk],html[data-sk] body{background:#E9ECF5!important}
 /* Nam 12-27: 화면 전환 때 .sk-ph에 transform(translateY 8px)을 걸면 그 안의 position:fixed(하단 6탭·내 위치 버튼)가 화면(뷰포트)이 아닌 .sk-ph 끝을 기준으로 배치돼 화면 아래로 내려갔다가 끝나면 튀어 오른다 — 전환은 opacity 페이드만 하고, 카드도 10px 내려앉았다 올라오지 않게 한다 */
 @keyframes v4screen{from{opacity:0}to{opacity:1}}
 @keyframes v4rise{from{opacity:0}to{opacity:1}}
-@keyframes v4up{from{opacity:.45;transform:translate(-50%,30px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes v4up{from{opacity:.45;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
 @keyframes v4pop{0%{transform:scale(.94)}55%{transform:scale(1.035)}100%{transform:scale(1)}}
 @keyframes v4shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 @keyframes v4breath{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.14);opacity:.95}}
@@ -389,7 +387,7 @@ html[data-calm] #sk *{animation:none!important;transition:none!important}
 }
 
 /* === Map FX v2: 분할 원형 링 · 전기 애니 · 보물 상자 · 잠든 캐릭터 슬롯 === */
-@keyframes sk-ring-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes sk-ring-breathe { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.07); } }
 @keyframes sk-bolt-flow {
   0% { stroke-dashoffset: 120; opacity: 0; }
   12% { opacity: 1; }
@@ -401,10 +399,10 @@ html[data-calm] #sk *{animation:none!important;transition:none!important}
   0%, 100% { transform: scale(1); filter: drop-shadow(0 4px 10px rgba(245,180,35,.28)); }
   50% { transform: scale(1.06); filter: drop-shadow(0 6px 16px rgba(245,180,35,.62)); }
 }
-.sk-ring-wrap { position: absolute; width: 100px; height: 100px; pointer-events: none; transform-origin: 50% 50%; animation: sk-ring-breathe 2.4s ease-in-out infinite; z-index: 1; }
-.sk-bolt-wrap { position: absolute; width: 88px; height: 88px; pointer-events: none; z-index: 4; }
-.sk-bolt-path { stroke-dasharray: 42 120; stroke-dashoffset: 120; animation: sk-bolt-flow 2.8s ease-in-out infinite; }
-.sk-chest { position: absolute; width: 64px; height: 60px; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; z-index: 2; }
+.sk-ring-wrap { position: absolute; width: 100px; height: 100px; margin: 0; padding: 0; box-sizing: border-box; pointer-events: none; transform: translate(-50%, -50%); transform-origin: 50% 50%; animation: sk-ring-breathe 2.4s ease-in-out infinite; z-index: 1; }
+.sk-bolt-wrap { position: absolute; width: 96px; height: 96px; margin: 0; padding: 0; box-sizing: border-box; pointer-events: none; transform: translate(-50%, -50%); z-index: 6; }
+.sk-bolt-path { stroke-dasharray: 56 160; stroke-dashoffset: 160; animation: sk-bolt-flow 2.4s ease-in-out infinite; }
+.sk-chest { position: absolute; width: 64px; height: 60px; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; z-index: 1; }
 .sk-chest.is-locked { filter: grayscale(1); opacity: .72; }
 .sk-chest.is-openable { animation: sk-chest-glow 1.8s ease-in-out infinite; }
 .sk-chest.is-claimed { opacity: .68; }
@@ -445,9 +443,9 @@ html[data-calm] #sk *{animation:none!important;transition:none!important}
   to { transform: scaleX(1); }
 }
 @keyframes sk-ok-pulse {
-  0% { transform: scale(.98); box-shadow: 0 0 0 0 rgba(24,180,123,.38); }
-  60% { transform: scale(1.01); box-shadow: 0 0 0 10px rgba(24,180,123,0); }
-  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(24,180,123,0); }
+  0% { box-shadow: 0 -10px 32px rgba(18,135,89,.16), 0 0 0 0 rgba(24,180,123,.42); }
+  60% { box-shadow: 0 -10px 32px rgba(18,135,89,.18), 0 0 0 10px rgba(24,180,123,0); }
+  100% { box-shadow: 0 -10px 32px rgba(18,135,89,.16), 0 0 0 0 rgba(24,180,123,0); }
 }
 @keyframes sk-chest-shake {
   0%, 100% { transform: translateX(0) rotate(0deg); }
@@ -573,3 +571,163 @@ html[data-calm] #sk *{animation:none!important;transition:none!important}
 }
 #sk .sk-ph { padding-bottom: calc(240px + env(safe-area-inset-bottom)) !important; }
 #sk .sk-oclear-wrap { padding-bottom: calc(240px + env(safe-area-inset-bottom)) !important; }
+
+
+/* === hanja2: 정답/오답 시트 정중앙 고정 + 상단 한자 탭 + overflow 방지 === */
+html, body, #sk { overflow-x: hidden; }
+#sk .sk-fbs, #sk .sk-fbok, #sk .sk-fbno {
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  max-width: 480px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+#sk .sk-fbok, #sk .sk-fbno { transform: none !important; }
+#sk .sk-ring-wrap svg, #sk .sk-bolt-wrap svg { display: block; width: 100%; height: 100%; }
+#sk .kgh-top-tab {
+  flex: none;
+  height: 48px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #6B5BEF 0%, #5242D4 100%);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-shadow: 0 3px 0 #3D2FA8;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#sk .kgh-top-tab:active { transform: translateY(2px); box-shadow: 0 1px 0 #3D2FA8; }
+#sk .kgh-top-tab .kgh-tab-han { font-size: 14px; font-weight: 900; line-height: 1; }
+
+
+/* === hanja2 실기기 UI 수정 3건 (28040/28042/28044) === */
+/* 1. stack(맞아요/틀려요) 3D 눌림 모션 */
+#sk .sk-stkbtn {
+  transition: transform .08s ease, box-shadow .08s ease, background-color .12s ease, border-color .12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+#sk .sk-stkbtn:active:not(:disabled) {
+  transform: translateY(3px) scale(0.97) !important;
+  box-shadow: 0 1px 0 #D5D7E3 !important;
+}
+#sk .sk-stkbtn.is-ok {
+  background: #EBF9F3 !important;
+  border-color: #18B47B !important;
+  box-shadow: 0 3px 0 #18B47B !important;
+  color: #0B7A51 !important;
+}
+#sk .sk-stkbtn.is-no {
+  background: #FFF5E6 !important;
+  border-color: #F08A24 !important;
+  box-shadow: 0 3px 0 #F08A24 !important;
+  color: #B45309 !important;
+}
+
+/* 2. order 비행 복제본(ghost chip) 세로 꺾임·이탈 방지 */
+.fx-fly-ghost, .od-ghost {
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  word-break: keep-all !important;
+}
+
+/* 3. 마무리 핵심 정리 압축 + 탭 펼침 */
+.skx-list { display: flex; flex-direction: column; gap: 5px; margin: 10px 0 12px; padding: 0; list-style: none; }
+.skx-row {
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  border-radius: 12px !important;
+  cursor: pointer;
+}
+.skx-row .skx-tx { font-size: 13px !important; line-height: 1.4 !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+.skx-row .skx-full { display: none; margin-top: 4px; font-size: 12px; color: #565A6E; line-height: 1.45; }
+.skx-row.is-open .skx-full { display: block; }
+.skx-row .skx-short { display: inline; }
+.skx-row.is-open .skx-short { display: none; }
+
+/* === hanja2 결과 화면 수정 (28046): 다이아 배지 / 상점 가기 버튼 분리 === */
+#sk .sk-dia-split {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+#sk .sk-dia-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 99px;
+  background: #E8F4FD;
+  color: #155E8A;
+  font-size: 13.5px;
+  font-weight: 900;
+  border: 1.5px solid #B6DCF7;
+}
+#sk .sk-dia-shopbtn {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 0;
+  background: #6B5BEF;
+  color: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #4F3FD0;
+  cursor: pointer;
+}
+#sk .sk-dia-shopbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #4F3FD0; }
+
+
+/* === hanja4-animals: 투명 동물 슬롯(박스·점선 제거) + 보물 상자/팝오버 z-index 분리 === */
+#sk .sk-mg-slot {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#sk .sk-mg-name {
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255,255,255,.92);
+}
+#sk .sk-mg-lockmsg {
+  max-width: 100%;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  word-break: keep-all;
+  color: #6B7085;
+}
+#sk .sk-map-pop {
+  z-index: 15 !important;
+}
+#sk .sk-chest {
+  z-index: 1 !important;
+}
+
+#sk .sk-mapme {
+  z-index: 6 !important;
+}

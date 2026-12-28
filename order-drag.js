@@ -38,7 +38,7 @@
     var r = src.getBoundingClientRect();
     S.dx = e.clientX - r.left; S.dy = e.clientY - r.top;
     var g = src.cloneNode(true);
-    g.className = src.className + " od-ghost"; g.removeAttribute("data-act");
+    g.className = src.className + " od-ghost"; g.removeAttribute("data-act"); var _sr = src.getBoundingClientRect(); g.style.width = Math.ceil(_sr.width) + "px"; g.style.minWidth = Math.ceil(_sr.width) + "px"; g.style.height = Math.ceil(_sr.height) + "px"; g.style.whiteSpace = "nowrap"; g.style.boxSizing = "border-box"; g.style.overflow = "visible";
     g.style.width = r.width + "px"; g.style.height = r.height + "px";
     document.body.appendChild(g); S.ghost = g;
     S.hole = document.createElement("div"); S.hole.className = "od-hole";

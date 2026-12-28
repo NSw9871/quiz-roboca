@@ -201,7 +201,7 @@
     if(pf.act === "chip"){
       var tr = target.getBoundingClientRect();
       var g = document.createElement("span");
-      g.className = "fx-fly-ghost"; g.textContent = pf.text;
+      g.className = "fx-fly-ghost"; g.textContent = pf.text; g.style.whiteSpace = "nowrap"; g.style.boxSizing = "border-box"; g.style.overflow = "visible"; if(pf.rect){ g.style.minWidth = Math.ceil(pf.rect.width) + "px"; }
       g.style.left = pf.rect.left + "px"; g.style.top = pf.rect.top + "px";
       g.style.width = pf.rect.width + "px"; g.style.height = pf.rect.height + "px";
       if(!document.body) return;

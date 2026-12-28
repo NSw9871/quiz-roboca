@@ -574,7 +574,7 @@ html[data-calm] #sk *{animation:none!important;transition:none!important}
 
 
 /* === hanja2: 정답/오답 시트 정중앙 고정 + 상단 한자 탭 + overflow 방지 === */
-html, body, #sk { overflow-x: hidden; }
+html, body, #sk { overflow-x: clip; }
 #sk .sk-fbs, #sk .sk-fbok, #sk .sk-fbno {
   left: 0 !important;
   right: 0 !important;
@@ -770,15 +770,19 @@ html, body, #sk { overflow-x: hidden; }
   line-height: 1.3;
 }
 
-/* Mobile Android Brave root-cause scroll fix */
-html, body {
+/* Mobile Android Brave root-cause scroll fix (scrollfix1 2026-12-29) */
+html {
+  height: auto !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+body {
   height: auto !important;
   min-height: 100dvh !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior-y: contain;
-  touch-action: pan-y pinch-zoom;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: auto;
 }
 #sk, #sk .sk-ph, #app {
   height: auto !important;

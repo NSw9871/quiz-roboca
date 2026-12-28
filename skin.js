@@ -30,7 +30,7 @@ function act(name, attrs){
 
 /* ---------- 앱 데이터 읽기 ---------- */
 function stInfo(m){ return levelInfo(m.level); }
-function course(){ try{ return courseNow(); }catch(e){ return 'g7'; } }
+function course(){ try{ return courseNow(); }catch(e){ return 'g9'; } }
 function cInfo(id){ return courseInfo(id); }
 function cName(id){ return String(cInfo(id).name).replace('·바른 문장', ''); }
 function stTopicOf(m){ return m.topic === 'special' ? (m.slotTopic || 'g7') : m.topic; }
@@ -318,7 +318,7 @@ function qmeta(){
   var hits = run.hits || [], dots = '';
   if(run.len <= 20) for(var k = 0; k < run.len; k++){ var hv = hits[k], col = hv === true ? '#18B47B' : hv === false ? '#F08A24' : (k === run.i ? '#6B5BEF' : '#DCDDE6'); dots += '<i style="display:inline-block;width:' + (k === run.i ? 14 : 7) + 'px;height:7px;border-radius:4px;background:' + col + '"></i>'; }
   var stk = run.streak >= 2 ? '<span class="sk-stk" style="flex:none;font-size:12px;font-weight:900;color:#B5530A;background:#FFF1E0;border-radius:10px;padding:2px 8px">' + run.streak + '연속 정답</span>' : '';
-  return '<div class="sk-qmeta" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 20px 0"><span class="sk-lbl" style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + E(left) + '</span>' + stk + '<span class="sk-lbl" style="flex:none">' + (run.i + 1) + ' / ' + run.len + '</span></div>' + (dots ? '<div class="sk-dots" aria-hidden="true" style="display:flex;gap:4px;align-items:center;padding:8px 20px 0">' + dots + '</div>' : '') + (run.review ? '<p class="sk-revnote" role="note">복습은 점수·보너스에 반영되지 않아요<br><small>맞힌 문항 XP의 20%를 받아요</small></p>' : run.redo ? '<p class="sk-revnote" role="note">이미 통과한 회차라 보너스는 없어요<br><small>맞힌 문항 XP의 20%를 받아요</small></p>' : '');
+  return '<div class="sk-qmeta" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 20px 0"><span class="sk-lbl" style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + E(left) + '</span>' + stk + '<span class="sk-lbl" style="flex:none">' + (run.i + 1) + ' / ' + run.len + '</span></div>' + (dots ? '<div class="sk-dots" aria-hidden="true" style="display:flex;gap:4px;align-items:center;padding:8px 20px 0">' + dots + '</div>' : '') + (run.review ? '<p class="sk-revnote" role="note">복습 합산 90% 이상이면 통과·기록에 반영돼요<br><small>맞힌 문항 XP의 20%를 받아요</small></p>' : run.redo ? '<p class="sk-revnote" role="note">이미 통과한 회차라 보너스는 없어요<br><small>맞힌 문항 XP의 20%를 받아요</small></p>' : '');
 }
 function bubble(text, isHtml){
   var mood = last ? (last.correct ? 'joy' : 'sad') : 'talk';
@@ -347,7 +347,7 @@ function optsHTML(it, cols, pad){
   }).join('') + '</div>';
 }
 function answerFoot(){ return foot('확인', SK.sel !== null, 'data-act="answer" data-v="' + (SK.sel === null ? '' : SK.sel) + '"'); }
-var BUB = { mc: '알맞은 답을 고르세요.', ox: '맞으면 O, 틀리면 X를 고르세요.', stack: '카드를 한 장씩 넘기며 알맞은 답을 고르세요.' };
+var BUB = { mc: '알맞은 답을 고르세요.', ox: '맞으면 O, 틀리면 X를 고르세요.', stack: '카드를 한 장씩 넘기며 뜻풀이가 맞는지 고르세요.' };
 var PAST = [['#DFF3E7', '#8FD3AE'], ['#DEEFFF', '#8EC0EE'], ['#EEE4FA', '#BFA4EC'], ['#FCE7EA', '#EDA6B0'], ['#FFF1CC', '#EFCB6A'], ['#FCE9D8', '#EDB27C']];
 var CARDBTN = 'min-width:64px;height:auto;min-height:52px;max-width:100%;padding:8px 16px;border-radius:16px;font:inherit;font-size:19px;font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;text-align:center;';
 function stkPh(c){ var w = String((c && c.word) || '').trim(); return (w === '' || /^[가-힣]{1,4}\s*\d+$/.test(w)) && String((c && c.ex) || '').trim() !== ''; }
@@ -381,7 +381,7 @@ function quizView(){
       if(last){ if(o[0] === !!it.a) st = 'border:2.5px solid #18B47B;background:#EBF9F3;box-shadow:0 5px 0 #18B47B;color:#0B7A51'; else if(picked === o[0]) st = 'border:2.5px solid #F08A24;background:#FFF5E6;box-shadow:0 5px 0 #F08A24;color:#B45309'; }
       else if(SK.sel === o[4]) st = 'border:2.5px solid #6B5BEF;background:#F4F2FF;box-shadow:0 5px 0 #6B5BEF;color:#3B2DB8';
       return '<button type="button" data-sk="sel" data-i="' + o[4] + '"' + (last ? ' disabled' : '') + ' aria-pressed="' + (SK.sel === o[4]) + '" style="position:relative;height:140px;border-radius:26px;' + st + ';font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><span class="sk-key" style="position:absolute;left:12px;top:12px">' + o[1] + '</span>' + IC(o[2]) + '<b style="font-size:16px">' + o[3] + '</b>' + (last ? oxBadge(o[0] === !!it.a, picked === o[0]) : '') + '</button>';
-    }).join('') + '</div>' + foot('확인', SK.sel !== null, 'data-act="ox" data-v="' + (SK.sel || '') + '"');
+    }).join('') + '</div><div class="sk-ox-spacer" style="height:calc(168px + env(safe-area-inset-bottom))"></div>' + foot('확인', SK.sel !== null, 'data-act="ox" data-v="' + (SK.sel || '') + '"');
   }
   else if(tp === 'blank'){
     var d = run.draft, used = {}, si = 0;
@@ -426,7 +426,7 @@ function quizView(){
       h += '<div class="sk-chips" style="display:flex;flex-wrap:wrap;gap:10px;padding:22px 18px 0">' + d3.pool.map(function(ci){
         return d3.placed.indexOf(ci) >= 0 ? '<button type="button" disabled style="' + CARDBTN + 'background:#ECEDF3;border:2px dashed #CFD1DD;color:transparent">' + E(it.cards[ci]) + '</button>' :
           '<button type="button" class="sk-pr" data-act="ocard" data-i="' + ci + '" style="' + CARDBTN + 'background:#fff;border:2px solid #E3E0F7;box-shadow:0 3px 0 #E3E0F7;color:#1E2030">' + E(it.cards[ci]) + '</button>';
-      }).join('') + '</div><p class="sk-sub" style="padding:16px 20px 0">' + (it.cards.length > it.answer.length ? '남는 카드도 있어요. 조건에 맞는 카드만 고르세요.' : '카드를 차례대로 눌러 문장을 만드세요.') + ' 놓인 카드를 누르면 빠지고, 누른 채로 끌면 자리를 옮겨요.</p>' + (d3.placed.length ? '<div style="padding:12px 18px 0"><button type="button" data-act="oclear" class="sk-btn sk-b-gho" style="height:42px;font-size:14px;padding:0 14px">처음부터 다시 놓기</button></div>' : '');
+      }).join('') + '</div><p class="sk-sub" style="padding:16px 20px 0">' + (it.cards.length > it.answer.length ? '남는 카드도 있어요. 조건에 맞는 카드만 고르세요.' : '카드를 차례대로 눌러 문장을 만드세요.') + ' 놓인 카드를 누르면 빠지고, 누른 채로 끌면 자리를 옮겨요.</p>' + (d3.placed.length ? '<div class="sk-oclear-wrap" style="padding:12px 18px calc(168px + env(safe-area-inset-bottom))"><button type="button" data-act="oclear" class="sk-btn sk-b-gho" style="height:42px;font-size:14px;padding:0 14px">처음부터 다시 놓기</button></div>' : '');
     }
     h += foot('확인', d3.placed.length === it.answer.length, 'data-act="order-check"');
   }
@@ -470,7 +470,7 @@ function quizView(){
       h += '<div style="position:relative;min-height:250px;margin:16px 34px 0;display:flex"><div class="sk-under" data-p="2" style="position:absolute;inset:0;border-radius:26px;background:#fff;border:1.5px solid #DCD6FF;box-shadow:0 8px 14px -12px rgba(32,37,43,.22);transform-origin:50% 100%;transform:translateY(14px) rotate(1.4deg) scale(.932);' + (left5 < 3 ? 'display:none' : '') + '"></div><div class="sk-under" data-p="1" style="position:absolute;inset:0;border-radius:26px;background:#fff;border:1.5px solid #E3E0F7;box-shadow:0 8px 14px -12px rgba(32,37,43,.22);transform-origin:50% 100%;transform:translateY(7px) rotate(-1.2deg) scale(.966);' + (left5 < 2 ? 'display:none' : '') + '"></div>' +
         '<div class="sk-card sk-stkcard' + (fl === false ? ' sk-shake' : '') + '" style="position:relative;width:100%;min-height:250px;padding:50px 16px 22px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;border:2px solid ' + (fl === true ? '#18B47B' : fl === false ? '#F08A24' : '#E3E0F7') + ';box-shadow:0 10px 18px -14px rgba(32,37,43,.32);transform-origin:50% 100%"><span class="sk-lbl" style="position:absolute;top:16px;right:18px">' + (d5.idx + 1) + ' / ' + d5.cards.length + '</span><span class="sk-lbl" style="position:absolute;top:16px;left:18px;color:#0B7A51">맞힘 ' + d5.results.filter(function(r){ return r.ok; }).length + '</span><span class="sk-lbl">' + E(it.prompt || '이 단어의 품사는?') + '</span><p style="font-size:' + (plh ? 23 : 'clamp(28px,9.5vw,46px)') + 'px;font-weight:900;color:#3B2DB8;text-align:center;padding:0 6px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere">' + (plh ? Rt(c5.ex) : E(c5.word)) + '</p>' + (plh ? '' : '<p style="font-size:18px;text-align:center;padding:0 12px">' + Rt(c5.ex || '') + '</p>') +
         (fl != null ? '<p style="font-size:14px;font-weight:900;color:' + (fl ? '#0B7A51' : '#B45309') + '">' + (fl ? '맞았어요!' : '정답은 ' + E(c5.pos)) + '</p>' : '') + '</div></div>';
-      h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:34px 18px 0">' + (it.options || []).map(function(o, i){
+      h += '<div style="display:grid;grid-template-columns:repeat(' + ((it.options || []).length === 2 ? 2 : 3) + ',minmax(0,1fr));gap:10px;padding:34px 18px 0">' + (it.options || []).map(function(o, i){
         var on = SK.sel === o;
         return '<button type="button" data-sk="sel" data-v="' + E(o) + '"' + (fl != null ? ' disabled' : '') + ' aria-pressed="' + on + '" style="min-height:52px;border-radius:16px;font:inherit;font-size:16px;font-weight:700;color:#1E2030;background:' + (on ? '#F4F2FF' : '#fff') + ';border:2px solid ' + (on ? '#6B5BEF' : '#E8E9F0') + ';box-shadow:0 3px 0 ' + (on ? '#6B5BEF' : '#E8E9F0') + '">' + E(o) + '</button>';
       }).join('') + '</div>';
@@ -610,7 +610,22 @@ function resultView(){
   var spent = Math.max(0, ((run.endedAt || Date.now()) - (run.startedAt || Date.now())) / 1000);
   if(!stopped && !rev && run.len >= 5 && pct >= 80 && (spent <= 120 || spent / run.len <= 3)) h += '<p class="sk-fast">⚡ 빠름</p>';
   if(run.dia) h += '<button type="button" class="sk-gotdia" data-sk="shop-char" aria-label="다이아 ' + run.dia + '개를 받았어요. 상점 열기">💎 다이아 +' + run.dia + ' · 상점 가기 ›</button>';
-  if(!stopped) h += '<p class="sk-sub" style="margin-top:12px">' + (rev ? '복습은 점수와 통과 기록을 바꾸지 않아요.' : run.redo ? '통과한 회차를 다시 풀어 XP는 20%만 받았어요.' : run.passed ? '80점을 넘어서 통과했어요.' : '80점 이상이면 통과해서 다음 칸이 열려요.') + '</p>';
+  if(!stopped){
+    var _rMsg;
+    if(rev && run.revBase){
+      var _rb = run.revBase, _origC = _rb.correct || 0, _origL = Math.max(1, _rb.len || 1);
+      var _comb = (typeof run.revCombined === 'number') ? run.revCombined : Math.min(_origL, _origC + run.correct);
+      var _combPct = (typeof run.revCombinedPct === 'number') ? run.revCombinedPct : Math.round(_comb / _origL * 100);
+      _rMsg = '기존 ' + _origC + ' + 복습 ' + run.correct + ' = ' + _comb + '/' + _origL + ' (' + _combPct + '%) · ' + (run.passed ? '90% 이상이라 통과했어요!' : '90% 이상이면 통과해요.');
+    } else if(rev){
+      _rMsg = '복습은 점수와 통과 기록을 바꾸지 않아요.';
+    } else if(run.redo){
+      _rMsg = '통과한 회차를 다시 풀어 XP는 20%만 받았어요.';
+    } else {
+      _rMsg = run.passed ? '80점을 넘어서 통과했어요.' : '80점 이상이면 통과해서 다음 칸이 열려요.';
+    }
+    h += '<p class="sk-sub" style="margin-top:12px">' + _rMsg + '</p>';
+  }
   var nx = null; try{ nx = nextInCourse(run.stageId); }catch(e){}
   var nxOpen = nx && isStageOpen(STAGE_BY_ID[nx.id] || nx);
   h += '<div style="display:flex;flex-direction:column;gap:12px;width:100%;padding:22px 18px 0">';
@@ -793,6 +808,16 @@ function xExpand(r){
 function realDraw(){
   if(xT){ clearTimeout(xT); xT = null; }
   mount();
+  if(!SK._lvApplied){
+    SK._lvApplied = true;
+    try{
+      if(typeof window.__applyLastViewOnce === 'function') window.__applyLastViewOnce();
+      if(window.__kgRestoreSkPage && !SK.page){
+        SK.page = window.__kgRestoreSkPage;
+        window.__kgRestoreSkPage = null;
+      }
+    }catch(e){}
+  }
   var prev = SK.last, k = pageKey(), y = window.scrollY || 0;
   try{ if(lastView === 'map' && state.view !== 'map') mapScrollY = y; lastView = state.view; }catch(e){}
   if(!root.hasAttribute('data-sk')){
@@ -811,6 +836,7 @@ function realDraw(){
   try{ if(k === prev) box.setAttribute('data-noanim', ''); else box.removeAttribute('data-noanim'); }catch(e){}
   box.innerHTML = view();
   SK.last = k;
+  try{ if(typeof window.__saveLastView === 'function') window.__saveLastView(SK.page); }catch(e){}
   if(SK.xrect){ var xr0 = SK.xrect; SK.xrect = null; try{ xExpand(xr0); }catch(e){} }
   if(k !== prev){
     if(state.view === 'map' && !SK.page) scrollToNow(prev);
@@ -1567,7 +1593,7 @@ window.KGSkin = { SK: SK, draw: skDraw, on: ON, pathOf: pathOf, mgSpotOpen: mgSp
     var hero = $('#sk .sk-rhero'), art = hero ? hero.cloneNode(true) : null;
     var secs = Math.max(0, Math.floor(((r.endedAt || Date.now()) - (r.startedAt || Date.now())) / 1000));
     var pct = Math.round(r.correct / Math.max(1, r.len) * 100);
-    var line = r.review ? '틀린 문항을 다시 풀었어요.' : pct < 80 ? r.len + '문항을 끝까지 풀었어요. 80점이 넘으면 통과예요.' : secs < 120 ? '2분 안에 다 풀었어요. 아주 빨라요!' : r.len + '문항을 끝까지 풀었어요.';
+    var line = r.review ? (r.passed ? '복습 합산 ' + (r.revCombinedPct || pct) + '%로 통과했어요!' : '복습 합산 ' + (r.revCombinedPct || pct) + '% — 90%가 넘으면 통과예요.') : pct < 80 ? r.len + '문항을 끝까지 풀었어요. 80점이 넘으면 통과예요.' : secs < 120 ? '2분 안에 다 풀었어요. 아주 빨라요!' : r.len + '문항을 끝까지 풀었어요.';
     var rc = recapList(r); /* Nam 12-27: 회차 전체(6·10문항) 핵심 정리 — 중간에 끼어들지 않고 마지막 문제 뒤에 한 번에 */
     var o = ovOpen('<div class="skx-hero sm"></div><p class="skx-kick">' + rc.n + '문항 핵심 정리</p><h2 class="skx-h big">' + (r.review ? '복습 끝!' : pct === 100 ? '한 판 완벽!' : '한 판 끝!') + '</h2><p class="skx-sub">' + line + ' · ' + rc.ok + '개 맞힘</p>' + rc.html, function(){ resWait = false; try{ doResult(); }catch(e){} }, rc.n + '문항 핵심 정리');
     if(o){ resWait = true; var gb = o.querySelector('.skx-go'); if(gb) gb.textContent = '결과 보기'; } /* 11회차 [2]: 덮개를 연 뒤에 기다림 표시 */

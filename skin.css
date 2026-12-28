@@ -378,3 +378,12 @@ html[data-calm] #sk *{animation:none!important;transition:none!important}
 #sk .sk-bub{word-break:keep-all;overflow-wrap:anywhere}
 #sk .sk-opt{height:auto}
 #sk .sk-pr,#sk .sk-slot,#sk .sk-tray button{word-break:keep-all;overflow-wrap:anywhere}
+
+/* Rework 2026-12-28: mobile 390px clearance for 다시 놓기 & O/X buttons above fixed 확인/timer bar */
+#sk .sk-oclear-wrap{position:relative;z-index:2;padding:12px 18px calc(168px + env(safe-area-inset-bottom))!important}
+#sk .sk-ox-spacer{width:100%;pointer-events:none;flex-shrink:0}
+#sk .sk-ph{padding-bottom:calc(168px + env(safe-area-inset-bottom))!important}
+@media (max-width:420px){
+  #sk .sk-oclear-wrap{padding-bottom:calc(176px + env(safe-area-inset-bottom))!important}
+  #sk .sk-ox-spacer{height:calc(176px + env(safe-area-inset-bottom))!important}
+}

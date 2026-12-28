@@ -20,7 +20,7 @@ function calm(){ return document.documentElement.hasAttribute('data-calm'); }
 var LOOKS = ['기본', '밤색 · 호박빛 눈', '차콜 · 잿빛 눈', '애쉬 · 올리브빛 눈'];
 var OUTFITS = ['기본색', '네이비', '세이지', '따뜻한 베이지'];
 var EXTRAS = ['둥근 안경', '사각 안경', '둥근 반투명 선글라스', '사각 반투명 선글라스', '둥근 검정 선글라스', '사각 검정 선글라스', '반짝이 안경', '별가루'];
-var PRICE = { look: [0, 40, 60, 80], outfit: [0, 60, 80, 100], extra: [80, 80, 100, 100, 120, 120, 150, 150], theme: { light: 0, mint: 80, dark: 120 }, item: { streak: 90, heart: 50 } };
+var PRICE = { look: [0, 40, 60, 80], outfit: [0, 60, 80, 100], extra: [80, 80, 100, 100, 120, 120, 150, 150], theme: { light: 0, mint: 80, dark: 120 }, item: { streak: 90, heart: 50 }, char: { student: 0, hajun: 0, rabbit: 120, mole: 120, cat: 140, squirrel: 140, fox: 160, panda: 180 } };
 var THEMES = [
   { id: 'light', name: '기본 라이트', mode: 'light', c: ['#F5F6FB', '#FFFFFF', '#5B5AE6', '#1E2030', '#E5E8F1'] },
   { id: 'mint', name: '민트', mode: 'light', c: ['#EAF7F2', '#FFFFFF', '#0B7F70', '#1E2030', '#D3EBE3'] },
@@ -110,9 +110,9 @@ function sync(){
   if(ch) save(s);
   s.got = got; s.fresh = fresh; return s;
 }
-function isFree(k){ return /^(look:\w+:0|outfit:0|theme:light)$/.test(k); }
+function isFree(k){ return /^(look:\w+:0|outfit:0|theme:light|char:student|char:hajun)$/.test(k); }
 function owns(k, s){ return isFree(k) || (s || sync()).owned.indexOf(k) >= 0; }
-function priceOf(k){ var p = k.split(':'); return p[0] === 'look' ? PRICE.look[+p[2]] : p[0] === 'theme' ? PRICE.theme[p[1]] : p[0] === 'item' ? PRICE.item[p[1]] : PRICE[p[0]][+p[1]]; }
+function priceOf(k){ var p = k.split(':'); return p[0] === 'look' ? PRICE.look[+p[2]] : p[0] === 'char' ? (PRICE.char[p[1]] || 0) : p[0] === 'theme' ? PRICE.theme[p[1]] : p[0] === 'item' ? PRICE.item[p[1]] : PRICE[p[0]][+p[1]]; }
 /* 여러 개를 한 번에 산다. 모자라면 아무것도 바꾸지 않는다 */
 function buy(keys){
   var s = sync(), need = keys.filter(function(k){ return k.indexOf('item:') === 0 || !owns(k, s); });

@@ -731,3 +731,195 @@ html, body, #sk { overflow-x: hidden; }
 #sk .sk-mapme {
   z-index: 6 !important;
 }
+
+
+/* ===== UX Patch 2026-12-28 (ring, chest removal, POS tags, full mobile scroll) ===== */
+#sk .sk-ring-wrap {
+  width: 108px !important;
+  height: 108px !important;
+}
+#sk .sk-bolt-wrap {
+  width: 104px !important;
+  height: 104px !important;
+}
+#sk .sk-chest {
+  display: flex !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  z-index: 2 !important;
+}
+#sk .sk-tier-card {
+  transition: transform .08s ease, box-shadow .12s ease, border-color .12s ease;
+}
+#sk .sk-tier-card.is-open:active {
+  transform: translateY(2px) scale(.99);
+}
+#sk .sk-tier-card.is-locked {
+  opacity: .84;
+}
+#sk .sk-pos-tag {
+  display: inline-block;
+  font-size: .74em;
+  font-weight: 800;
+  color: #5242D4;
+  background: #EEEBFF;
+  border-radius: 6px;
+  padding: 1px 5px;
+  margin-right: 4px;
+  vertical-align: middle;
+  line-height: 1.3;
+}
+
+/* Mobile Android Brave root-cause scroll fix */
+html, body {
+  height: auto !important;
+  min-height: 100dvh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y pinch-zoom;
+}
+#sk, #sk .sk-ph, #app {
+  height: auto !important;
+  min-height: 100dvh !important;
+  overflow-y: visible !important;
+  overflow-x: clip !important;
+}
+#sk .sk-ph {
+  padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box !important;
+}
+#sk .sk-sheet {
+  max-height: 88dvh !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important;
+}
+#sk .sk-fxb {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  max-width: 480px !important;
+  margin: 0 auto !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+  background: #F4F5F9 !important;
+  border-top: 1px solid rgba(226, 224, 238, 0.7);
+  z-index: 25 !important;
+}
+.skx-tmr {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: 480px !important;
+  margin: 0 auto !important;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  top: auto !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+  background: rgba(244, 245, 249, 0.97) !important;
+  padding: 6px 18px 8px !important;
+  z-index: 26 !important;
+  pointer-events: none !important;
+}
+
+
+/* ===== Feedback 22 Patch (2026-12-29) ===== */
+#sk .sk-dia-split {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 12px 0 6px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#sk .sk-dia-badge {
+  background: #E8F4FD !important;
+  border: 1.5px solid #B7DDF5 !important;
+  border-radius: 14px !important;
+  padding: 0 14px !important;
+  height: 40px !important;
+  box-shadow: 0 2px 0 rgba(21,94,138,.12) !important;
+}
+#sk .sk-dia-shopbtn {
+  border-radius: 14px !important;
+  padding: 0 16px !important;
+  height: 40px !important;
+  box-shadow: 0 3px 0 #4F3FD0 !important;
+}
+#sk .sk-dlg, #sk .sk-dlg-box {
+  background: #F4F2FF !important;
+  border: 1.5px solid #E1DCFA !important;
+  border-radius: 18px !important;
+  padding: 12px 14px !important;
+  animation: none !important;
+}
+.fx-fly-ghost {
+  will-change: transform, opacity !important;
+  pointer-events: none !important;
+  transform-origin: center center !important;
+  backface-visibility: hidden !important;
+  -webkit-backface-visibility: hidden !important;
+  transition: transform .22s cubic-bezier(.22,.85,.32,1), opacity .2s ease !important;
+}
+html[data-rd] #quizScreen .vp-form,
+#quizScreen .vp-form {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  gap: 10px !important;
+  position: relative !important;
+}
+html[data-rd] #quizScreen .vp-form .vp-field,
+#quizScreen .vp-form .vp-field {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+html[data-rd] #quizScreen .vp-form input,
+#vpInput {
+  pointer-events: auto !important;
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  touch-action: manipulation !important;
+  position: relative !important;
+  z-index: 3 !important;
+  width: 100% !important;
+}
+html[data-rd] #quizScreen .vp-form .btn,
+html[data-rd] #quizScreen .vp-form .btn.primary,
+#quizScreen .vp-form button {
+  position: static !important;
+  bottom: auto !important;
+  width: auto !important;
+  min-width: 78px !important;
+  flex: 0 0 auto !important;
+  min-height: 48px !important;
+  margin: 0 !important;
+  z-index: 2 !important;
+}
+
+/* === 2026-12-29: 하단 탭 바 '리그' 탭 추가 (7탭 반응형, 360px/390px 줄바꿈·잘림 방지) === */
+#sk .sk-tabs,#sk .sk-tabs.sk-tabs-7{grid-template-columns:repeat(7,minmax(0,1fr))!important;padding:8px 3px calc(14px + env(safe-area-inset-bottom))!important}
+#sk .sk-tabs a{min-width:0;padding:0 1px;gap:3px;font-size:11px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:clip}
+#sk .sk-tabs a span{white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
+#sk .sk-tabs a svg{width:22px;height:22px;flex:none}
+@media (max-width:390px){
+  #sk .sk-tabs,#sk .sk-tabs.sk-tabs-7{padding-left:2px!important;padding-right:2px!important}
+  #sk .sk-tabs a{font-size:10.5px;letter-spacing:-0.02em}
+  #sk .sk-tabs a svg{width:21px;height:21px}
+}
+@media (max-width:360px){
+  #sk .sk-tabs a{font-size:10px;letter-spacing:-0.03em}
+  #sk .sk-tabs a svg{width:20px;height:20px}
+}

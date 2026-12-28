@@ -66,3 +66,6 @@
 
 /* 채점 뒤 예문 빈칸에 채운 정답 */
 .vp-example-fill{display:inline-block;padding:0 3px;border-bottom:2px solid #2f6b4f;color:#1f5a3f;font-weight:800}
+
+html[data-rd] #quizScreen .vp-form .btn.primary{position:static!important;width:auto!important;min-width:78px!important;flex:0 0 auto!important;bottom:auto!important}
+#vpInput{pointer-events:auto!important;-webkit-user-select:text!important;user-select:text!important}

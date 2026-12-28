@@ -246,7 +246,7 @@
     saveState(st);
   }
 
-  /* 닉네임 / 가상 기준선(오프라인 또는 Firestore 보안 규칙 미게시 폴백용) */
+  /* 닉네임 / 실제 참가자 목록 (가상·샘플·봇 없음) */
   function getMyNick() {
     try {
       var pfx = CFG.storageKey.split('.')[0];
@@ -256,41 +256,39 @@
     return '나';
   }
 
-  var DEMO_NAMES = [
-    '별빛국어','다온학생','하늘구름','민트연필','소리새','푸른솔','노을빛','새벽달','가람','초아',
-    '해밀','라온','윤슬','누리','도담','바름','마루','시우','서아','지호',
-    '하윤','도윤','수아','민준','예은','주원','서준','지민','태양'
-  ];
-  var DEMO_COLORS = ['#6B5BEF','#18B47B','#2D9CDB','#F08A24','#E85D75','#5B8DEF','#9B5DE5','#4E9A9A'];
-  var DEMO_QUOTES = ['꾸준함이 실력!','하루 10분 도전','어휘왕 가자','','오늘도 한 판!',''];
-
-  function buildBoard(st, tierIdx) {
-    var base = 60 + tierIdx * 40;
-    var rows = DEMO_NAMES.map(function (nick, i) {
-      var rankScore = Math.max(10, base + Math.round((29 - i) * 78) - (i % 3) * 12);
-      var online = i === 0 || i === 3 || i === 12;
-      var active = online ? '학습 중' : ((12 + i * 3) + '분 전');
-      return {
-        nick: nick,
-        xp: rankScore,
-        color: DEMO_COLORS[i % DEMO_COLORS.length],
-        ch: nick.charAt(0),
-        quote: DEMO_QUOTES[i % DEMO_QUOTES.length],
-        online: online,
-        active: active,
-        me: false
-      };
-    });
-    rows.push({
-      nick: getMyNick(),
-      xp: st.weeklyXp,
-      color: CFG.accent,
-      ch: '나',
-      quote: '이번 주 목표 달성 중',
-      online: true,
-      active: '학습 중',
-      me: true
-    });
+  function buildBoard(st, tierIdx, onlineMembers) {
+    var rows = [];
+    var hasMe = false;
+    var myNick = getMyNick();
+    if (Array.isArray(onlineMembers) && onlineMembers.length > 0) {
+      onlineMembers.forEach(function (m) {
+        if (!m || !m.nick) return;
+        var isMe = !!m.me;
+        if (isMe) hasMe = true;
+        rows.push({
+          nick: String(m.nick).slice(0, 20),
+          xp: Math.max(0, Number(m.weeklyXp != null ? m.weeklyXp : m.xp) || 0),
+          color: m.color || (isMe ? CFG.accent : '#6B5BEF'),
+          ch: String(m.nick).charAt(0) || '나',
+          quote: '',
+          online: false,
+          active: '',
+          me: isMe
+        });
+      });
+    }
+    if (!hasMe && st && st.weeklyXp > 0) {
+      rows.push({
+        nick: myNick,
+        xp: st.weeklyXp,
+        color: CFG.accent,
+        ch: myNick.charAt(0) || '나',
+        quote: '',
+        online: false,
+        active: '',
+        me: true
+      });
+    }
     rows.sort(function (a, b) {
       if (b.xp !== a.xp) return b.xp - a.xp;
       return a.me ? -1 : (b.me ? 1 : 0);
@@ -302,6 +300,7 @@
   var UI = {
     selectedIdx: null,
     onlineStatus: 'fallback', // 'online' | 'fallback'
+    onlineMembers: null,
     sheet: null               // null | 'rules' | 'friends'
   };
 
@@ -317,12 +316,9 @@
     var tier = TIERS[selIdx];
     var isCurrent = (selIdx === st.tierIdx);
     var joined = st.weeklyXp > 0;
-    var rows = buildBoard(st, selIdx);
+    var rows = buildBoard(st, selIdx, UI.onlineMembers);
 
-    var avPreview =
-      '<span class="kgl-av" style="background:#F0565B">서</span>' +
-      '<span class="kgl-av" style="background:#2D9CDB">하</span>' +
-      '<span class="kgl-av" style="background:#1E2030">별</span>';
+    var avPreview = '';
 
     var h = '<div class="kgl-wrap" style="--kgl-accent:' + esc(CFG.accent) + '">';
 
@@ -330,8 +326,7 @@
     h += '<button type="button" class="kgl-friend-card" data-kgl="friends">' +
            '<span class="kgl-friend-title">친구 리그 보기</span>' +
            '<span class="kgl-friend-right">' +
-             '<span class="kgl-avatars">' + avPreview + '</span>' +
-             '<span class="kgl-more">+12</span>' +
+             (avPreview ? '<span class="kgl-avatars">' + avPreview + '</span>' : '') +
              '<span class="kgl-chev">›</span>' +
            '</span>' +
          '</button>';
@@ -370,7 +365,7 @@
            '<span class="kgl-countdown">⏱ ' + esc(countdownText()) + '</span>';
     }
     if (UI.onlineStatus !== 'online') {
-      h += '<br><span class="kgl-fallback">온라인 순위표 연결 대기 중 · 내 주간 XP 기록 중</span>';
+      h += '<br><span class="kgl-fallback">온라인 순위표 연결 대기 중 · 다른 실제 참가자가 아직 없어요</span>';
     }
     h += '</div>';
 
@@ -383,7 +378,7 @@
            '</div>';
     } else {
       h += '<div class="kgl-list">';
-      var zb = zoneBounds(selIdx, rows.length);
+      var zb = rows.length >= 2 ? zoneBounds(selIdx, rows.length) : { promoEnd: 0, demoteStart: 0 };
       rows.forEach(function (r, idx) {
         var rank = idx + 1;
         var rCls = 'kgl-row' + (r.me ? ' is-me' : '') + (rank <= 3 ? ' is-top3' : '');
@@ -413,6 +408,9 @@
                '</div>';
         }
       });
+      if (rows.length <= 1) {
+        h += '<p class="kgl-sub" style="margin:14px 12px 6px;text-align:center">온라인 순위표 연결 대기 중 · 다른 실제 참가자가 아직 없어요</p>';
+      }
       h += '</div>';
     }
 
@@ -445,7 +443,7 @@
       h += '<div class="kgl-ov" data-kgl="close-sheet">' +
              '<div class="kgl-sheet">' +
                '<div class="kgl-sheet-hd"><h3 class="kgl-sheet-title">친구 리그 순위</h3><button type="button" class="kgl-sheet-close" data-kgl="close-sheet" aria-label="닫기">×</button></div>' +
-               '<p class="kgl-sub" style="margin:0 0 12px;text-align:left">온라인 순위표 연결 대기 중 · 내 주간 XP와 기준선 미리보기입니다.</p>' +
+               '<p class="kgl-sub" style="margin:0 0 12px;text-align:left">온라인 순위표 연결 대기 중 · 다른 실제 참가자가 아직 없어요</p>' +
                '<div class="kgl-list" style="padding:0">' +
                  rows.slice(0, 6).map(function (r, idx) {
                    return '<div class="kgl-row' + (r.me ? ' is-me' : '') + '">' +

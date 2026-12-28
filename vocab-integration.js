@@ -84,7 +84,7 @@ function vpResizeFit(){
 window.addEventListener('resize',vpResizeFit,{passive:true});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',vpResizeFit,{passive:true});
 window.addEventListener('touchstart',()=>{clearTimeout(vpFitTimer);++vpFitToken;},{passive:true});
-let vpRenderedRun=null,vpRenderedIndex=-1;
+let vpRenderedRun=null,vpRenderedIndex=-1,vpComposing=false;
 function vpFocus(){const i=vpEl('vpInput');if(i&&document.activeElement!==i)i.focus({preventScroll:true});}
 function vpAct(action){
   if(!isVocabPilot()||state.view!=='quiz')return;
@@ -123,17 +123,18 @@ function vpQuiz(){
   const app=vpEl('app'),vm=STAGE_BY_ID[run.stageId]||{};app.setAttribute('data-level',String(vm.level||1));app.setAttribute('data-topic','special');
   if(newRun){
     screen.innerHTML='<div class="wrap" id="quizScreen" data-stage="'+run.stageId+'"><div class="qhead" id="vpHead"></div><div class="bar" id="vpBar"></div><div class="qcard vp-card" id="vpCard" data-itype="write"><div class="qtop" id="vpTags"></div><p class="qtext" id="vpPrompt"></p><p class="vp-example" id="vpExample"></p><div class="vp-hint"><button type="button" class="btn ghost" id="vpHint" aria-controls="vpFirst" aria-expanded="false">첫 글자 힌트(1) - 오답 처리</button><strong id="vpFirst" class="vp-first" aria-live="polite"></strong></div><form class="vp-form" id="vpForm"><label class="vp-field">내 답<input id="vpInput" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="vpPrompt vpExample vpHelp vpCorrect" placeholder="정답을 쓰세요"></label><button type="submit" class="btn primary" id="vpCheck">확인</button></form><p id="vpEnding" class="vp-ending" role="status" hidden></p><p class="vp-canonical" id="vpCorrect" aria-live="polite" aria-atomic="true" hidden></p><p class="vp-help" id="vpHelp">1 / 빈칸 엔터: 첫 글자 힌트 · 확인: 정답 보기</p><div id="vpFeedback" class="vp-feedback" aria-live="polite" aria-atomic="true"></div></div></div>';
-    let input=vpEl('vpInput'),composing=false;
+    let input=vpEl('vpInput');vpComposing=false;
     input.addEventListener('focus',vpScheduleFit);
-    input.oncompositionstart=()=>{composing=true;};input.oncompositionend=()=>{composing=false;};
+    input.oncompositionstart=()=>{vpComposing=true;};input.oncompositionend=()=>{vpComposing=false;};
     input.oninput=()=>{if(last){input.value=run.draft.text;return;}if(/[1１]/.test(input.value)){input.value=input.value.replace(/[1１]/g,'');run.draft.text=input.value;vpAct('hint');return;}run.draft.text=input.value;}; /* 휴대폰 키보드처럼 키 이름이 안 오는 경우에도 1을 힌트로 */
     input.onbeforeinput=e=>{if(last)e.preventDefault();};
     input.onkeydown=e=>{
-      if(composing||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
+      if(e.key==='Enter'&&last){e.preventDefault();e.stopPropagation();if(!e.repeat){vpComposing=false;vpAct('enter');}return;}
+      if(vpComposing||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
       if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)vpAct('enter');}
       else if(!last&&e.key==='1'){e.preventDefault();e.stopPropagation();if(!e.repeat)vpAct('hint');}
     };
-    vpEl('vpForm').onsubmit=e=>{e.preventDefault();if(!composing)vpAct('confirm');};
+    vpEl('vpForm').onsubmit=e=>{e.preventDefault();if(last||!vpComposing){vpComposing=false;vpAct('confirm');}};
     vpEl('vpHint').onclick=()=>vpAct('hint');
     [vpEl('vpCheck'),vpEl('vpHint')].forEach(b=>{const hold=e=>{if(document.activeElement===input)e.preventDefault();};b.onpointerdown=hold;b.onmousedown=hold;});
     vpRenderedRun=run;vpRenderedIndex=-1;vpTall=window.innerHeight;vpViewportW=window.innerWidth;
@@ -141,7 +142,7 @@ function vpQuiz(){
     if(prev!=='quiz')window.scrollTo(0,0);
   }
   if(vpRenderedIndex!==run.i){
-    vpRenderedIndex=run.i;
+    vpRenderedIndex=run.i;vpComposing=false;
     const len=[...VocabPilot.norm(i.answer[0])].length;
     vpEl('vpCard').style.setProperty('--vp-count',String(len));
     vpEl('vpPrompt').innerHTML=rich(i.q)+' <span class="vp-kind">('+esc(i.vocabKind)+')</span>';

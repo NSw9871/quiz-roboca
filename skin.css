@@ -927,3 +927,114 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
   #sk .sk-tabs a{font-size:10px;letter-spacing:-0.03em}
   #sk .sk-tabs a svg{width:20px;height:20px}
 }
+
+/* === 2026-12-29: 홈 화면 '퀴즈로보카 | 漢 한자' 2탭 세그먼트 === */
+#sk .sk-home-hanja-seg{display:flex;gap:6px;margin:18px 18px 0;padding:4px;border-radius:16px;background:#E9EAF1}
+#sk .sk-hh-tab{flex:1;min-width:0;height:42px;border:0;border-radius:12px;background:transparent;color:#4B3BC9;font:inherit;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden;cursor:pointer;transition:transform .08s ease,box-shadow .12s ease}
+#sk .sk-hh-tab.is-on{background:#fff;color:#4B3BC9;box-shadow:0 2px 6px rgba(30,32,48,.10)}
+#sk .sk-hh-tab.sk-hh-hanja{background:linear-gradient(135deg,#6B5BEF 0%,#5646D8 100%);color:#fff;box-shadow:0 3px 0 #3D2FA8}
+#sk .sk-hh-tab.sk-hh-hanja:active{transform:translateY(2px);box-shadow:0 1px 0 #3D2FA8}
+#sk .sk-hh-tab .kgh-tab-han{font-size:15px;font-weight:900;line-height:1}
+@media (max-width:360px){
+  #sk .sk-home-hanja-seg{margin-left:14px;margin-right:14px;gap:5px}
+  #sk .sk-hh-tab{font-size:13px;height:40px;gap:4px}
+}
+
+/* === 2026-12-29: order 화면 상단 잘림·이중 패딩·위로 스크롤 불가 방지 === */
+#sk .sk-ph, #sk .sk-scr {
+  justify-content: flex-start !important;
+  overflow-y: visible !important;
+  overflow-x: clip !important;
+}
+#sk .sk-oclear-wrap {
+  padding-bottom: 16px !important;
+}
+
+/* === fb10-20261229: 모바일 퀴즈 화면 컴팩트 레이아웃 (스크롤 없이 4지선다 노출) + 홈 버튼 === */
+#sk .sk-qtop { gap: 6px !important; }
+#sk .sk-qtop .sk-ib.sk-qhome { color: #5646D8 !important; background: #F1EFFF !important; border: 1.5px solid #D9D4FA !important; }
+@media (max-width: 520px) {
+  #sk .sk-qtop { min-height: 38px !important; padding: 6px 12px 4px !important; gap: 6px !important; }
+  #sk .sk-qtop .sk-ib { width: 34px !important; height: 34px !important; border-radius: 10px !important; flex: none !important; }
+  #sk .sk-qhd { padding-top: 2px !important; padding-bottom: 2px !important; }
+  #sk .sk-qmeta { padding: 0 14px 2px !important; font-size: 12px !important; gap: 6px !important; }
+  #sk .sk-dots { padding: 4px 14px 2px !important; }
+  #sk [data-sk-ask="1"] { padding: 8px 14px 0 !important; gap: 8px !important; }
+  #sk [data-sk-ask="1"] img, #sk [data-sk-ask="1"] svg.sk-av { width: 42px !important; height: 42px !important; }
+  #sk .sk-bub { padding: 8px 12px !important; font-size: 14.5px !important; line-height: 1.35 !important; }
+  #sk .sk-card { margin: 8px 14px 0 !important; padding: 12px 14px !important; border-radius: 18px !important; }
+  #sk .sk-card p { font-size: 16px !important; line-height: 1.44 !important; }
+  #sk .sk-opt { min-height: 44px !important; padding: 8px 11px !important; font-size: 14.5px !important; line-height: 1.28 !important; border-radius: 15px !important; gap: 9px !important; }
+  #sk .sk-key { width: 25px !important; height: 25px !important; font-size: 12px !important; border-radius: 8px !important; flex: none !important; }
+  #sk .sk-stkcard { min-height: 200px !important; padding: 38px 14px 16px !important; }
+  #sk .sk-fxb { padding-top: 8px !important; padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important; }
+  #sk .sk-btn.sk-b-pri, #sk .sk-btn.sk-b-gho { height: 46px !important; font-size: 15px !important; }
+}
+#sk .sk-ph > div[style*="flex-direction:column"][style*="gap:10px"] { gap: 7px !important; padding: 10px 14px 0 !important; }
+
+/* === map-pop-anim-20261229: 학습 길 팝오버 버튼 중심 펼침/접힘 애니메이션 === */
+#sk .sk-map-pop {
+  will-change: transform, opacity;
+  transform-origin: var(--sk-pop-origin, 50% -12px);
+  transition: transform 240ms cubic-bezier(.22, 1, .36, 1), opacity 180ms ease;
+}
+#sk .sk-map-pop.is-closed {
+  transform: translateY(-10px) scale(0.16);
+  opacity: 0;
+  pointer-events: none;
+}
+#sk .sk-map-pop.is-open {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  #sk .sk-map-pop { transition: none !important; }
+}
+
+/* === ringbolt-20261229: 현재 단계 바깥 링 깊이 신축 + 중앙 대각선 전기(번개) 효과 === */
+@keyframes sk-ring-breathe-deep {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.66); opacity: 0.4; }
+  38%, 62% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+}
+@keyframes sk-bolt-sweep {
+  0% { stroke-dashoffset: 170; opacity: 0; }
+  12% { opacity: 1; }
+  46% { stroke-dashoffset: 0; opacity: 1; }
+  62% { stroke-dashoffset: -120; opacity: 0; }
+  100% { stroke-dashoffset: -120; opacity: 0; }
+}
+#sk .sk-ring-wrap {
+  z-index: 1 !important;
+  pointer-events: none !important;
+  width: 112px !important;
+  height: 112px !important;
+  animation: sk-ring-breathe-deep 2.6s cubic-bezier(.42, 0, .58, 1) infinite !important;
+}
+#sk a.sk-now-btn {
+  z-index: 3 !important;
+}
+#sk .sk-bolt-wrap {
+  z-index: 6 !important;
+  pointer-events: none !important;
+  width: 110px !important;
+  height: 110px !important;
+}
+#sk .sk-bolt-wrap .sk-bolt-path {
+  stroke-dasharray: 145 190;
+  stroke-dashoffset: 170;
+  animation: sk-bolt-sweep 2.6s cubic-bezier(.25, .8, .35, 1) infinite !important;
+}
+#sk .sk-bolt-wrap .sk-bolt-tip {
+  stroke-dasharray: 36 120;
+  stroke-dashoffset: 120;
+  animation: sk-bolt-sweep 2.6s cubic-bezier(.25, .8, .35, 1) infinite !important;
+  animation-delay: 0.14s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #sk .sk-ring-wrap,
+  #sk .sk-bolt-wrap .sk-bolt-path,
+  #sk .sk-bolt-wrap .sk-bolt-spark {
+    animation: none !important;
+  }
+}

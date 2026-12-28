@@ -306,5 +306,6 @@ function click(ev){
 function josaEul(w){ var c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '을' : '를'; }
 
 paint(); hook(); try{ sync(); }catch(e){}
-window.KGShop = { open: open, sync: sync, owns: owns, price: priceOf, buy: buy, name: nameOf, ask: askHTML, say: say, theme: theme, setTheme: setTheme, use: useItem, broken: broken, merge: merge, put: put, get: get, hanger: HANG };
+function grantDia(n){ var v = int(n); if(v <= 0) return sync().dia; var s = sync(); s.adj = int(s.adj) + v; calc(s); put(KEY, ser(s)); paint(); return s.dia; }
+window.KGShop = { open: open, sync: sync, grantDia: grantDia, grant: grantDia, owns: owns, price: priceOf, buy: buy, name: nameOf, ask: askHTML, say: say, theme: theme, setTheme: setTheme, use: useItem, broken: broken, merge: merge, put: put, get: get, hanger: HANG };
 }());

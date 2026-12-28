@@ -1,0 +1,252 @@
+/* KGLeague — 3종 앱 공통 주간 리그 스타일 (라이트/다크/민트 호환) */
+.kgl-seg{
+  display:flex;gap:4px;margin:12px 18px 0;padding:4px;
+  border-radius:14px;background:var(--kgl-seg-bg,#ECEEF5);
+}
+.kgl-seg-btn{
+  flex:1;height:36px;border:0;border-radius:10px;
+  background:transparent;color:var(--kgl-muted,#5F6375);
+  font:inherit;font-size:14px;font-weight:700;cursor:pointer;
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+}
+.kgl-seg-btn.is-on{
+  background:var(--kgl-card,#fff);color:var(--kgl-fg,#1E2030);
+  box-shadow:0 2px 6px rgba(30,32,48,.08);
+}
+
+.kgl-wrap{
+  padding:14px 0 28px;color:var(--kgl-fg,#1E2030);
+  font-family:"KG Old Hangul","Noto Sans KR",system-ui,sans-serif;
+}
+
+/* 친구 리그 보기 상단 카드 */
+.kgl-friend-card{
+  margin:0 18px 14px;padding:12px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border:1px solid var(--kgl-border,rgba(30,32,48,.06));
+  border-radius:18px;background:var(--kgl-card,#fff);
+  box-shadow:0 2px 10px rgba(30,32,48,.05);
+  width:calc(100% - 36px);text-align:left;cursor:pointer;font:inherit;color:inherit;
+}
+.kgl-friend-card:active{transform:scale(.99)}
+.kgl-friend-title{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.kgl-friend-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.kgl-avatars{display:flex;align-items:center}
+.kgl-av{
+  width:34px;height:34px;border-radius:11px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:900;color:#fff;
+  border:2px solid var(--kgl-card,#fff);
+  margin-left:-8px;box-shadow:0 2px 5px rgba(0,0,0,.08);
+}
+.kgl-av:first-child{margin-left:0}
+.kgl-more{font-size:13px;font-weight:700;color:var(--kgl-muted,#5F6375)}
+.kgl-chev{font-size:18px;line-height:1;color:var(--kgl-muted,#8B8FA3);font-weight:700}
+
+/* 주간 정산 배너 */
+.kgl-banner{
+  margin:0 18px 12px;padding:12px 14px;border-radius:14px;
+  background:linear-gradient(135deg,#F3F0FF,#E8F8F2);
+  color:#2B2563;font-size:13.5px;font-weight:700;line-height:1.45;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border:1px solid #DDD6FE;
+}
+.kgl-banner-close{
+  border:0;background:rgba(43,37,99,.08);color:#2B2563;
+  border-radius:8px;padding:4px 9px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;
+}
+
+/* 10단계 가로 스크롤 스냅 캐러셀 */
+.kgl-carousel{
+  display:flex;align-items:center;gap:6px;
+  overflow-x:auto;overflow-y:visible;
+  scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding:20px calc(50% - 58px) 16px;
+}
+.kgl-carousel::-webkit-scrollbar{display:none}
+.kgl-emb-item{
+  flex:0 0 116px;height:118px;scroll-snap-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:0;background:transparent;padding:0;cursor:pointer;
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .24s ease;
+  transform:scale(.76);opacity:.82;position:relative;
+}
+.kgl-emb-item.is-center{
+  transform:scale(1.18);opacity:1;z-index:2;
+}
+.kgl-emb-item.is-center::after{
+  content:"";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
+  width:64px;height:8px;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(30,32,48,.16) 0%,rgba(30,32,48,0) 75%);
+  pointer-events:none;
+}
+.kgl-emb-item svg{width:96px;height:96px;display:block;overflow:visible}
+
+/* 리그 이름 + ? 버튼 */
+.kgl-head{
+  text-align:center;padding:4px 20px 14px;
+  border-bottom:1px solid var(--kgl-border,rgba(30,32,48,.07));
+}
+.kgl-title-row{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+.kgl-title{
+  font-size:24px;font-weight:900;letter-spacing:-.02em;margin:0;
+}
+.kgl-qbtn{
+  width:22px;height:22px;border-radius:50%;border:0;padding:0;
+  background:#B5B9C9;color:#fff;font:inherit;font-size:13px;font-weight:900;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.kgl-sub{
+  margin:5px 0 0;font-size:13.5px;color:var(--kgl-muted,#5F6375);font-weight:600;
+}
+.kgl-countdown{
+  display:inline-flex;align-items:center;gap:5px;margin-top:8px;
+  padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;
+  background:var(--kgl-chip-bg,#F1F0FF);color:var(--kgl-accent,#6B5BEF);
+}
+.kgl-fallback{
+  display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600;
+  color:var(--kgl-muted,#777C91);
+}
+
+/* 미참여 상태 (성 일러스트) */
+.kgl-empty{
+  padding:28px 24px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;
+}
+.kgl-castle{width:176px;height:152px;margin-bottom:8px;opacity:.92}
+.kgl-empty-msg{
+  font-size:14.5px;font-weight:600;color:var(--kgl-muted,#8B8FA3);
+  line-height:1.5;margin:0 0 18px;
+}
+.kgl-cta{
+  min-width:170px;height:46px;padding:0 24px;border:0;border-radius:14px;
+  background:var(--kgl-accent,#6B5BEF);color:#fff;
+  font:inherit;font-size:15px;font-weight:800;cursor:pointer;
+  box-shadow:0 4px 0 rgba(79,63,208,.95);
+}
+.kgl-cta:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(79,63,208,.95)}
+
+/* 참여 상태 순위 리스트 */
+.kgl-list{padding:12px 18px 8px;display:flex;flex-direction:column;gap:8px}
+.kgl-zone{
+  display:flex;align-items:center;gap:8px;
+  margin:4px 2px;font-size:11.5px;font-weight:900;letter-spacing:.01em;
+}
+.kgl-zone::before,.kgl-zone::after{content:"";flex:1;height:1.5px;border-radius:2px}
+.kgl-zone.is-up{color:#0B8F5F}
+.kgl-zone.is-up::before,.kgl-zone.is-up::after{background:#18B47B}
+.kgl-zone.is-stay{color:var(--kgl-muted,#6B7085)}
+.kgl-zone.is-stay::before,.kgl-zone.is-stay::after{background:var(--kgl-border,#DFE2EC)}
+.kgl-zone.is-down{color:#D94348}
+.kgl-zone.is-down::before,.kgl-zone.is-down::after{background:#F0565B}
+
+.kgl-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:14px;
+  background:var(--kgl-card,#fff);
+  border:1.5px solid var(--kgl-border,rgba(30,32,48,.06));
+}
+.kgl-row.is-me{
+  background:var(--kgl-me-bg,#F4F2FF);
+  border-color:var(--kgl-accent,#6B5BEF);
+}
+.kgl-rank{
+  width:24px;text-align:center;font-size:14px;font-weight:900;
+  color:var(--kgl-muted,#5F6375);flex-shrink:0;
+}
+.kgl-row.is-top3 .kgl-rank{color:var(--kgl-fg,#1E2030)}
+.kgl-row-av{
+  width:34px;height:34px;border-radius:11px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:13px;font-weight:900;
+}
+.kgl-row-name{
+  flex:1;min-width:0;font-size:14px;font-weight:800;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.kgl-row-tag{
+  display:inline-block;margin-left:5px;padding:1px 6px;border-radius:6px;
+  font-size:10.5px;font-weight:900;background:var(--kgl-accent,#6B5BEF);color:#fff;
+}
+.kgl-row-xp{
+  font-size:13.5px;font-weight:900;color:var(--kgl-fg,#1E2030);
+  flex-shrink:0;font-variant-numeric:tabular-nums;
+}
+
+/* 바텀 시트 (규칙 / 친구 리그) */
+.kgl-ov{
+  position:fixed;inset:0;z-index:1200;
+  background:rgba(20,22,36,.48);
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.kgl-sheet{
+  width:100%;max-width:480px;max-height:82vh;overflow-y:auto;
+  background:var(--kgl-card,#fff);color:var(--kgl-fg,#1E2030);
+  border-radius:24px 24px 0 0;
+  padding:18px 20px calc(28px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 28px rgba(20,22,36,.2);
+}
+.kgl-sheet-hd{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;
+}
+.kgl-sheet-title{font-size:18px;font-weight:900;margin:0}
+.kgl-sheet-close{
+  width:32px;height:32px;border-radius:50%;border:0;
+  background:var(--kgl-seg-bg,#ECEEF5);color:var(--kgl-fg,#1E2030);
+  font-size:18px;font-weight:700;cursor:pointer;line-height:1;
+}
+.kgl-rule-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.kgl-rule-item{
+  padding:12px 14px;border-radius:14px;background:var(--kgl-seg-bg,#F6F7FB);
+  font-size:13.5px;line-height:1.5;
+}
+.kgl-rule-item b{display:block;font-size:14px;margin-bottom:2px}
+
+/* 다크 테마 호환 */
+html[data-theme="dark"] .kgl-wrap,
+html[data-dark="1"] .kgl-wrap,
+html[data-theme="dark"] .kgl-sheet,
+html[data-dark="1"] .kgl-sheet{
+  --kgl-card:#23263A;
+  --kgl-fg:#F1F2F8;
+  --kgl-muted:#A2A7BD;
+  --kgl-seg-bg:#1B1E2E;
+  --kgl-border:rgba(255,255,255,.09);
+  --kgl-me-bg:#2E2954;
+  --kgl-chip-bg:#2D2950;
+}
+html[data-theme="dark"] .kgl-banner,
+html[data-dark="1"] .kgl-banner{
+  background:linear-gradient(135deg,#2E2954,#1A3D36);
+  color:#EEF0FA;border-color:#4C438A;
+}
+html[data-theme="dark"] .kgl-banner-close,
+html[data-dark="1"] .kgl-banner-close{
+  background:rgba(255,255,255,.12);color:#fff;
+}
+
+/* === League v2 보충 사양 스타일 === */
+.kgl-cd { margin: 4px 0 10px; font-size: 12.5px; font-weight: 800; color: #E06D3B; text-align: center; }
+body.dark .kgl-cd { color: #FF9F70; }
+.kgl-trophy { display: block; flex: none; }
+.kgl-rank-num { display: inline-flex; align-items: center; justify-content: center; width: 26px; font-size: 14px; font-weight: 900; color: #4B5063; }
+body.dark .kgl-rank-num { color: #C6CBDB; }
+.kgl-row-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.kgl-row-quote { font-size: 11.5px; color: #8A90A2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kgl-row-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.kgl-row-act { font-size: 11px; font-weight: 700; color: #9AA0B4; white-space: nowrap; }
+.kgl-row-act.is-on { color: #18B47B; }
+.kgl-div { display: flex; align-items: center; gap: 10px; margin: 8px 4px; }
+.kgl-div-line { flex: 1; height: 1px; background: #E3E6F0; }
+body.dark .kgl-div-line { background: #34394A; }
+.kgl-div-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 900; white-space: nowrap; }
+.kgl-div.is-up .kgl-div-lbl { color: #139A67; }
+.kgl-div.is-up .kgl-div-line { background: #B8EBD6; }
+body.dark .kgl-div.is-up .kgl-div-line { background: #1E5C45; }
+.kgl-div.is-down .kgl-div-lbl { color: #8A90A2; }
+.kgl-div-q { width: 18px; height: 18px; border-radius: 50%; border: none; background: #B8BDCB; color: #fff; font-size: 11px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+body.dark .kgl-div-q { background: #565C70; }

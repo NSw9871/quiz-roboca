@@ -387,3 +387,189 @@ html[data-calm] #sk *{animation:none!important;transition:none!important}
   #sk .sk-oclear-wrap{padding-bottom:calc(176px + env(safe-area-inset-bottom))!important}
   #sk .sk-ox-spacer{height:calc(176px + env(safe-area-inset-bottom))!important}
 }
+
+/* === Map FX v2: 분할 원형 링 · 전기 애니 · 보물 상자 · 잠든 캐릭터 슬롯 === */
+@keyframes sk-ring-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes sk-bolt-flow {
+  0% { stroke-dashoffset: 120; opacity: 0; }
+  12% { opacity: 1; }
+  36% { stroke-dashoffset: 0; opacity: .95; }
+  48% { opacity: 0; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes sk-chest-glow {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 4px 10px rgba(245,180,35,.28)); }
+  50% { transform: scale(1.06); filter: drop-shadow(0 6px 16px rgba(245,180,35,.62)); }
+}
+.sk-ring-wrap { position: absolute; width: 100px; height: 100px; pointer-events: none; transform-origin: 50% 50%; animation: sk-ring-breathe 2.4s ease-in-out infinite; z-index: 1; }
+.sk-bolt-wrap { position: absolute; width: 88px; height: 88px; pointer-events: none; z-index: 4; }
+.sk-bolt-path { stroke-dasharray: 42 120; stroke-dashoffset: 120; animation: sk-bolt-flow 2.8s ease-in-out infinite; }
+.sk-chest { position: absolute; width: 64px; height: 60px; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; z-index: 2; }
+.sk-chest.is-locked { filter: grayscale(1); opacity: .72; }
+.sk-chest.is-openable { animation: sk-chest-glow 1.8s ease-in-out infinite; }
+.sk-chest.is-claimed { opacity: .68; }
+.sk-chest-badge { position: absolute; right: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #18B47B; color: #fff; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,.18); }
+.sk-mg-mascot { width: 64px; height: 64px; object-fit: contain; pointer-events: none; }
+.sk-mg-stars { display: flex; gap: 3px; align-items: center; justify-content: center; margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .sk-ring-wrap, .sk-bolt-path, .sk-chest.is-openable { animation: none !important; }
+}
+
+
+/* === FX2: 듀오링고 참고 하이브리드 연출 (CSS/SVG/경량 JS + 교체 슬롯) === */
+@keyframes sk-mascot-bounce {
+  0% { transform: scale(.86) translateY(8px); }
+  55% { transform: scale(1.06) translateY(-6px); }
+  100% { transform: scale(1) translateY(0); }
+}
+@keyframes sk-card-pop {
+  0% { opacity: 0; transform: scale(.82) translateY(14px); }
+  70% { opacity: 1; transform: scale(1.04) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes sk-streak-pop {
+  0% { opacity: 0; transform: scale(.75); }
+  65% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes sk-bolt-sparkle {
+  0%, 100% { opacity: 0; transform: scale(.4); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@keyframes sk-quest-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,197,49,.45); transform: scale(1); }
+  50% { box-shadow: 0 0 0 10px rgba(255,197,49,0); transform: scale(1.015); }
+}
+@keyframes sk-qbar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes sk-ok-pulse {
+  0% { transform: scale(.98); box-shadow: 0 0 0 0 rgba(24,180,123,.38); }
+  60% { transform: scale(1.01); box-shadow: 0 0 0 10px rgba(24,180,123,0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(24,180,123,0); }
+}
+@keyframes sk-chest-shake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-7px) rotate(-6deg); }
+  40% { transform: translateX(7px) rotate(6deg); }
+  60% { transform: translateX(-5px) rotate(-4deg); }
+  80% { transform: translateX(5px) rotate(4deg); }
+}
+@keyframes sk-rays-spin {
+  from { transform: rotate(0deg) scale(.85); opacity: .7; }
+  to { transform: rotate(360deg) scale(1.05); opacity: 1; }
+}
+@keyframes sk-reward-rise {
+  0% { opacity: 0; transform: translateY(18px) scale(.7); }
+  60% { opacity: 1; transform: translateY(-28px) scale(1.12); }
+  100% { opacity: 1; transform: translateY(-22px) scale(1); }
+}
+
+.sk-res-mascot { width: 132px; height: 132px; object-fit: contain; animation: sk-mascot-bounce .65s cubic-bezier(.22,1.2,.36,1) both; }
+.sk-rhero-win::after { content: "✨"; position: absolute; left: -2px; top: 6px; font-size: 22px; animation: sk-bolt-sparkle 1.8s ease-in-out infinite; pointer-events: none; }
+.sk-rt-pop { animation: sk-card-pop .48s cubic-bezier(.22,1.15,.36,1) both; }
+.sk-rt-pop-0 { animation-delay: .08s; }
+.sk-rt-pop-1 { animation-delay: .2s; }
+.sk-rt-pop-2 { animation-delay: .32s; }
+.sk-boost-tag { display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 99px; background: #FFEDD5; color: #C2410C; font-size: 10px; font-weight: 900; vertical-align: middle; }
+.sk-streak-pill { margin-top: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 6px 14px; border-radius: 99px; background: #FFF4E5; color: #C2410C; font-size: 13px; font-weight: 900; box-shadow: 0 3px 0 #FDBA74; animation: sk-streak-pop .45s .25s cubic-bezier(.22,1.25,.36,1) both; }
+
+/* Quest gauge fill & completion pulse */
+.sk-qbar-fill { transform-origin: left center; animation: sk-qbar-grow .65s cubic-bezier(.22,1,.36,1) both; }
+.sk-quest-complete { animation: sk-quest-pulse 1.9s ease-in-out infinite; border: 2px solid #FFC531; }
+.sk-quest-cta-pulse { animation: sk-quest-pulse 1.8s ease-in-out infinite; }
+
+/* Enhanced Lightning Bolt */
+.sk-bolt-b { animation-delay: .35s; }
+.sk-bolt-c { animation-delay: .12s; }
+.sk-bolt-spark { transform-box: fill-box; transform-origin: center; animation: sk-bolt-sparkle 1.6s ease-in-out infinite; }
+.sk-bolt-spark-2 { animation-delay: .55s; }
+.sk-bolt-spark-3 { animation-delay: 1.1s; }
+
+/* Correct feedback pulse */
+.sk-fbok { animation: sk-ok-pulse .42s cubic-bezier(.22,1,.36,1) both !important; }
+.sk-btn { transition: transform .16s cubic-bezier(.22,1,.36,1), filter .16s ease; }
+
+/* Fullscreen Chest Opening Overlay */
+.sk-chest-ov { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at 50% 42%, rgba(99,76,224,.94), rgba(24,20,58,.96)); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.sk-chest-card { position: relative; width: 100%; max-width: 320px; background: rgba(255,255,255,.1); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.22); border-radius: 28px; padding: 28px 22px 22px; text-align: center; color: #fff; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+.sk-chest-rays { position: absolute; left: 50%; top: 34%; width: 280px; height: 280px; margin: -140px 0 0 -140px; border-radius: 50%; background: conic-gradient(from 0deg, rgba(255,230,128,.35) 0deg 20deg, transparent 20deg 45deg, rgba(140,238,255,.28) 45deg 65deg, transparent 65deg 90deg, rgba(255,230,128,.35) 90deg 110deg, transparent 110deg 135deg, rgba(140,238,255,.28) 135deg 155deg, transparent 155deg 180deg, rgba(255,230,128,.35) 180deg 200deg, transparent 200deg 225deg, rgba(140,238,255,.28) 225deg 245deg, transparent 245deg 270deg, rgba(255,230,128,.35) 270deg 290deg, transparent 290deg 315deg, rgba(140,238,255,.28) 315deg 335deg, transparent 335deg 360deg); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.sk-chest-ov.is-open .sk-chest-rays { opacity: 1; animation: sk-rays-spin 9s linear infinite; }
+.sk-chest-slot { position: relative; height: 112px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+.sk-chest-stage svg { width: 96px; height: 84px; }
+.sk-chest-ov.is-shaking .sk-chest-stage { animation: sk-chest-shake .42s ease-in-out both; }
+.sk-chest-reward-pop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, 10px) scale(.7); opacity: 0; padding: 6px 14px; border-radius: 99px; background: #FFF7D6; color: #7C4A00; font-size: 18px; font-weight: 900; box-shadow: 0 6px 18px rgba(0,0,0,.28); pointer-events: none; }
+.sk-chest-ov.is-open .sk-chest-reward-pop { margin-left: -48px; animation: sk-reward-rise .55s cubic-bezier(.22,1.25,.36,1) forwards; }
+.sk-chest-title { position: relative; z-index: 2; font-size: 22px; font-weight: 900; margin-top: 8px; }
+.sk-chest-sub { position: relative; z-index: 2; font-size: 14px; color: rgba(255,255,255,.88); margin-top: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-res-mascot, .sk-rhero-win::after, .sk-rt-pop, .sk-streak-pill,
+  .sk-qbar-fill, .sk-quest-complete, .sk-quest-cta-pulse,
+  .sk-bolt-spark, .sk-fbok, .sk-chest-ov.is-open .sk-chest-rays,
+  .sk-chest-ov.is-shaking .sk-chest-stage, .sk-chest-ov.is-open .sk-chest-reward-pop {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sk-chest-ov.is-open .sk-chest-reward-pop { opacity: 1; transform: translate(-50%, -22px) scale(1); margin-left: 0; }
+}
+
+
+/* === CALL1: order 보기 카드 12px(9pt) 및 하단 바 가림 방지 여백 보정 === */
+#sk .sk-chips > button,
+#sk .sk-tray > button {
+  font-size: 12px !important;
+  line-height: 1.42 !important;
+  padding: 7px 11px !important;
+  min-height: 36px !important;
+}
+#sk .sk-chips { gap: 8px !important; }
+#sk .sk-ph { padding-bottom: calc(230px + env(safe-area-inset-bottom)) !important; }
+#sk .sk-oclear-wrap { padding-bottom: calc(230px + env(safe-area-inset-bottom)) !important; }
+@media (max-width: 420px) {
+  #sk .sk-ph { padding-bottom: calc(240px + env(safe-area-inset-bottom)) !important; }
+  #sk .sk-oclear-wrap { padding-bottom: calc(240px + env(safe-area-inset-bottom)) !important; }
+}
+
+
+/* === ALLFIX4-MATCH: match 2줄 분리·좌우 비율(0.25fr/0.75fr) + order 12.5px·하단 여백 === */
+#sk .sk-match-grid {
+  display: grid !important;
+  grid-template-columns: minmax(78px, 0.25fr) 0.75fr !important;
+  gap: 8px !important;
+}
+#sk .sk-m-left {
+  font-size: 13.5px !important;
+  line-height: 1.25 !important;
+  padding: 8px 6px !important;
+  min-height: 52px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#sk .sk-m-ko { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.25; }
+#sk .sk-m-hj { display: block; font-size: 11px; opacity: 0.72; margin-top: 1px; line-height: 1.2; }
+#sk .sk-m-right {
+  font-size: 12.2px !important;
+  line-height: 1.35 !important;
+  padding: 8px 10px !important;
+  min-height: 52px !important;
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#sk .sk-chips { gap: 6px !important; }
+#sk .sk-chips > button,
+#sk .sk-tray > button {
+  font-size: 12.5px !important;
+  line-height: 1.3 !important;
+  padding: 6px 10px !important;
+  min-height: auto !important;
+}
+#sk .sk-ph { padding-bottom: calc(240px + env(safe-area-inset-bottom)) !important; }
+#sk .sk-oclear-wrap { padding-bottom: calc(240px + env(safe-area-inset-bottom)) !important; }

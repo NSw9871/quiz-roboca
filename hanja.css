@@ -1,0 +1,286 @@
+/* === 한자 부수형 퀴즈 (8급~1급) 스타일 (vkq_v1.hanja 격리) === */
+.kgh-fab {
+  position: fixed;
+  left: 16px;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 0;
+  background: linear-gradient(135deg, #0F766E, #14B8A6);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(20, 184, 166, .35), 0 3px 0 #115E59;
+  cursor: pointer;
+}
+.kgh-fab:active { transform: translateY(2px); }
+.kgh-fab-ch { font-size: 15px; font-weight: 900; line-height: 1; }
+
+.kgh-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  max-width: 480px;
+  margin: 0 auto;
+  background: #F4F5F9;
+  color: #1E2030;
+  display: flex;
+  flex-direction: column;
+  font-family: "KG Old Hangul", "Noto Sans KR", system-ui, sans-serif;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.kgh-ov * { box-sizing: border-box; }
+.dark .kgh-ov, [data-theme="dark"] .kgh-ov {
+  background: #141726;
+  color: #F1F5F9;
+}
+
+.kgh-hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 10px;
+  flex: none;
+}
+.kgh-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: #E2E5F0;
+  color: #1E2030;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dark .kgh-close, [data-theme="dark"] .kgh-close { background: #262B45; color: #F1F5F9; }
+.kgh-prog {
+  flex: 1;
+  height: 10px;
+  border-radius: 99px;
+  background: #E2E5F0;
+  overflow: hidden;
+}
+.kgh-prog > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #14B8A6, #6B5BEF);
+  border-radius: 99px;
+  transition: width .35s cubic-bezier(.22, 1, .36, 1);
+}
+.kgh-combo {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #FEF3C7;
+  color: #B45309;
+  font-size: 12px;
+  font-weight: 900;
+  flex: none;
+  animation: kgh-pop .35s cubic-bezier(.22, 1.25, .36, 1) both;
+}
+.kgh-combo.is-hot { background: #FEE2E2; color: #B91C1C; box-shadow: 0 0 0 3px rgba(239,68,68,.2); }
+
+.kgh-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 16px calc(28px + env(safe-area-inset-bottom));
+}
+
+.kgh-grade-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.kgh-gcard {
+  background: #fff;
+  border-radius: 20px;
+  padding: 14px;
+  border: 2px solid transparent;
+  box-shadow: 0 2px 8px rgba(30, 32, 48, .06);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dark .kgh-gcard, [data-theme="dark"] .kgh-gcard { background: #1E233A; }
+.kgh-gcard:active { transform: scale(.98); }
+.kgh-gcard.is-done { border-color: #14B8A6; }
+.kgh-gcard-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.kgh-gbadge { font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 99px; background: #CCFBF1; color: #0F766E; }
+.kgh-gcard.is-done .kgh-gbadge { background: #14B8A6; color: #fff; }
+.kgh-gname { font-size: 20px; font-weight: 900; }
+.kgh-gmeta { font-size: 11px; color: #64748B; line-height: 1.4; }
+.kgh-gbar { height: 7px; border-radius: 99px; background: #E2E8F0; overflow: hidden; margin-top: 2px; }
+.kgh-gbar > i { display: block; height: 100%; background: #14B8A6; border-radius: 99px; }
+
+/* Step cards */
+.kgh-step-tag { font-size: 12px; font-weight: 900; color: #0F766E; margin: 0 0 6px; }
+.kgh-q { font-size: 20px; font-weight: 900; margin: 0 0 14px; line-height: 1.35; }
+
+.kgh-morph-card {
+  width: 100%;
+  min-height: 220px;
+  border-radius: 26px;
+  background: #fff;
+  border: 2px solid #CCFBF1;
+  box-shadow: 0 6px 20px rgba(15, 118, 110, .1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 20px;
+  font: inherit;
+  color: #0F766E;
+}
+.dark .kgh-morph-card, [data-theme="dark"] .kgh-morph-card { background: #1E233A; border-color: #14B8A6; color: #5EEAD4; }
+.kgh-morph-svg { width: 104px; height: 104px; transition: transform .45s cubic-bezier(.22, 1.25, .36, 1), opacity .3s; }
+.kgh-morph-ch { font-size: 88px; font-weight: 900; line-height: 1; color: #1E2030; animation: kgh-pop .45s cubic-bezier(.22, 1.25, .36, 1) both; }
+.dark .kgh-morph-ch, [data-theme="dark"] .kgh-morph-ch { color: #F8FAFC; }
+.kgh-morph-hint { font-size: 14px; font-weight: 700; color: #64748B; }
+
+.kgh-big-ch {
+  font-size: 76px;
+  font-weight: 900;
+  text-align: center;
+  background: #fff;
+  border-radius: 24px;
+  padding: 18px 12px;
+  margin-bottom: 14px;
+  box-shadow: 0 3px 12px rgba(30, 32, 48, .06);
+  line-height: 1.1;
+}
+.dark .kgh-big-ch, [data-theme="dark"] .kgh-big-ch { background: #1E233A; }
+.kgh-word-hint { font-size: 13px; color: #64748B; font-weight: 700; margin-top: 6px; }
+
+.kgh-opts { display: flex; flex-direction: column; gap: 10px; }
+.kgh-opt {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 2px solid #E2E8F0;
+  background: #fff;
+  color: #1E2030;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+.dark .kgh-opt, [data-theme="dark"] .kgh-opt { background: #1E233A; border-color: #334155; color: #F1F5F9; }
+.kgh-opt.is-ok { background: #D1FAE5; border-color: #10B981; color: #065F46; }
+.kgh-opt.is-no { background: #FEE2E2; border-color: #EF4444; color: #991B1B; }
+
+.kgh-grid6 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.kgh-tile {
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  border: 2px solid #E2E8F0;
+  background: #fff;
+  color: #1E2030;
+  font-size: 38px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.dark .kgh-tile, [data-theme="dark"] .kgh-tile { background: #1E233A; border-color: #334155; color: #F8FAFC; }
+.kgh-tile.is-sel { border-color: #6B5BEF; background: #EDE9FE; color: #4C1D95; }
+.kgh-tile.is-ok { border-color: #10B981; background: #D1FAE5; color: #065F46; }
+.kgh-tile.is-no { border-color: #EF4444; background: #FEE2E2; color: #991B1B; }
+.kgh-tile small { font-size: 11px; font-weight: 700; color: #64748B; }
+
+.kgh-match-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kgh-mcol { display: flex; flex-direction: column; gap: 8px; }
+.kgh-mbtn {
+  padding: 12px 8px;
+  border-radius: 14px;
+  border: 2px solid #E2E8F0;
+  background: #fff;
+  color: #1E2030;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 52px;
+}
+.dark .kgh-mbtn, [data-theme="dark"] .kgh-mbtn { background: #1E233A; border-color: #334155; color: #F8FAFC; }
+.kgh-mbtn.is-sel { border-color: #6B5BEF; background: #EDE9FE; color: #4C1D95; }
+.kgh-mbtn.is-done { border-color: #10B981; background: #D1FAE5; color: #065F46; opacity: .7; cursor: default; }
+
+.kgh-fb {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.kgh-fb.is-ok { background: #D1FAE5; color: #065F46; }
+.kgh-fb.is-no { background: #FEF3C7; color: #92400E; }
+
+.kgh-cta {
+  width: 100%;
+  height: 50px;
+  margin-top: 14px;
+  border-radius: 16px;
+  border: 0;
+  background: #0F766E;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #115E59;
+  cursor: pointer;
+}
+.kgh-cta:disabled { opacity: .45; cursor: not-allowed; }
+
+.kgh-res-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+.kgh-rcard {
+  background: #fff;
+  border-radius: 18px;
+  padding: 12px 6px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(30, 32, 48, .06);
+}
+.dark .kgh-rcard, [data-theme="dark"] .kgh-rcard { background: #1E233A; }
+.kgh-rcard p { margin: 0; font-size: 12px; color: #64748B; }
+.kgh-rcard b { display: block; font-size: 20px; font-weight: 900; color: #0F766E; margin-top: 4px; }
+
+@keyframes kgh-pop {
+  0% { opacity: 0; transform: scale(.78); }
+  65% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kgh-combo, .kgh-morph-ch, .kgh-prog > i, .kgh-morph-svg { animation: none !important; transition: none !important; }
+}

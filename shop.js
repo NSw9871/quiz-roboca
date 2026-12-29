@@ -189,7 +189,7 @@ function wearing(k, g){
   return p[0] === 'look' ? (a.look || 0) === +p[2] : p[0] === 'outfit' ? (a.outfit || 0) === +p[1] : (a.extra || [])[0] === +p[1];
 }
 function shown(k, g){ var p = k.split(':'), a = { version: 2, gender: g, look: 0, outfit: 0, extra: [] }; if(p[0] === 'look') a.look = +p[2]; else if(p[0] === 'outfit') a.outfit = +p[1]; else a.extra = [+p[1]]; return a; }
-function nameOf(k){ var p = k.split(':'); return p[0] === 'look' ? LOOKS[+p[2]] : p[0] === 'outfit' ? OUTFITS[+p[1]] : p[0] === 'extra' ? EXTRAS[+p[1]] : p[0] === 'theme' ? THEMES.filter(function(t){ return t.id === p[1]; })[0].name : ITEMS.filter(function(t){ return t.id === p[1]; })[0].name; }
+function nameOf(k){ var p = k.split(':'); return p[0] === 'look' ? LOOKS[+p[2]] : p[0] === 'outfit' ? OUTFITS[+p[1]] : p[0] === 'extra' ? ((window.VKQ_CHAR_API && VKQ_CHAR_API.accName(VKQ_CHAR_API.get(), +p[1])) || EXTRAS[+p[1]]) : p[0] === 'theme' ? THEMES.filter(function(t){ return t.id === p[1]; })[0].name : ITEMS.filter(function(t){ return t.id === p[1]; })[0].name; }
 function charTab(s){
   var g = U.who, nm = g === 'hajun' ? '하준' : '서윤', ks = keysOf(g), have = ks.filter(function(k){ return owns(k, s); }).length;
   var h = '<div class="kgs-chips" role="group" aria-label="컬렉션">' + [['student', '서윤 컬렉션'], ['hajun', '하준 컬렉션']].map(function(x){ return '<button type="button" data-kgs="who" data-v="' + x[0] + '" aria-pressed="' + (g === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';

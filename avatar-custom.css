@@ -95,3 +95,4 @@
 #sk .sk-avhome svg{width:100%;height:100%;display:block}
 @media (prefers-reduced-motion:reduce){.kgav-studio *{animation:none!important;transition:none!important}}
 html[data-calm] .kgav-studio *{animation:none!important;transition:none!important}
+.kgav-thumb .kgav-acc-thumb{width:52px;height:46px;display:block;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(24,28,48,.12))}

@@ -1,4 +1,5 @@
 /* ===== 퀴즈로보카 대화 스토리 (story-20261229, 시범 프로토타입) ===== */
+.vkq-pilot-row[hidden] { display: none !important; }
 .vkq-pilot-row {
   display: grid;
   grid-template-columns: 1fr 1fr;

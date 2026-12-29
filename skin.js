@@ -118,10 +118,13 @@ function homeView(){
     '<button type="button" role="tab" aria-selected="true" class="sk-hh-tab is-on" data-sk="lv" data-lv="' + lv + '">' + E(levelInfo(lv).name) + '</button>' +
     '<button type="button" role="tab" aria-selected="false" class="sk-hh-tab sk-hh-hanja" data-kgh-open="1" aria-label="한자 퀴즈 열기"><span class="kgh-tab-han" aria-hidden="true">漢</span><span>한자</span></button>' +
     '</div>';
-  h += '<div class="vkq-pilot-row">' +
-    '<button type="button" class="vq-home-entry" data-vq-open="1" aria-label="말하기 퀴즈 열기"><span aria-hidden="true">🎤</span><span>말하기 퀴즈</span><span class="vq-beta">시범</span></button>' +
-    '<button type="button" class="st-home-entry" data-st-open="1" aria-label="대화 스토리 열기"><span aria-hidden="true">📖</span><span>대화 스토리</span><span class="st-beta">시범</span></button>' +
-    '</div>';
+  var SHOW_PILOT_MODES = (typeof window !== 'undefined' && window.KG_SHOW_PILOT_MODES === true);
+  if(SHOW_PILOT_MODES){
+    h += '<div class="vkq-pilot-row">' +
+      '<button type="button" class="vq-home-entry" data-vq-open="1" aria-label="말하기 퀴즈 열기"><span aria-hidden="true">🎤</span><span>말하기 퀴즈</span><span class="vq-beta">시범</span></button>' +
+      '<button type="button" class="st-home-entry" data-st-open="1" aria-label="대화 스토리 열기"><span aria-hidden="true">📖</span><span>대화 스토리</span><span class="st-beta">시범</span></button>' +
+      '</div>';
+  }
   try{ if(lv < 4 && !levelUnlocked(lv + 1)) h += '<p class="sk-sub" style="padding:8px 22px 0;font-size:12.5px;line-height:1.5">다음 수준은 ' + E(levelInfo(lv).name) + '의 핵심 단계를 80% 이상 끝내면 열려요.</p>'; }catch(e){}
   h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 18px 0">' + COURSES.map(function(t){
     var l = stagesOf(lv, t.id).filter(function(s){ return s.status === 'ready'; }), d = l.filter(function(s){ return isDone(s.id); }).length;
@@ -314,13 +317,13 @@ function mapView(){
     seg.list.forEach(function(s, i){
       var x = Math.round(XS[pxi % XS.length] * KX); pxi++;
       pts.push({ x: x, y: y + 33, s: s });
-      if(cur && s.id === cur.id) y += 104 + 140; else y += s.sp ? 120 : 98;
+      if(cur && s.id === cur.id) y += 104 + 140; else y += s.sp ? 112 : 84;
       if((i + 1) % 5 === 0 && i < seg.list.length - 1){
         var _nextX = Math.round(XS[pxi % XS.length] * KX);
         var cxChest = Math.round((x + _nextX) / 2);
         var _cyChest = y + 33;
         pts.push({ chest: true, cid: 'chest_' + c + '_lv' + seg.lv + '_' + (i + 1), prevId: s.id, x: cxChest, y: _cyChest });
-        y += 98;
+        y += 84;
       }
       (spots[i] || []).forEach(function(g){ pts.push({ g: g, y: y + 29, at: i, lv: seg.lv, llist: seg.list }); y += 90; });
     });

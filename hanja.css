@@ -852,3 +852,26 @@
 .kgh-ring-wrap path, .kgh-ring-wrap circle {
   transition: stroke 0.25s ease;
 }
+
+/* === homecard3d-20261229: 한자 급수 칩 3D 입체 버튼화 + 1줄 보장 === */
+.kgh-chip {
+  height: 32px !important;
+  box-shadow: 0 2.5px 0 #D6DAE8 !important;
+  transition: transform .08s ease, box-shadow .08s ease !important;
+  white-space: nowrap !important;
+}
+.kgh-chip:active {
+  transform: translateY(1.5px) !important;
+  box-shadow: 0 1px 0 #D6DAE8 !important;
+}
+.kgh-chip.is-placed {
+  box-shadow: 0 2.5px 0 #4E3CC9 !important;
+}
+.kgh-chip.is-placed:active {
+  box-shadow: 0 1px 0 #4E3CC9 !important;
+}
+
+/* === topbar-20261229: 1798534264362.jpeg 참고 점검 — 한자 상단 바 간격·잘림 방지 === */
+.kgh-hdr { gap: 6px !important; padding: 10px 12px !important; }
+.kgh-hdr-title { flex: 1 1 auto !important; min-width: 0 !important; white-space: nowrap !important; font-size: 15px !important; }
+.kgh-back, .kgh-hdr-pill { flex: 0 0 auto !important; white-space: nowrap !important; }

@@ -152,7 +152,7 @@
         var hh = Math.floor(tsec / 3600), mm = Math.round((tsec % 3600) / 60);
         extra += '<div class="lk-rc2"><div class="lk-rcard"><span class="lk-rci" style="background:#E4F1FB;color:#1E6FA8">⏱</span><span><small>이번 주 학습</small><b>' + (hh ? hh + '시간 ' : '') + mm + '분</b></span></div>' +
           '<div class="lk-rcard"><span class="lk-rci" style="background:#EEEBFF;color:#4B3BC9">✎</span><span><small>이번 주 푼 문제</small><b>' + tq + '개</b></span></div></div>';
-        extra += '<div class="lk-rbox"><div class="lk-rbh"><b>요일별 푼 문제</b><span><i style="background:#6B5BEF"></i>일반형<i style="background:#FFC531"></i>스페셜</span></div><div class="lk-rbars">' + wk.map(function(d){
+        extra += '<div class="lk-rbox"><div class="lk-rbh"><b>요일별 푼 문제</b></div><div class="lk-rbars">' + wk.map(function(d){
           return '<div class="lk-rbar"><div class="lk-rcol">' + (d.g ? '<i style="height:' + Math.max(6, Math.round(d.g * 104 / mx)) + 'px;background:#6B5BEF"></i>' : '') + (d.s ? '<i style="height:' + Math.max(6, Math.round(d.s * 104 / mx)) + 'px;background:#FFC531"></i>' : '') + '</div><span' + (d.n === '오늘' ? ' class="on"' : '') + '>' + d.n + '</span></div>';
         }).join('') + '</div></div>';
         var trows = '';

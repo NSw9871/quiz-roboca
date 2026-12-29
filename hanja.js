@@ -220,7 +220,7 @@
   }
   function chestImgHTML(mode) {
     var m = mode || 'locked';
-    var src = (m === 'claimed') ? 'img/treasure_chest_open.webp?v=1229mega12' : 'img/treasure_chest.webp?v=1229mega12';
+    var src = (m === 'claimed') ? 'img/treasure_chest_open.webp?v=1229singlebar' : 'img/treasure_chest.webp?v=1229singlebar';
     return '<img class="kgh-chest-img is-' + m + '" src="' + src + '" width="56" height="56" alt="" draggable="false" decoding="async">';
   }
   function toastMsg(msg) {

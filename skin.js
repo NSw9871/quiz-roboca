@@ -118,6 +118,10 @@ function homeView(){
     '<button type="button" role="tab" aria-selected="true" class="sk-hh-tab is-on" data-sk="lv" data-lv="' + lv + '">' + E(levelInfo(lv).name) + '</button>' +
     '<button type="button" role="tab" aria-selected="false" class="sk-hh-tab sk-hh-hanja" data-kgh-open="1" aria-label="한자 퀴즈 열기"><span class="kgh-tab-han" aria-hidden="true">漢</span><span>한자</span></button>' +
     '</div>';
+  h += '<div class="vkq-pilot-row">' +
+    '<button type="button" class="vq-home-entry" data-vq-open="1" aria-label="말하기 퀴즈 열기"><span aria-hidden="true">🎤</span><span>말하기 퀴즈</span><span class="vq-beta">시범</span></button>' +
+    '<button type="button" class="st-home-entry" data-st-open="1" aria-label="대화 스토리 열기"><span aria-hidden="true">📖</span><span>대화 스토리</span><span class="st-beta">시범</span></button>' +
+    '</div>';
   try{ if(lv < 4 && !levelUnlocked(lv + 1)) h += '<p class="sk-sub" style="padding:8px 22px 0;font-size:12.5px;line-height:1.5">다음 수준은 ' + E(levelInfo(lv).name) + '의 핵심 단계를 80% 이상 끝내면 열려요.</p>'; }catch(e){}
   h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 18px 0">' + COURSES.map(function(t){
     var l = stagesOf(lv, t.id).filter(function(s){ return s.status === 'ready'; }), d = l.filter(function(s){ return isDone(s.id); }).length;
@@ -1261,6 +1265,8 @@ function skAct(a, el){
   switch(a){
     case 'quiz-home':
       /* Item 10: 퀴즈 중 홈으로 즉시 이동 — 타이머·상태·오디오 정리 */
+      try{ if(window.KGVoiceQuiz && KGVoiceQuiz.cleanup) KGVoiceQuiz.cleanup(); }catch(e){}
+      try{ if(window.KGStoryQuiz && KGStoryQuiz.cleanup) KGStoryQuiz.cleanup(); }catch(e){}
       try{ if(SK.stkT){ clearTimeout(SK.stkT); SK.stkT = null; } }catch(e){}
       try{ if(SK.dqT){ clearTimeout(SK.dqT); SK.dqT = null; } }catch(e){}
       try{ clearDlg(); }catch(e){}
@@ -1276,6 +1282,8 @@ function skAct(a, el){
       try{ window.scrollTo({ top: 0, behavior: 'auto' }); }catch(e){}
       return;
     case 'tab':
+      try{ if(window.KGVoiceQuiz && KGVoiceQuiz.cleanup) KGVoiceQuiz.cleanup(); }catch(e){}
+      try{ if(window.KGStoryQuiz && KGStoryQuiz.cleanup) KGStoryQuiz.cleanup(); }catch(e){}
       var to = el.getAttribute('data-to');
       SK.sheet = null; SK.backPage = null; SK.back = null;
       SK.fromTab = false;

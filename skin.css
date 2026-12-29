@@ -972,24 +972,31 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
 }
 #sk .sk-ph > div[style*="flex-direction:column"][style*="gap:10px"] { gap: 7px !important; padding: 10px 14px 0 !important; }
 
-/* === map-pop-anim-20261229: 학습 길 팝오버 버튼 중심 펼침/접힘 애니메이션 === */
+/* === map-pop-anim-20261229 + z-index 분리 수정: 모달 >= 200, 팝오버 40, 래퍼/애니메이션 분리 === */
+#sk .sk-map-pop-pos {
+  z-index: 40 !important;
+  transform: none !important;
+}
 #sk .sk-map-pop {
-  z-index: 80 !important;
+  z-index: 40 !important;
   will-change: transform, opacity;
   transform-origin: var(--sk-pop-origin, 50% -14px);
-  transition: transform 280ms cubic-bezier(.22, 1.16, .36, 1), opacity 200ms ease;
+  transition: transform 260ms cubic-bezier(.22, 1.14, .36, 1), opacity 180ms ease;
 }
 #sk .sk-map-pop.is-closed {
-  transform: translateY(-6px) scale(0.10);
+  transform: scale(0.10);
   opacity: 0;
   pointer-events: none;
-  transition: transform 200ms cubic-bezier(.45, 0, .85, .3), opacity 160ms ease;
+  transition: transform 190ms cubic-bezier(.45, 0, .85, .3), opacity 150ms ease;
 }
 #sk .sk-map-pop.is-open {
-  transform: translateY(0) scale(1);
+  transform: scale(1);
   opacity: 1;
   pointer-events: auto;
 }
+#sk .sk-sheetbg { z-index: 200 !important; }
+#sk .sk-sheet { z-index: 210 !important; }
+.skx-ov { z-index: 220 !important; }
 #sk .sk-chest-img {
   width: 56px;
   height: 56px;
@@ -1070,7 +1077,7 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
 .sk-hlegend{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:8px;font-size:11px;font-weight:700;color:#686C7E}
 .sk-hlegend .sk-hc{width:10px;height:10px;border-radius:3px;cursor:default}
 
-/* === polish7-20261229: 3D 기울임 단계 버튼 + 팝오버 큰 시작 버튼 === */
+/* === polish7-20261229 + chest-gap-20261229: 팝오버 시작 버튼 평면 복원 + 길의 모든 둥근 버튼만 3D 기울임 === */
 #sk .sk-map-pop .sk-pop-start {
   width: 100% !important;
   height: 50px !important;
@@ -1081,19 +1088,23 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
   align-items: center !important;
   justify-content: center !important;
   box-shadow: 0 4px 0 #4B3BC9 !important;
+  transform: none !important;
   flex: none !important;
 }
 #sk .sk-map-pop .sk-pop-start:active {
   transform: translateY(2px) !important;
   box-shadow: 0 2px 0 #4B3BC9 !important;
 }
-#skMap a[data-act="open-stage"],
-#skMap a[data-sk="lvl-lock"] {
+#skMap a[data-act="open-stage"]:not(.sk-pop-start):not(.sk-btn),
+#skMap a[data-sk="lvl-lock"]:not(.sk-pop-start):not(.sk-btn),
+#skMap a[data-sk="chest-lock"]:not(.sk-pop-start):not(.sk-btn) {
   transform: perspective(260px) rotateX(18deg) !important;
   transform-origin: center center !important;
   transition: transform 110ms ease, box-shadow 110ms ease !important;
 }
-#skMap a[data-act="open-stage"]:active {
+#skMap a[data-act="open-stage"]:not(.sk-pop-start):not(.sk-btn):active,
+#skMap a[data-sk="lvl-lock"]:not(.sk-pop-start):not(.sk-btn):active,
+#skMap a[data-sk="chest-lock"]:not(.sk-pop-start):not(.sk-btn):active {
   transform: perspective(260px) rotateX(18deg) translateY(5px) !important;
 }
 
@@ -1121,3 +1132,36 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
 #sk .sk-ox-mark.is-sm { font-size: 13.5px; min-width: 14px; }
 #sk .sk-ox-mark.is-o { color: #2563EB; }
 #sk .sk-ox-mark.is-x { color: #DC2626; }
+
+/* === scrollfix2 + order-chip-fix (2026-12-29): Android Brave 스크롤 앵커링 차단, 칩 두께 고정, 타이머바 배경 분리 === */
+html, body, #sk, #sk .sk-ph, #app {
+  overflow-anchor: none !important;
+  scroll-padding-top: 0 !important;
+}
+#sk .sk-ph {
+  padding-bottom: calc(212px + env(safe-area-inset-bottom, 0px)) !important;
+}
+#sk .sk-tray, #sk .sk-chips {
+  align-items: flex-start !important;
+  align-content: flex-start !important;
+}
+#sk .sk-o-chip {
+  align-self: flex-start !important;
+  box-sizing: border-box !important;
+  min-height: 48px !important;
+  height: auto !important;
+}
+#sk .sk-o-slot {
+  align-self: flex-start !important;
+  box-sizing: border-box !important;
+  height: 48px !important;
+}
+.skx-tmr {
+  background: #F4F5F9 !important;
+  padding: 8px 18px 10px !important;
+  border-top: 1px solid rgba(226, 224, 238, 0.75) !important;
+  box-sizing: border-box !important;
+}
+#sk .sk-oclear-wrap {
+  padding: 12px 18px 24px !important;
+}

@@ -1036,8 +1036,13 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
 #sk .sk-bolt-wrap {
   z-index: 6 !important;
   pointer-events: none !important;
-  width: 110px !important;
-  height: 110px !important;
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  clip-path: circle(50% at 50% 50%) !important;
+  transform: translate(-50%, -50%) perspective(260px) rotateX(18deg) !important;
+  transform-origin: center center !important;
 }
 #sk .sk-bolt-wrap .sk-bolt-path {
   stroke-dasharray: 145 190;
@@ -1164,4 +1169,38 @@ html, body, #sk, #sk .sk-ph, #app {
 }
 #sk .sk-oclear-wrap {
   padding: 12px 18px 24px !important;
+}
+
+/* === hanja-huneum-20261229: 고사성어 한자 글자별 훈음 한 줄(compact) 표시 === */
+#sk .sk-opt > .sk-hj-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1;
+  max-width: 100%;
+  line-height: 1.25;
+}
+#sk .sk-hj-main {
+  display: block;
+  max-width: 100%;
+}
+#sk .sk-hj-huneum {
+  display: block;
+  font-size: clamp(9px, 2.3vw, 10.5px);
+  font-weight: 500;
+  color: #6B7085;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  text-align: left;
+}
+#sk .sk-stkcard .sk-hj-huneum {
+  text-align: center;
+  font-size: clamp(10px, 2.6vw, 12px);
+  margin-top: 6px;
 }

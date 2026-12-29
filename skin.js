@@ -404,7 +404,7 @@ function mapView(){
         var rTotal = [1, 2, 3, 4, 5].filter(function(r){ return roundCount(s, r) > 0; }).length || 1;
         var rDone = Math.min(rTotal, tierOf(s.id));
         nodes += '<span class="sk-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 3.5) + 'px">' + splitRingSVG(rTotal, rDone, '#6B5BEF') + '</span>';
-        nodes += '<span class="sk-bolt-wrap" style="left:' + p.x + 'px;top:' + (p.y + 3.5) + 'px">' + lightningBoltSVG() + '</span>';
+        nodes += '<span class="sk-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningBoltSVG() + '</span>';
       }
       nodes += '<a' + (now ? ' class="sk-now-btn"' : '') + ' data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:#6B5BEF;box-shadow:0 7px 0 #4F3FD0;display:flex;align-items:center;justify-content:center;cursor:pointer' + (now ? ';z-index:3' : '') + '">' + IC(50) + '</a>';
     } else {
@@ -600,6 +600,34 @@ function posTagHtml(word){
     return '<span class="sk-pos-tag" data-pos="' + E(pos) + '">' + E(pos) + '</span>';
   }catch(e){ return ''; }
 }
+function hanjaHuneumLine(hanja){
+  try{
+    var map = (typeof window !== 'undefined' && window.VKQ_HANJA_MAP) || (typeof VKQ_HANJA_MAP !== 'undefined' ? VKQ_HANJA_MAP : null);
+    if(!map || typeof map !== 'object') return '';
+    var chars = Array.from(String(hanja || ''));
+    if(chars.length < 4 || chars.length > 8) return '';
+    var parts = [];
+    for(var i = 0; i < chars.length; i++){
+      var ch = chars[i], he = map[ch];
+      if(!he) return '';
+      parts.push(he + '(' + ch + ')');
+    }
+    return parts.join('·');
+  }catch(e){ return ''; }
+}
+function isHanjaReadSpoiler(it){
+  var q = String((it && it.q) || '');
+  return /한자의\s*음|독음|읽기|어떻게\s*읽/.test(q);
+}
+function hanjaSubHTML(raw, skipSpoiler){
+  if(skipSpoiler) return '';
+  var s = String(raw == null ? '' : raw);
+  var m = s.match(/\(([一-龥\uF900-\uFAFF]{4,8})\)/);
+  if(!m) return '';
+  var line = hanjaHuneumLine(m[1]);
+  if(!line) return '';
+  return '<span class="sk-hj-huneum" aria-label="한자 훈음">' + E(line) + '</span>';
+}
 function optsHTML(it, cols, pad){
   var _ro = !!last || isAlreadyGraded();
   var _savedPick = (run && run.picks && typeof run.picks[run.i] === 'number') ? run.picks[run.i] : null;
@@ -610,21 +638,40 @@ function optsHTML(it, cols, pad){
     var cls = 'sk-opt', mark = '';
     if(_ro){ if(i === it.a){ cls += ' sk-ok'; mark = CHK(true) + '<span class="sk-sr"> · 정답 보기' + (i === picked ? ' · 선택한 보기' : '') + '</span>'; } else if(i === picked){ cls += ' sk-no'; mark = CHK(false) + '<span class="sk-sr"> · 선택한 보기</span>'; } }
     else if(SK.sel === i) cls += ' sk-sel';
-    return '<button class="' + cls + '" type="button" data-sk="sel" data-i="' + i + '"' + (_ro ? ' disabled' : '') + ' aria-pressed="' + (SK.sel === i) + '">' + key(optLabel(it, i)) + '<span>' + (_showPos ? _posTags[i] : '') + Rt(o) + '</span>' + mark + '</button>';
+    var _hjSub = (it.type === 'mc') ? hanjaSubHTML(o, isHanjaReadSpoiler(it)) : '';
+    return '<button class="' + cls + '" type="button" data-sk="sel" data-i="' + i + '"' + (_ro ? ' disabled' : '') + ' aria-pressed="' + (SK.sel === i) + '">' + key(optLabel(it, i)) + '<span class="sk-hj-wrap"><span class="sk-hj-main">' + (_showPos ? _posTags[i] : '') + Rt(o) + '</span>' + _hjSub + '</span>' + mark + '</button>';
   }).join('') + '</div>';
 }
 function answerFoot(){ return foot('확인', SK.sel !== null, 'data-act="answer" data-v="' + (SK.sel === null ? '' : SK.sel) + '"'); }
 var BUB = { mc: '알맞은 답을 고르세요.', ox: '맞으면 O, 틀리면 X를 고르세요.', stack: '카드를 한 장씩 넘기며 뜻풀이가 맞는지 고르세요.' };
 var PAST = [['#DFF3E7', '#8FD3AE'], ['#DEEFFF', '#8EC0EE'], ['#EEE4FA', '#BFA4EC'], ['#FCE7EA', '#EDA6B0'], ['#FFF1CC', '#EFCB6A'], ['#FCE9D8', '#EDB27C']];
 var CARDBTN = 'min-width:64px;height:auto;min-height:52px;max-width:100%;padding:8px 16px;border-radius:16px;font:inherit;font-size:19px;font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;text-align:center;';
-function cleanRealExp(raw){
+function cleanRealExp(raw, word){
   var s = String(raw == null ? '' : raw).replace(/^틀린\s*뜻풀이입니다\.?\s*/, '').replace(/^맞는\s*뜻풀이입니다\.?\s*/, '').trim();
   if(!s) return '';
-  s = s.replace(/^['‘"“][^'’"”]+['’"”]\s*의\s*(?:실제|바른|정확한|원래|올바른)\s*(?:뜻|풀이)\s*(?:은|는)\s*['‘"“]([^'’"”]+)['’"”]\s*입니다\.?\s*/, '$1 ');
-  s = s.replace(/\(제시된\s*뜻(?:은|풀이(?:는)?)?\s*['‘"“]([^'’"”]+)['’"”](?:의\s*뜻풀이)?(?:입니다|임)?\.?\)/g, '(제시된 뜻: $1)');
-  s = s.replace(/^(?:실제|바른|정확한|원래|올바른)\s*(?:뜻|풀이)\s*(?:[—–\-:]\s*)+[^:：\n]{1,36}[:：]\s*/, '');
-  s = s.replace(/^(?:실제|바른|정확한|원래|올바른)\s*(?:뜻|풀이)\s*[—–\-:]\s*/, '');
-  return s.trim();
+  var w = String(word == null ? '' : word).replace(/\n+/g, ' ').trim();
+  var m;
+  /* "'짬짜미'의 실제 뜻은 '...'입니다." -> word + meaning */
+  if((m = s.match(/^['‘"“]([^'’"”]+)['’"”]\s*의\s*(?:실제|바른|정확한|원래|올바른)\s*(?:뜻|풀이)\s*(?:은|는)\s*['‘"“]([^'’"”]+)['’"”]\s*입니다\.?\s*([\s\S]*)$/))){
+    if(!w) w = m[1].trim();
+    s = (m[2].trim() + (m[3] ? ' ' + m[3].trim() : '')).trim();
+  }
+  /* "실제 뜻 — 달구치다: ..." -> word + meaning */
+  else if((m = s.match(/^(?:실제|바른|정확한|원래|올바른)\s*(?:뜻|풀이)\s*(?:[—–\-:]\s*)+([^:：\n]{1,40})[:：]\s*([\s\S]*)$/))){
+    if(!w) w = m[1].trim();
+    s = m[2].trim();
+  }
+  else {
+    s = s.replace(/^(?:실제|바른|정확한|원래|올바른)\s*(?:뜻|풀이)\s*[—–\-:]\s*/, '').trim();
+  }
+  s = s.replace(/\(제시된\s*뜻(?:은|풀이(?:는)?)?\s*['‘"“]([^'’"”]+)['’"”](?:의\s*뜻풀이)?(?:입니다|임)?\.?\)/g, '(제시된 뜻 : $1)');
+  if(w && s.indexOf(w) === 0){
+    var rest = s.slice(w.length).replace(/^\s*[:：\-—–]\s*/, '').trim();
+    if(rest) s = rest;
+  }
+  s = s.replace(/\s+/g, ' ').trim();
+  if(!s) return '';
+  return w ? (w + ' - ' + s) : s;
 }
 function stkPh(c){ var w = String((c && c.word) || '').trim(); return (w === '' || /^[가-힣]{1,4}\s*\d+$/.test(w)) && String((c && c.ex) || '').trim() !== ''; }
 /* Nam 12-26 2차: 대화의 '나'는 학생이 고른 캐릭터(서윤·하준), 상대 하준과 겹치면 상대를 서윤으로 */
@@ -658,7 +705,7 @@ function quizView(){
     h += optsHTML(it) + answerFoot();
   }
   else if(tp === 'ox'){
-    h += bubble(BUB.ox) + card('<span class="sk-tag" style="align-self:flex-start;height:24px;font-size:12px' + (old ? ';background:#F1E4CF;color:#6B4426' : '') + '">' + E(it.tag || 'O / X') + '</span><p style="font-size:20px;font-weight:700;line-height:1.6">' + Rt(it.q) + '</p>' + (it.sent ? '<p style="font-size:16px;line-height:1.7;color:#3A3D50">' + it.sent.map(Rt).join('<br>') + '</p>' : ''), 'padding:26px 22px;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:14px');
+    h += bubble(BUB.ox) + card('<span class="sk-tag" style="align-self:flex-start;height:24px;font-size:12px' + (old ? ';background:#F1E4CF;color:#6B4426' : '') + '">' + E(it.tag || 'O / X') + '</span><p style="font-size:20px;font-weight:700;line-height:1.6">' + Rt(it.q) + '</p>' + hanjaSubHTML(it.q, isHanjaReadSpoiler(it)) + (it.sent ? '<p style="font-size:16px;line-height:1.7;color:#3A3D50">' + it.sent.map(Rt).join('<br>') + '</p>' : ''), 'padding:26px 22px;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:14px');
     var _oxRo = !!last || isAlreadyGraded();
     var _oxSaved = (run && run.picks && typeof run.picks[run.i] === 'boolean') ? run.picks[run.i] : null;
     var picked = last ? last.picked : _oxSaved;
@@ -706,7 +753,7 @@ function quizView(){
       return '<button type="button" class="sk-o-chip' + (last && bg === '#F08A24' ? ' sk-no' : '') + '" data-tp="' + p + '"' + (last ? ' disabled' : ' data-act="oplace" data-p="' + p + '"') + ' style="display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;box-sizing:border-box;min-width:58px;min-height:48px;height:auto;max-width:100%;padding:10px 14px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;text-align:center;border:0;border-radius:14px;background:' + bg + ';color:#fff;font:inherit;font-size:18px;font-weight:700;box-shadow:0 3px 0 ' + sh + '">' + E(it.cards[ci]) + '</button>';
     }).join('');
     for(var e = d3.placed.length; e < it.answer.length; e++) tray += '<span class="sk-o-slot" style="display:inline-block;align-self:flex-start;box-sizing:border-box;width:58px;height:48px;border-radius:14px;border:2px dashed #C9C2F7;background:#F8F7FF"></span>';
-    h += bubble(it.q) + card((it.cond ? '<p class="sk-lbl" style="display:flex;justify-content:space-between"><span>조건</span><span>' + run.draft.placed.length + ' / ' + it.answer.length + '</span></p><p style="margin-top:6px;font-size:15px;font-weight:700;color:#3B2DB8;background:#F4F2FF;border-radius:12px;padding:10px 12px">' + E(it.cond) + '</p>' : '') + '<div class="sk-tray" style="display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px;margin-top:' + (it.cond ? 16 : 0) + 'px;padding:14px 0 16px;border-bottom:2px solid #ECEDF3;min-height:80px">' + tray + '</div>', 'padding:18px');
+    h += bubble(it.q) + card((it.cond ? '<p class="sk-lbl" style="display:flex;justify-content:space-between"><span>조건</span><span>' + run.draft.placed.length + ' / ' + it.answer.length + '</span></p><p style="margin-top:6px;font-size:15px;font-weight:700;color:#3B2DB8;background:#F4F2FF;border-radius:12px;padding:10px 12px">' + E(it.cond) + hanjaSubHTML(it.cond, isHanjaReadSpoiler(it)) + '</p>' : '') + '<div class="sk-tray" style="display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px;margin-top:' + (it.cond ? 16 : 0) + 'px;padding:14px 0 16px;border-bottom:2px solid #ECEDF3;min-height:80px">' + tray + '</div>', 'padding:18px');
     if(last && !last.correct) h += card('<p class="sk-lbl">정답</p><p style="font-size:17px;font-weight:700;margin-top:4px">' + E(it.answer.map(function(i){ return it.cards[i]; }).join(' ')) + '</p>', 'padding:14px 18px');
     if(!last){
       h += '<div class="sk-chips" style="display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:10px;padding:22px 18px 0">' + d3.pool.map(function(ci){
@@ -760,16 +807,16 @@ function quizView(){
         var wHtml = E(String(r.word || '')).replace(/\n/g, '<br>');
         var realExp = '';
         if(r.pos === '틀려요' || !r.ok){
-          var rawE = cleanRealExp(r.exp);
-          if(rawE) realExp = '<div class="sk-real-exp"><b>올바른 뜻:</b> ' + E(rawE) + '</div>';
+          var rawE = cleanRealExp(r.exp, r.word);
+          if(rawE) realExp = '<div class="sk-real-exp"><b>올바른 뜻 :</b> ' + E(rawE) + '</div>';
         }
-        return '<div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:14px;background:' + (r.ok ? '#EBF9F3' : '#FFF5E6') + '"><div style="display:flex;align-items:flex-start;gap:10px">' + CHK(r.ok).replace('margin-left:auto;', '') + '<span style="flex:1;line-height:1.4;font-size:13.5px">' + (stkPh(r) ? Rt(r.ex) : ('<b>' + wHtml + '</b>' + (r.ex ? ' · ' + Rt(r.ex) : ''))) + '</span><span style="display:flex;flex-direction:column;align-items:flex-end;flex:none;gap:2px"><b class="sk-sum-ans">' + (r.pos === '맞아요' ? '<span class="sk-ox-mark is-o" aria-label="맞아요">O</span>' : r.pos === '틀려요' ? '<span class="sk-ox-mark is-x" aria-label="틀려요">X</span>' : E(r.pos)) + '</b>' + (r.ok ? '' : '<span class="sk-sub" style="font-size:12px;color:#B45309">내 답 ' + (r.mine === '맞아요' ? '<span class="sk-ox-mark is-o is-sm" aria-label="맞아요">O</span>' : r.mine === '틀려요' ? '<span class="sk-ox-mark is-x is-sm" aria-label="틀려요">X</span>' : E(r.mine)) + '</span>') + '</span></div>' + realExp + '</div>';
+        return '<div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:14px;background:' + (r.ok ? '#EBF9F3' : '#FFF5E6') + '"><div style="display:flex;align-items:flex-start;gap:10px">' + CHK(r.ok).replace('margin-left:auto;', '') + '<span style="flex:1;line-height:1.4;font-size:13.5px">' + (stkPh(r) ? Rt(r.ex) : ('<b>' + wHtml + '</b>' + hanjaSubHTML(r.word, false) + (r.ex ? ' · ' + Rt(r.ex) : ''))) + '</span><span style="display:flex;flex-direction:column;align-items:flex-end;flex:none;gap:2px"><b class="sk-sum-ans">' + (r.pos === '맞아요' ? '<span class="sk-ox-mark is-o" aria-label="맞아요">O</span>' : r.pos === '틀려요' ? '<span class="sk-ox-mark is-x" aria-label="틀려요">X</span>' : E(r.pos)) + '</b>' + (r.ok ? '' : '<span class="sk-sub" style="font-size:12px;color:#B45309">내 답 ' + (r.mine === '맞아요' ? '<span class="sk-ox-mark is-o is-sm" aria-label="맞아요">O</span>' : r.mine === '틀려요' ? '<span class="sk-ox-mark is-x is-sm" aria-label="틀려요">X</span>' : E(r.mine)) + '</span>') + '</span></div>' + realExp + '</div>';
       }).join('') + '</div>');
     } else {
       var c5 = d5.cards[d5.idx] || {}, fl = SK.flash, plh = stkPh(c5), left5 = d5.cards.length - d5.idx;
       h += '<div style="display:flex;justify-content:center;gap:5px;padding:14px 18px 0" aria-hidden="true">' + d5.cards.map(function(_, j){ var r = d5.results[j]; return '<i style="width:' + (j === d5.idx ? 18 : 8) + 'px;height:8px;border-radius:99px;background:' + (r ? (r.ok ? '#18B47B' : '#F08A24') : j === d5.idx ? '#6B5BEF' : '#DCDDE6') + '"></i>'; }).join('') + '</div>';
       h += '<div style="position:relative;min-height:250px;margin:16px 34px 0;display:flex"><div class="sk-under" data-p="2" style="position:absolute;inset:0;border-radius:26px;background:#fff;border:1.5px solid #DCD6FF;box-shadow:0 8px 14px -12px rgba(32,37,43,.22);transform-origin:50% 100%;transform:translateY(14px) rotate(1.4deg) scale(.932);' + (left5 < 3 ? 'display:none' : '') + '"></div><div class="sk-under" data-p="1" style="position:absolute;inset:0;border-radius:26px;background:#fff;border:1.5px solid #E3E0F7;box-shadow:0 8px 14px -12px rgba(32,37,43,.22);transform-origin:50% 100%;transform:translateY(7px) rotate(-1.2deg) scale(.966);' + (left5 < 2 ? 'display:none' : '') + '"></div>' +
-        '<div class="sk-card sk-stkcard' + (fl === false ? ' sk-shake' : '') + '" style="position:relative;width:100%;min-height:250px;padding:50px 16px 22px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;border:2px solid ' + (fl === true ? '#18B47B' : fl === false ? '#F08A24' : '#E3E0F7') + ';box-shadow:0 10px 18px -14px rgba(32,37,43,.32);transform-origin:50% 100%"><span class="sk-lbl" style="position:absolute;top:16px;right:18px">' + (Math.min(d5.idx + 1, d5.origLen || d5.cards.length)) + ' / ' + (d5.origLen || d5.cards.length) + (c5._retry ? ' · 재도전' : '') + '</span><span class="sk-lbl" style="position:absolute;top:16px;left:18px;color:#0B7A51">맞힘 ' + d5.results.filter(function(r){ return r.ok; }).length + '</span><span class="sk-lbl">' + E(it.prompt || '이 단어의 품사는?') + '</span><p style="font-size:' + (plh ? 23 : 'clamp(28px,9.5vw,46px)') + 'px;font-weight:900;color:#3B2DB8;text-align:center;padding:0 6px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere">' + (plh ? Rt(c5.ex) : (posTagHtml(c5.word) + E(String(c5.word || '')).replace(/\n/g, '<br>'))) + '</p>' + (plh ? '' : '<p style="font-size:18px;text-align:center;padding:0 12px">' + Rt(c5.ex || '') + '</p>') +
+        '<div class="sk-card sk-stkcard' + (fl === false ? ' sk-shake' : '') + '" style="position:relative;width:100%;min-height:250px;padding:50px 16px 22px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;border:2px solid ' + (fl === true ? '#18B47B' : fl === false ? '#F08A24' : '#E3E0F7') + ';box-shadow:0 10px 18px -14px rgba(32,37,43,.32);transform-origin:50% 100%"><span class="sk-lbl" style="position:absolute;top:16px;right:18px">' + (Math.min(d5.idx + 1, d5.origLen || d5.cards.length)) + ' / ' + (d5.origLen || d5.cards.length) + (c5._retry ? ' · 재도전' : '') + '</span><span class="sk-lbl" style="position:absolute;top:16px;left:18px;color:#0B7A51">맞힘 ' + d5.results.filter(function(r){ return r.ok; }).length + '</span><span class="sk-lbl">' + E(it.prompt || '이 단어의 품사는?') + '</span><p style="font-size:' + (plh ? 23 : 'clamp(28px,9.5vw,46px)') + 'px;font-weight:900;color:#3B2DB8;text-align:center;padding:0 6px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere">' + (plh ? Rt(c5.ex) : (posTagHtml(c5.word) + E(String(c5.word || '')).replace(/\n/g, '<br>') + hanjaSubHTML(c5.word, false))) + '</p>' + (plh ? '' : '<p style="font-size:18px;text-align:center;padding:0 12px">' + Rt(c5.ex || '') + '</p>') +
         (fl != null ? '<p style="font-size:14px;font-weight:900;color:' + (fl ? '#0B7A51' : '#B45309') + '">' + (fl ? '맞았어요!' : '정답은 ' + E(c5.pos)) + '</p>' : '') + '</div></div>';
       var _stkOpts = (it.options || []).slice(); if(_stkOpts.length === 2 && _stkOpts.indexOf('맞아요') >= 0 && _stkOpts.indexOf('틀려요') >= 0) _stkOpts = ['맞아요', '틀려요'];
       h += '<div style="display:grid;grid-template-columns:repeat(' + (_stkOpts.length === 2 ? 2 : 3) + ',minmax(0,1fr));gap:10px;padding:24px 18px 0">' + _stkOpts.map(function(o, i){
@@ -2143,7 +2190,7 @@ window.KGSkin = { SK: SK, draw: skDraw, on: ON, pathOf: pathOf, mgSpotOpen: mgSp
     var pct = Math.round(r.correct / Math.max(1, r.len) * 100);
     var line = r.review ? (r.passed ? '복습 합산 ' + (r.revCombinedPct || pct) + '%로 통과했어요!' : '복습 합산 ' + (r.revCombinedPct || pct) + '% — 90%가 넘으면 통과예요.') : pct < 80 ? r.len + '문항을 끝까지 풀었어요. 80점이 넘으면 통과예요.' : secs < 120 ? '2분 안에 다 풀었어요. 아주 빨라요!' : r.len + '문항을 끝까지 풀었어요.';
     var rc = recapList(r); /* Nam 12-27: 회차 전체(6·10문항) 핵심 정리 — 중간에 끼어들지 않고 마지막 문제 뒤에 한 번에 */
-    var o = ovOpen('<div class="skx-hero sm"></div><p class="skx-kick">' + rc.n + '문항 핵심 정리</p><h2 class="skx-h big">' + (r.review ? '복습 끝!' : pct === 100 ? '한 판 완벽!' : '한 판 끝!') + '</h2><p class="skx-sub">' + line + ' · ' + rc.ok + '개 맞힘</p>' + rc.html, function(){ resWait = false; try{ doResult(); }catch(e){} }, rc.n + '문항 핵심 정리');
+    var o = ovOpen('<div class="skx-hero sm"></div><p class="skx-kick">' + rc.n + '문항 핵심 정리</p><h2 class="skx-h big">' + (r.review ? '복습 끝!' : pct === 100 ? '완벽해요!' : '한 판 끝!') + '</h2><p class="skx-sub">' + line + ' · ' + rc.ok + '개 맞힘</p>' + rc.html, function(){ resWait = false; try{ doResult(); }catch(e){} }, rc.n + '문항 핵심 정리');
     if(o){ resWait = true; var gb = o.querySelector('.skx-go'); if(gb) gb.textContent = '결과 보기'; } /* 11회차 [2]: 덮개를 연 뒤에 기다림 표시 */
     if(o && art){ art.removeAttribute('style'); art.className = 'skx-art'; Array.prototype.slice.call(art.children).forEach(function(ch){ if(ch.tagName === 'SPAN') drop(ch); }); o.querySelector('.skx-hero').appendChild(art); }
   }

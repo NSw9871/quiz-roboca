@@ -1038,3 +1038,22 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
     animation: none !important;
   }
 }
+
+/* ===== 10단계 공부한 날 히트맵 (heatmap10-20261229) ===== */
+.sk-heat{display:flex;gap:3px;margin-top:10px;justify-content:space-between;overflow-x:auto;padding-bottom:2px}
+.sk-hcol{display:flex;flex-direction:column;gap:3px}
+.sk-hc{display:block;width:13px;height:13px;border-radius:4px;cursor:pointer;background:#ECEDF3}
+.sk-hc.lv-fut{background:transparent;cursor:default}
+.sk-hc.lv0{background:#ECEDF3}
+.sk-hc.lv1{background:#ECE9FF}
+.sk-hc.lv2{background:#DDD6FF}
+.sk-hc.lv3{background:#C8BCFF}
+.sk-hc.lv4{background:#B2A1FF}
+.sk-hc.lv5{background:#9A84FC}
+.sk-hc.lv6{background:#8267F6}
+.sk-hc.lv7{background:#6B4CEB}
+.sk-hc.lv8{background:#5638D6}
+.sk-hc.lv9{background:#4328B8}
+.sk-hc.lv10{background:#2F1A8E}
+.sk-hlegend{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:8px;font-size:11px;font-weight:700;color:#686C7E}
+.sk-hlegend .sk-hc{width:10px;height:10px;border-radius:3px;cursor:default}

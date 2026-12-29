@@ -158,8 +158,10 @@
         var trows = '';
         COURSES.forEach(function(c){ var a = L.topics[c.id]; if(!a || !a[1]) return; var pc = Math.round(a[0] * 100 / a[1]); trows += '<div class="lk-racc"><span>' + c.name.replace('·바른 문장', '') + '</span><span class="lk-rab"><i style="width:' + pc + '%;background:' + c.c + '"></i></span><b>' + pc + '%</b></div>'; });
         extra += '<div class="lk-rbox"><b>과목별 정답률</b>' + (trows ? '<div class="lk-raccs">' + trows + '</div>' : '<p class="lk-rnone">문제를 풀면 과목마다 정답률이 쌓여요.</p>') + '</div>';
-        var cells = '', start = new Date(now - 125 * 86400000); start = new Date(start.getFullYear(), start.getMonth(), start.getDate() - start.getDay());
-        for(var w = 0; w < 18; w++){ cells += '<div class="lk-hcol">'; for(var dd = 0; dd < 7; dd++){ var tt = start.getTime() + (w * 7 + dd) * 86400000; var day = L.days[KGLook.dkey(tt)], q = day ? day.g + day.s : 0; var lv = tt > now ? -1 : q >= 30 ? 3 : q >= 10 ? 2 : q > 0 ? 1 : 0; cells += '<i class="lk-h' + lv + '"></i>'; } cells += '</div>'; }
+        var _td = new Date(now); _td = new Date(_td.getFullYear(), _td.getMonth(), _td.getDate());
+        var _cs = new Date(_td.getFullYear(), _td.getMonth(), _td.getDate() - _td.getDay());
+        var cells = '', start = new Date(_cs.getFullYear(), _cs.getMonth(), _cs.getDate() - 17 * 7);
+        for(var w = 0; w < 18; w++){ cells += '<div class="lk-hcol">'; for(var dd = 0; dd < 7; dd++){ var _dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + (w * 7 + dd)); var tt = _dt.getTime(), dk = KGLook.dkey(tt); var day = L.days[dk], q = day == null ? 0 : (typeof day === 'number' ? day : (Number(day.g)||0)+(Number(day.s)||0)+(Number(day.q)||0)+(Number(day.n)||0)+(Number(day.count)||0)); var lv = tt > _td.getTime() ? -1 : q <= 0 ? 0 : q >= 100 ? 10 : q >= 81 ? 9 : Math.ceil(q / 10); cells += '<i class="lk-h' + lv + '" title="' + dk + ' · ' + q + '문제"></i>'; } cells += '</div>'; }
         extra += '<div class="lk-rbox"><div class="lk-rbh"><b>공부한 날</b><span>최근 18주 · ' + days + '일 연속</span></div><div class="lk-heat">' + cells + '</div>' +
           '<p class="lk-rnone">날짜별 기록은 ' + L.since.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$2월 $3일') + '부터 모으고 있어요.</p></div>';
       }

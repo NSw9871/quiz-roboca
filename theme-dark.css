@@ -1138,3 +1138,17 @@ html[data-theme="dark"] #mg2 .m2-mission em{color:#FF9A91}
 html[data-theme="dark"] #mg2 .m2-card .m2-b:not(.m2-lab),html[data-theme="dark"] #mg2 .m2-doll span,html[data-theme="dark"] #mg2 .m2-sign{color:#22303c}html[data-theme="dark"] #mg2 .m2-card.m2-done .m2-b{background:#1F7F38;color:#fff}
 html[data-theme="dark"] #mg2 .m2-card .m2-b,html[data-theme="dark"] #mg2 .m2-doll span{background-color:#DfE2EA}
 html[data-theme="dark"] #mg2 .m2-big:not(.m2-ghost),html[data-theme="dark"] #mg2 .m2-grab{background-image:linear-gradient(rgba(0,0,0,.36),rgba(0,0,0,.36))}
+
+/* ===== 10단계 공부한 날 히트맵 다크 테마 (heatmap10-20261229) ===== */
+html[data-theme="dark"] .sk-hc.lv0,html[data-theme="dark"] .lk-heat i.lk-h0{background:#2C3040}
+html[data-theme="dark"] .sk-hc.lv1,html[data-theme="dark"] .lk-heat i.lk-h1{background:#342E5C}
+html[data-theme="dark"] .sk-hc.lv2,html[data-theme="dark"] .lk-heat i.lk-h2{background:#42387A}
+html[data-theme="dark"] .sk-hc.lv3,html[data-theme="dark"] .lk-heat i.lk-h3{background:#52449A}
+html[data-theme="dark"] .sk-hc.lv4,html[data-theme="dark"] .lk-heat i.lk-h4{background:#6451BA}
+html[data-theme="dark"] .sk-hc.lv5,html[data-theme="dark"] .lk-heat i.lk-h5{background:#7860D8}
+html[data-theme="dark"] .sk-hc.lv6,html[data-theme="dark"] .lk-heat i.lk-h6{background:#8E74EA}
+html[data-theme="dark"] .sk-hc.lv7,html[data-theme="dark"] .lk-heat i.lk-h7{background:#A48CF4}
+html[data-theme="dark"] .sk-hc.lv8,html[data-theme="dark"] .lk-heat i.lk-h8{background:#B8A5FA}
+html[data-theme="dark"] .sk-hc.lv9,html[data-theme="dark"] .lk-heat i.lk-h9{background:#CCC0FD}
+html[data-theme="dark"] .sk-hc.lv10,html[data-theme="dark"] .lk-heat i.lk-h10{background:#E3DCFF}
+html[data-theme="dark"] .sk-hlegend{color:#9AA0B5}

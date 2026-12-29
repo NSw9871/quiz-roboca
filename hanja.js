@@ -3,6 +3,10 @@
 (function () {
   'use strict';
   var STORE_KEY = 'vkq_v1.hanja.progress';
+  var CHEST_KEY = 'vkq_v1.hanja.chests';
+  var MIGRATE_KEY = 'vkq_v1.hanja.migrated_v1';
+  var CHEST_REWARD = 25;
+  var XS = [195, 255, 286, 255, 195, 135, 104, 135];
   var DATA = window.KGHanjaData || { manifest: {}, radicals: {}, grades: [] };
   var STAGE_SIZE = (DATA.manifest && DATA.manifest.stageSize) || 10;
 
@@ -30,6 +34,13 @@
     correct: 0,
     totalQ: 0,
     xpEarned: 0,
+    bonusXP: 0,
+    diaEarned: 0,
+    startedAt: 0,
+    endedAt: 0,
+    redo: false,
+    passed: false,
+    pct: 0,
     picked: null,
     sel3: [],
     matchLeft: null,
@@ -39,7 +50,8 @@
     fb: null,
     placedRes: null,
     el: null,
-    scrollTarget: null
+    scrollTarget: null,
+    popClosedId: null
   };
 
   function esc(s) {
@@ -61,6 +73,119 @@
   }
   function saveProg(p) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(p)); } catch (e) {}
+  }
+  function ensureProgShape(o) {
+    if (!o || typeof o !== 'object') o = {};
+    if (!o.doneStages || typeof o.doneStages !== 'object') o.doneStages = {};
+    if (!o.bestScores || typeof o.bestScores !== 'object') o.bestScores = {};
+    if (!o.skippedGrades || typeof o.skippedGrades !== 'object') o.skippedGrades = {};
+    if (typeof o.xp !== 'number') o.xp = 0;
+    return o;
+  }
+  function sharedTotalXP() {
+    try {
+      if (typeof window.totalXP === 'function') return window.totalXP();
+    } catch (e) {}
+    try {
+      var raw = localStorage.getItem('vkq_v1.v1.xp');
+      var n = parseInt(raw, 10);
+      if (!isNaN(n) && n >= 0) return n;
+    } catch (e) {}
+    return loadProg().xp || 0;
+  }
+  function grantSharedXP(delta) {
+    var d = Math.round(Number(delta) || 0);
+    if (d <= 0) return 0;
+    var diaBefore = 0, diaAfter = 0;
+    try { if (window.KGShop && typeof KGShop.sync === 'function') diaBefore = KGShop.sync().dia || 0; } catch (e) {}
+    var usedMain = false;
+    try {
+      if (typeof window.addXP === 'function') {
+        window.addXP(d);
+        usedMain = true;
+      }
+    } catch (e) {}
+    if (!usedMain) {
+      try {
+        var cur = parseInt(localStorage.getItem('vkq_v1.v1.xp') || '0', 10) || 0;
+        localStorage.setItem('vkq_v1.v1.xp', String(cur + d));
+      } catch (e) {}
+      try {
+        if (window.KGLeague && typeof KGLeague.addXP === 'function') KGLeague.addXP(d);
+      } catch (e) {}
+    }
+    try { if (window.KGShop && typeof KGShop.sync === 'function') diaAfter = KGShop.sync().dia || 0; } catch (e) {}
+    return Math.max(0, diaAfter - diaBefore);
+  }
+  function migrateLegacyHanjaXP() {
+    try {
+      if (localStorage.getItem(MIGRATE_KEY) === '1') return { migrated: false, amount: 0 };
+      var p = ensureProgShape(loadProg());
+      var legacyXp = Math.max(0, Math.round(Number(p.xp) || 0));
+      localStorage.setItem(MIGRATE_KEY, '1');
+      if (legacyXp > 0) {
+        p.migratedXp = legacyXp;
+        saveProg(p);
+        grantSharedXP(legacyXp);
+        return { migrated: true, amount: legacyXp };
+      }
+      return { migrated: false, amount: 0 };
+    } catch (e) {
+      return { migrated: false, amount: 0 };
+    }
+  }
+  function nextHanjaStageInfo(gid, sidx) {
+    var gIdx = -1;
+    for (var i = 0; i < DATA.grades.length; i++) {
+      if (String(DATA.grades[i].id) === String(gid)) { gIdx = i; break; }
+    }
+    if (gIdx < 0) return null;
+    var curSts = stagesOfGrade(DATA.grades[gIdx]);
+    if (sidx + 1 < curSts.length) {
+      return { gid: String(DATA.grades[gIdx].id), sidx: sidx + 1, label: DATA.grades[gIdx].name + ' ' + (sidx + 2) + '단계' };
+    }
+    if (gIdx + 1 < DATA.grades.length) {
+      var ng = DATA.grades[gIdx + 1];
+      var nsts = stagesOfGrade(ng);
+      if (nsts.length) return { gid: String(ng.id), sidx: 0, label: ng.name + ' 1단계' };
+    }
+    return null;
+  }
+  migrateLegacyHanjaXP();
+  function loadChests() {
+    try {
+      var a = JSON.parse(localStorage.getItem(CHEST_KEY) || '[]');
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function isChestClaimed(cid) {
+    return loadChests().indexOf(String(cid)) >= 0;
+  }
+  function claimChest(cid) {
+    cid = String(cid);
+    var a = loadChests();
+    if (a.indexOf(cid) >= 0) return { ok: false };
+    a.push(cid);
+    try { localStorage.setItem(CHEST_KEY, JSON.stringify(a)); } catch (e) {}
+    try { if (window.KGShop && KGShop.grantDia) KGShop.grantDia(CHEST_REWARD); } catch (e) {}
+    try { window.KGSfx && KGSfx.play && KGSfx.play('right'); } catch (e) {}
+    return { ok: true, reward: CHEST_REWARD };
+  }
+  function chestImgHTML(mode) {
+    var m = mode || 'locked';
+    var src = (m === 'claimed') ? 'img/treasure_chest_open.webp?v=1229hanjaunify' : 'img/treasure_chest.webp?v=1229hanjaunify';
+    return '<img class="kgh-chest-img is-' + m + '" src="' + src + '" width="56" height="56" alt="" draggable="false" decoding="async">';
+  }
+  function toastMsg(msg) {
+    try {
+      var el = document.querySelector('.kgh-toast');
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      el = document.createElement('div');
+      el.className = 'kgh-toast';
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 2000);
+    } catch (e) {}
   }
   function shuffle(arr) {
     var a = arr.slice();
@@ -116,23 +241,30 @@
   }
   function splitRingSVG(total, done, col) {
     var n = Math.max(1, total || 1), d = Math.max(0, Math.min(n, done || 0));
-    var cx = 50, cy = 50, r = 43, gap = n === 1 ? 0 : 12;
-    var step = 360 / n, out = '';
-    for (var i = 0; i < n; i++) {
-      var a0 = -90 + i * step + gap / 2, a1 = -90 + (i + 1) * step - gap / 2;
-      var r0 = a0 * Math.PI / 180, r1 = a1 * Math.PI / 180;
-      var x0 = (cx + r * Math.cos(r0)).toFixed(2), y0 = (cy + r * Math.sin(r0)).toFixed(2);
-      var x1 = (cx + r * Math.cos(r1)).toFixed(2), y1 = (cy + r * Math.sin(r1)).toFixed(2);
-      var lg = (a1 - a0) > 180 ? 1 : 0;
-      var stroke = i < d ? (col || '#6B5BEF') : '#DFE2EE';
-      out += '<path d="M ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 ' + lg + ' 1 ' + x1 + ' ' + y1 + '" fill="none" stroke="' + stroke + '" stroke-width="6.5" stroke-linecap="round"/>';
+    var cx = 50, cy = 50, r = 43, out = '';
+    if (n === 1) {
+      var sc = d >= 1 ? (col || '#6B5BEF') : '#DFE2EE';
+      out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + sc + '" stroke-width="6.5"/>';
+    } else {
+      var gap = 12, step = 360 / n;
+      for (var i = 0; i < n; i++) {
+        var a0 = -90 + i * step + gap / 2, a1 = -90 + (i + 1) * step - gap / 2;
+        var r0 = a0 * Math.PI / 180, r1 = a1 * Math.PI / 180;
+        var x0 = (cx + r * Math.cos(r0)).toFixed(2), y0 = (cy + r * Math.sin(r0)).toFixed(2);
+        var x1 = (cx + r * Math.cos(r1)).toFixed(2), y1 = (cy + r * Math.sin(r1)).toFixed(2);
+        var lg = (a1 - a0) > 180 ? 1 : 0;
+        var stroke = i < d ? (col || '#6B5BEF') : '#DFE2EE';
+        out += '<path d="M ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 ' + lg + ' 1 ' + x1 + ' ' + y1 + '" fill="none" stroke="' + stroke + '" stroke-width="6.5" stroke-linecap="round"/>';
+      }
     }
-    return '<svg class="kgh-ring-svg" viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">' + out + '</svg>';
+    return '<svg viewBox="0 0 100 100" width="100" height="100" preserveAspectRatio="none" aria-hidden="true">' + out + '</svg>';
   }
   function lightningSVG() {
-    return '<svg class="kgh-bolt-svg" viewBox="0 0 96 96" width="92" height="92" aria-hidden="true">' +
-      '<path class="kgh-bolt-path" d="M 0 54 L 18 40 L 28 50 L 48 28 L 62 42 L 78 26 L 96 42" fill="none" stroke="#5CE1FF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path class="kgh-bolt-path" d="M 2 30 L 22 44 L 34 36 L 52 58 L 68 48 L 84 68 L 96 60" fill="none" stroke="#8CEEFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+    return '<svg viewBox="0 0 110 110" width="110" height="110" aria-hidden="true">' +
+      '<path class="kgh-bolt-path" d="M 10 80 L 24 62 L 32 72 L 50 38 L 62 56 L 80 34 L 98 28" fill="none" stroke="#4CE8FF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.38"/>' +
+      '<path class="kgh-bolt-path" d="M 10 80 L 24 62 L 32 72 L 50 38 L 62 56 L 80 34 L 98 28" fill="none" stroke="#7BF2FF" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path class="kgh-bolt-path" d="M 10 80 L 24 62 L 32 72 L 50 38 L 62 56 L 80 34 L 98 28" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path class="kgh-bolt-path kgh-bolt-tip" d="M 88 22 L 101 27 L 91 38" fill="none" stroke="#9BF7FF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>' +
       '</svg>';
   }
 
@@ -149,7 +281,7 @@
     // 2. 모든 한자를 최소 1회 이상 출제 (mean 훈음 고르기 + grid6 한자 찾기 + match 4쌍)
     items.forEach(function (it, idx) {
       if (idx < 6 || items.length <= 4) {
-        var dist = pickDistractors(it, pool, 2);
+        var dist = pickDistractors(it, pool, 3);
         var opts = shuffle([it].concat(dist)).map(function (x) {
           return { label: x.hun + ' ' + x.eum, ch: x.ch };
         });
@@ -182,7 +314,7 @@
       });
     } else {
       items.forEach(function (it) {
-        var d2 = pickDistractors(it, pool, 2);
+        var d2 = pickDistractors(it, pool, 3);
         steps.push({
           kind: 'mean',
           item: it,
@@ -268,7 +400,7 @@
     var h = '<div class="kgh-hdr">' +
       '<button type="button" class="kgh-back" data-kgh-act="close" aria-label="닫기">←</button>' +
       '<div class="kgh-hdr-title">한자 학습 길 · ' + totChars.toLocaleString('ko-KR') + '자</div>' +
-      '<span class="kgh-hdr-pill">★ ' + (prog.xp || 0).toLocaleString('ko-KR') + ' XP</span>' +
+      '<span class="kgh-hdr-pill">★ ' + sharedTotalXP().toLocaleString('ko-KR') + ' XP</span>' +
       '</div>';
 
     h += '<div class="kgh-body" id="kgh-map-body"><div class="kgh-wrap">';
@@ -289,43 +421,97 @@
 
     h += '<p style="text-align:center;font-size:12px;color:#686C7E;font-weight:700;margin:0 0 4px">전체 ' + totalStages + '단계 중 ' + doneStages + '단계 완료 · 10자 = 1단계</p>';
 
-    var xs = [50, 74, 82, 74, 50, 26, 18, 26]; // % width
+    var MW = Math.max(300, Math.min(390, (window.innerWidth || 390) - 8));
+    var KX = MW / 390;
+    var pts = [], marks = [], y = 44, pxi = 0;
     DATA.grades.forEach(function (g) {
       var sts = stagesOfGrade(g);
       var gDone = sts.filter(function (st) { return !!prog.doneStages[st.id]; }).length;
       var skipped = !!prog.skippedGrades[g.id];
-      h += '<div class="kgh-sec-banner" id="kgh-sec-' + g.id + '" style="background:' + g.color + '">' +
-        '<div class="kgh-sec-left">' +
-        '<p class="kgh-sec-name">' + esc(g.name) + (skipped ? '<span class="kgh-sec-badge">진단 완료</span>' : '') + '</p>' +
-        '<p class="kgh-sec-sub">신규 ' + g.newCount + '자 (누적 ' + g.cumCount.toLocaleString('ko-KR') + '자) · ' + esc(g.sub) + '</p>' +
-        '</div>' +
-        '<span class="kgh-sec-prog">' + gDone + '/' + sts.length + '단계</span>' +
-        '</div>';
-
-      var rowH = 98;
-      var roadH = sts.length * rowH + 24;
-      h += '<div class="kgh-road" style="height:' + roadH + 'px">';
+      marks.push({ gid: g.id, name: g.name, color: g.color, gDone: gDone, total: sts.length, skipped: skipped, y: y });
+      y += 58;
+      var prevChestCid = null;
       sts.forEach(function (st, i) {
-        var cx = xs[i % xs.length];
-        var cy = i * rowH + 54;
-        var isDone = !!prog.doneStages[st.id];
-        var isCur = (st.id === firstUnfinished);
-        var cls = 'kgh-node' + (isDone ? ' is-done' : (skipped ? ' is-skip' : ''));
-        var labelTxt = st.order + '단계 (' + st.items.length + '자)';
-        h += '<div class="kgh-node-wrap" style="left:' + cx + '%;top:' + cy + 'px">';
-        if (isCur) {
-          h += splitRingSVG(4, isDone ? 4 : 0, g.color);
-          h += lightningSVG();
+        var x = Math.round(XS[pxi % XS.length] * KX); pxi++;
+        var blockedByChest = !!(prevChestCid && !isChestClaimed(prevChestCid));
+        pts.push({ x: x, y: y + 33, st: st, g: g, sidx: i, skipped: skipped, chestLockCid: blockedByChest ? prevChestCid : null });
+        y += 76;
+        if ((i + 1) % 5 === 0 && i < sts.length - 1) {
+          var nextX = Math.round(XS[pxi % XS.length] * KX);
+          var cxChest = Math.round((x + nextX) / 2);
+          var cyChest = y + 27;
+          var cid = 'hchest_g' + g.id + '_' + (i + 1);
+          pts.push({ chest: true, cid: cid, prevId: st.id, x: cxChest, y: cyChest });
+          prevChestCid = cid;
+          y += 53;
         }
-        h += '<button type="button" class="' + cls + '" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + i + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '"' + (isDone || skipped ? '' : ' style="background:' + g.color + ';box-shadow:0 6px 0 ' + g.dark + '"') + '>' +
-          (isDone ? '✓' : st.order) +
-          '</button>';
-        h += '<span class="kgh-node-lbl">' + esc(st.order + '단계') + '</span>';
-        h += '</div>';
       });
-      h += '</div>';
+      y += 16;
     });
 
+    var H = y + 60;
+    var d = '';
+    if (pts.length) {
+      d = 'M ' + pts[0].x + ' ' + (pts[0].y - 50) + ' L ' + pts[0].x + ' ' + pts[0].y;
+      for (var ri = 1; ri < pts.length; ri++) {
+        var pa = pts[ri - 1], pb = pts[ri], my = (pa.y + pb.y) / 2;
+        d += ' C ' + pa.x + ' ' + my + ' ' + pb.x + ' ' + my + ' ' + pb.x + ' ' + pb.y;
+      }
+      d += ' C ' + pts[pts.length - 1].x + ' ' + (pts[pts.length - 1].y + 60) + ' ' + Math.round(70 * KX) + ' ' + (H - 20) + ' ' + Math.round(50 * KX) + ' ' + (H + 40);
+    }
+
+    var nodes = '<svg width="' + MW + '" height="' + H + '" viewBox="0 0 ' + MW + ' ' + H + '" aria-hidden="true" style="position:absolute;left:0;top:0"><path d="' + d + '" fill="none" stroke="#E6E3FA" stroke-width="22" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 14"/></svg>';
+
+    var signs = marks.map(function (mk) {
+      return '<div class="kgh-lvsign" id="kgh-sec-' + mk.gid + '" style="top:' + mk.y + 'px;background:' + mk.color + '"><i aria-hidden="true"></i><b>' + esc(mk.name) + (mk.skipped ? ' · 진단 완료' : '') + '</b><span class="kgh-lvs-prog">' + mk.gDone + '/' + mk.total + '</span></div>';
+    }).join('');
+
+    pts.forEach(function (p) {
+      if (p.chest) {
+        var cClaimed = isChestClaimed(p.cid);
+        var cOpen = !cClaimed && !!prog.doneStages[p.prevId];
+        var cMode = cClaimed ? 'claimed' : (cOpen ? 'openable' : 'locked');
+        var cAct = cClaimed ? 'chest-claimed' : (cOpen ? 'chest-claim' : 'chest-locked');
+        var cAria = cClaimed ? '보물 상자 수령 완료' : (cOpen ? '보물 상자 열기 · 다이아 ' + CHEST_REWARD + '개 받기' : '잠긴 보물 상자 · 앞 단계 완료 필요');
+        nodes += '<button type="button" class="kgh-chest is-' + cMode + '" data-kgh-act="' + cAct + '" data-cid="' + esc(p.cid) + '" aria-label="' + cAria + '" style="left:' + (p.x - 32) + 'px;top:' + (p.y - 30) + 'px">' +
+          chestImgHTML(cMode) + (cClaimed ? '<span class="kgh-chest-badge" aria-hidden="true">✓</span>' : '') + '</button>';
+        return;
+      }
+      var st = p.st, g = p.g;
+      var isDone = !!prog.doneStages[st.id];
+      var isCur = (st.id === firstUnfinished);
+      var chLock = !!p.chestLockCid && !isDone;
+      var Lx = p.x - 36, Tp = p.y - 36;
+      var labelTxt = st.order + '단계 (' + st.items.length + '자)';
+
+      if (isDone) {
+        // 클리어 시 테두리(링)가 사라지지 않고 완료 색(#E0A100)으로 가득 채워 표시 (보카 기둥 포함 균일 간격 동일)
+        nodes += '<span class="kgh-ring-wrap is-done" style="left:' + p.x + 'px;top:' + (p.y + 5.1) + 'px">' + splitRingSVG(1, 1, '#E0A100') + '</span>';
+        nodes += '<button type="button" class="kgh-node is-done" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" aria-label="' + esc(g.name + ' ' + labelTxt + ' 완료') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#FFC531;box-shadow:0 7px 0 #E0A100;color:#5C3D00">✓</button>';
+        nodes += '<span class="kgh-node-lbl is-done" style="left:' + p.x + 'px;top:' + (p.y + 44) + 'px">' + esc(st.order + '단계') + '</span>';
+      } else if (isCur) {
+        nodes += '<span class="kgh-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.1) + 'px">' + splitRingSVG(1, 0, g.color) + '</span>';
+        nodes += '<span class="kgh-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningSVG() + '</span>';
+        nodes += '<button type="button" class="kgh-node is-now" data-kgh-act="toggle-pop" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" data-sid="' + esc(st.id) + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:' + g.color + ';box-shadow:0 7px 0 ' + g.dark + '">' + st.order + '</button>';
+        var popClosed = (S.popClosedId === String(st.id));
+        var arrowLeft = Math.max(20, Math.min(MW - 84, p.x - 34));
+        nodes += '<div class="kgh-pop-pos" style="left:24px;right:24px;top:' + (p.y + 72) + 'px;display:' + (popClosed ? 'none' : 'block') + '">' +
+          '<div class="kgh-pop' + (popClosed ? ' is-closed' : ' is-open') + '" style="--kgh-pop-origin:' + (arrowLeft + 10) + 'px -14px">' +
+          '<span class="kgh-pop-arrow" style="left:' + arrowLeft + 'px"></span>' +
+          '<div><span class="kgh-pop-tag">' + esc(g.name + ' · ' + st.order + '단계') + '</span>' +
+          '<p class="kgh-pop-title">' + esc(st.items.slice(0, 4).map(function (it) { return it.ch; }).join(' ')) + (st.items.length > 4 ? ' …' : '') + '</p>' +
+          '<p class="kgh-pop-sub">' + st.items.length + '자 학습 · 훈음·한자·짝 맞추기</p></div>' +
+          '<button type="button" class="kgh-pop-start" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + p.sidx + '">시작</button>' +
+          '</div></div>';
+      } else if (chLock) {
+        nodes += '<button type="button" class="kgh-node is-lock" data-kgh-act="chest-lock-msg" aria-label="' + esc(g.name + ' ' + labelTxt + ' 보물상자 개봉 후 열림') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#E4E5EE;box-shadow:0 7px 0 #CFD1DD;color:#9EA2B3">🔒</button>';
+      } else {
+        nodes += '<button type="button" class="kgh-node' + (p.skipped ? ' is-skip' : '') + '" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:' + (p.skipped ? '#C7D2FE' : g.color) + ';box-shadow:0 7px 0 ' + (p.skipped ? '#93A3F8' : g.dark) + (p.skipped ? ';color:#312E81' : '') + '">' + st.order + '</button>';
+        nodes += '<span class="kgh-node-lbl" style="left:' + p.x + 'px;top:' + (p.y + 44) + 'px">' + esc(st.order + '단계') + '</span>';
+      }
+    });
+
+    h += '<div class="kgh-mapwrap" style="width:' + MW + 'px;height:' + H + 'px">' + signs + nodes + '</div>';
     h += '</div></div>';
     return h;
   }
@@ -358,7 +544,7 @@
         (askChar
           ? '<p class="kgh-qtitle" style="font-size:24px;margin:18px 0">' + esc(st.item.hun + ' ' + st.item.eum) + '</p><p class="kgh-qsub">알맞은 한자를 고르세요.</p>'
           : '<div class="kgh-big-ch">' + esc(st.item.ch) + '</div><p class="kgh-qsub">알맞은 훈·음을 고르세요.</p>') +
-        '</div><div class="kgh-opts">';
+        '</div><div class="kgh-opts' + (st.kind === 'mean' ? ' is-grid2' : '') + '">';
       st.opts.forEach(function (o, oi) {
         var cls = 'kgh-opt';
         if (S.fb) {
@@ -427,18 +613,51 @@
   }
 
   function renderResult() {
-    var acc = S.totalQ ? Math.round((S.correct / S.totalQ) * 100) : 100;
+    var pct = S.pct;
+    var stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
+    var title = pct === 100 ? '완벽해요!' : pct >= 90 ? '아주 좋아요!' : pct >= 80 ? '잘했어요!' : pct >= 50 ? '조금만 더!' : '다시 해 봐요';
+    var secs = Math.max(0, Math.floor(((S.endedAt || Date.now()) - (S.startedAt || Date.now())) / 1000));
+    var mm = Math.floor(secs / 60);
+    var ss = secs % 60;
+    var timeStr = mm + ':' + (ss < 10 ? '0' : '') + ss;
+    var totalEarned = (S.xpEarned || 0) + (S.bonusXP || 0);
+    var nx = nextHanjaStageInfo(S.gradeId, S.stageIdx);
+    var starRow = [0, 1, 2].map(function (i) {
+      var filled = i < stars;
+      return '<span class="kgh-rstar' + (filled ? ' is-on' : '') + '" aria-hidden="true">' + (filled ? '★' : '☆') + '</span>';
+    }).join('');
+    var ruleMsg = S.redo
+      ? '통과한 단계를 다시 풀어 XP는 20%만 받았어요.'
+      : (S.passed ? '80점을 넘어서 통과했어요! 보카와 XP·리그·다이아가 함께 적립돼요.' : '80점 이상이면 통과해서 다음 단계가 열려요.');
     var h = '<div class="kgh-hdr">' +
       '<button type="button" class="kgh-back" data-kgh-act="to-map" aria-label="길로 돌아가기">←</button>' +
-      '<div class="kgh-hdr-title">학습 완료</div>' +
+      '<div class="kgh-hdr-title">' + esc(S.gradeId + '급 · ' + (S.stageIdx + 1) + '단계 결과') + '</div>' +
+      '<span class="kgh-hdr-pill">★ ' + sharedTotalXP().toLocaleString('ko-KR') + ' XP</span>' +
       '</div>';
-    h += '<div class="kgh-body"><div class="kgh-wrap"><div class="kgh-qcard">' +
-      '<span class="kgh-tag">' + esc(S.gradeId + '급 · ' + (S.stageIdx + 1) + '단계 완료') + '</span>' +
-      '<div class="kgh-big-ch">🎉</div>' +
-      '<p class="kgh-qtitle">정확도 ' + acc + '% · +' + S.xpEarned + ' XP</p>' +
-      '<p class="kgh-qsub">최고 연속 정답 ' + S.maxCombo + '회</p>' +
-      '<button type="button" class="kgh-cta" style="margin-top:16px" data-kgh-act="to-map">학습 길로 돌아가기</button>' +
-      '</div></div></div>';
+    h += '<div class="kgh-body"><div class="kgh-res-wrap">' +
+      '<div class="kgh-rhero' + (pct >= 70 ? ' is-win' : '') + '">' +
+        '<img class="kgh-res-mascot" src="img/mg/panda.webp" alt="판다 마스코트" onerror="this.style.display=\'none\'"/>' +
+        '<span class="kgh-res-score">' + pct + '점</span>' +
+      '</div>' +
+      '<div class="kgh-rstars" role="img" aria-label="별 ' + stars + '개">' + starRow + '</div>' +
+      '<h1 class="kgh-rtitle">' + title + '</h1>' +
+      '<p class="kgh-rsub">' + esc(S.gradeId + '급 · ' + (S.stageIdx + 1) + '단계 · 정답 ' + S.correct + '/' + S.totalQ) + '</p>' +
+      (S.maxCombo >= 2 ? '<p class="kgh-rstreak">🔥 ' + S.maxCombo + '번 연속 정답</p>' : '') +
+      '<div class="kgh-rstats">' +
+        '<div class="kgh-rstat"><span class="kgh-rs-ic" style="background:#FFF4D6;color:#9D6700">⚡</span><p class="kgh-rs-lbl">얻은 XP</p><p class="kgh-rs-val" style="color:#9D6700">+' + totalEarned + '</p></div>' +
+        '<div class="kgh-rstat"><span class="kgh-rs-ic" style="background:#E4F1FB;color:#1E6FA8">🎯</span><p class="kgh-rs-lbl">정답률</p><p class="kgh-rs-val" style="color:#1E6FA8">' + pct + '%</p></div>' +
+        '<div class="kgh-rstat"><span class="kgh-rs-ic" style="background:#E7F8F0;color:#0B7A51">⏱</span><p class="kgh-rs-lbl">걸린 시간</p><p class="kgh-rs-val" style="color:#0B7A51">' + timeStr + '</p></div>' +
+      '</div>' +
+      (S.bonusXP ? '<p class="kgh-rsub" style="margin-top:8px">문항 +' + S.xpEarned + ' · 완료 보너스 +' + S.bonusXP + ' XP</p>' : '') +
+      (S.diaEarned > 0 ? '<p class="kgh-rdia">💎 다이아 +' + S.diaEarned + '</p>' : '') +
+      '<p class="kgh-rrule">' + ruleMsg + '</p>' +
+      '<div class="kgh-rbtns">' +
+        (S.passed && nx
+          ? '<button type="button" class="kgh-cta" data-kgh-act="next-stage" data-gid="' + esc(nx.gid) + '" data-sidx="' + nx.sidx + '">다음 단계로 · ' + esc(nx.label) + '</button>'
+          : (!S.passed ? '<button type="button" class="kgh-cta" data-kgh-act="retry-stage">다시 도전하기</button>' : '')) +
+        '<button type="button" class="kgh-cta kgh-cta-ghost" data-kgh-act="to-map">학습 길로 돌아가기</button>' +
+      '</div>' +
+      '</div></div>';
     return h;
   }
 
@@ -497,7 +716,7 @@
     S.steps = buildStageSteps(st);
     S.idx = 0; S.combo = 0; S.maxCombo = 0; S.correct = 0;
     S.totalQ = S.steps.filter(function (x) { return x.kind !== 'morph'; }).length;
-    S.xpEarned = 0; S.picked = null; S.sel3 = []; S.matchLeft = null; S.matchDone = {}; S.matchErr = null; S.matchWrong = 0; S.fb = null;
+    S.xpEarned = 0; S.bonusXP = 0; S.diaEarned = 0; S.startedAt = Date.now(); S.endedAt = 0; S.redo = false; S.passed = false; S.pct = 0; S.picked = null; S.sel3 = []; S.matchLeft = null; S.matchDone = {}; S.matchErr = null; S.matchWrong = 0; S.fb = null;
     S.view = 'quiz';
     render();
   }
@@ -512,13 +731,39 @@
   }
 
   function handleAction(act, btn) {
-    if (act === 'close') { S.view = 'closed'; render(); return; }
+    if (act === 'close') { S.view = 'closed'; render(); try { if (typeof window.skDraw === 'function') window.skDraw(); } catch (e) {} return; }
     if (act === 'to-map') { S.view = 'map'; render(); return; }
     if (act === 'start-diag') { startDiag(); return; }
     if (act === 'jump') {
       var jg = btn.getAttribute('data-gid');
       var sec = S.el && S.el.querySelector('#kgh-sec-' + jg);
       if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (act === 'toggle-pop') {
+      var sid = btn.getAttribute('data-sid');
+      if (S.popClosedId === sid) S.popClosedId = null;
+      else S.popClosedId = sid;
+      render();
+      return;
+    }
+    if (act === 'chest-claim') {
+      var cid = btn.getAttribute('data-cid');
+      var res = claimChest(cid);
+      if (res.ok) toastMsg('보물 상자 오픈! 다이아 +' + res.reward + '개');
+      else toastMsg('이미 받은 보물 상자예요.');
+      render();
+      return;
+    }
+    if (act === 'chest-claimed') { toastMsg('이미 받은 보물 상자예요.'); return; }
+    if (act === 'chest-locked') { toastMsg('앞 단계를 완료하면 열 수 있어요!'); return; }
+    if (act === 'chest-lock-msg') { toastMsg('앞의 보물 상자를 열어야 다음 단계가 열려요!'); return; }
+    if (act === 'next-stage') {
+      startStage(btn.getAttribute('data-gid'), parseInt(btn.getAttribute('data-sidx'), 10) || 0);
+      return;
+    }
+    if (act === 'retry-stage') {
+      startStage(S.gradeId, S.stageIdx);
       return;
     }
     if (act === 'open-stage') {
@@ -592,11 +837,24 @@
           if (S.mode === 'diag') {
             S.view = 'diagResult';
           } else {
-            var p = loadProg();
-            p.doneStages[S.stageId] = true;
-            S.xpEarned = 10 + S.correct * 3;
-            p.xp = (p.xp || 0) + S.xpEarned;
+            var p = ensureProgShape(loadProg());
+            S.endedAt = Date.now();
+            S.pct = S.totalQ ? Math.round((S.correct / S.totalQ) * 100) : 100;
+            S.passed = (S.pct >= 80);
+            S.redo = !!p.doneStages[S.stageId];
+            var prevBest = p.bestScores[S.stageId] || 0;
+            if (S.pct > prevBest) p.bestScores[S.stageId] = S.pct;
+            var rawGain = 10 + S.correct * 3;
+            if (S.redo) {
+              S.xpEarned = Math.max(1, Math.round(rawGain * 0.2));
+              S.bonusXP = 0;
+            } else {
+              S.xpEarned = rawGain;
+              S.bonusXP = S.passed ? 20 : 0;
+              if (S.passed) p.doneStages[S.stageId] = true;
+            }
             saveProg(p);
+            S.diaEarned = grantSharedXP(S.xpEarned + S.bonusXP);
             S.view = 'result';
           }
           render();
@@ -659,11 +917,13 @@
   });
 
   window.KGHanja = {
-    open: function () { S.view = 'map'; render(); },
+    open: function () { S.view = 'map'; var p = loadProg(); if (p.placedGrade) S.scrollTarget = 'kgh-sec-' + p.placedGrade; render(); },
     close: function () { S.view = 'closed'; render(); },
     buildDiagnosticSteps: buildDiagnosticSteps,
     buildStageSteps: buildStageSteps,
     gradeFromScore: gradeFromScore,
-    stagesOfGrade: stagesOfGrade
+    stagesOfGrade: stagesOfGrade,
+    sharedTotalXP: sharedTotalXP,
+    migrateLegacyHanjaXP: migrateLegacyHanjaXP
   };
 })();

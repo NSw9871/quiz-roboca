@@ -426,3 +426,415 @@
 @media (prefers-reduced-motion: reduce) {
   .kgh-ring-svg, .kgh-bolt-path { animation: none !important; }
 }
+
+/* === ring-home-20261229: 한자 학습 길 보카 완전 통일 (3D 기울임, 기둥 포함 18px 균일 링, 클리어 링 유지, 번개 클리핑, 보물상자, 팝오버) + 3지선다→2x2 4지선다 === */
+.kgh-mapwrap {
+  position: relative;
+  margin: 8px auto 0;
+  max-width: 100%;
+}
+.kgh-lvsign {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 900;
+  font-size: 14.5px;
+  letter-spacing: .01em;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .14);
+  white-space: nowrap;
+  z-index: 2;
+}
+.kgh-lvsign i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #FFC531;
+}
+.kgh-lvs-prog {
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, .24);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.kgh-mapwrap .kgh-node {
+  position: absolute !important;
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transform: perspective(260px) rotateX(18deg) !important;
+  transform-origin: center center !important;
+  transition: transform 110ms ease, box-shadow 110ms ease !important;
+  z-index: 3 !important;
+  cursor: pointer;
+}
+.kgh-mapwrap .kgh-node:active {
+  transform: perspective(260px) rotateX(18deg) translateY(5px) !important;
+}
+.kgh-mapwrap .kgh-node.is-done {
+  z-index: 3 !important;
+}
+.kgh-mapwrap .kgh-node-lbl {
+  position: absolute !important;
+  transform: translateX(-50%) !important;
+  width: 56px;
+  text-align: center;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  color: #565A6E;
+  background: rgba(255, 255, 255, .92);
+  padding: 1px 5px;
+  border-radius: 99px;
+  pointer-events: none;
+  z-index: 4;
+}
+.kgh-mapwrap .kgh-node-lbl.is-done {
+  color: #7A5A00;
+  background: #FFF4D6;
+}
+
+@keyframes kgh-ring-breathe-deep {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.84); opacity: 0.62; }
+  38%, 62% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+}
+@keyframes kgh-bolt-sweep {
+  0% { stroke-dashoffset: 170; opacity: 0; }
+  12% { opacity: 1; }
+  46% { stroke-dashoffset: 0; opacity: 1; }
+  62% { stroke-dashoffset: -120; opacity: 0; }
+  100% { stroke-dashoffset: -120; opacity: 0; }
+}
+.kgh-ring-wrap {
+  position: absolute !important;
+  width: 108px !important;
+  height: 112px !important;
+  transform: translate(-50%, -50%) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  animation: kgh-ring-breathe-deep 2.6s cubic-bezier(.42, 0, .58, 1) infinite !important;
+}
+.kgh-ring-wrap.is-done {
+  animation: none !important;
+  opacity: 1 !important;
+}
+.kgh-ring-wrap svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+.kgh-bolt-wrap {
+  position: absolute !important;
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  clip-path: circle(50% at 50% 50%) !important;
+  transform: translate(-50%, -50%) perspective(260px) rotateX(18deg) !important;
+  transform-origin: center center !important;
+  pointer-events: none !important;
+  z-index: 6 !important;
+}
+.kgh-bolt-wrap svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+.kgh-bolt-wrap .kgh-bolt-path {
+  stroke-dasharray: 145 190;
+  stroke-dashoffset: 170;
+  animation: kgh-bolt-sweep 2.6s cubic-bezier(.25, .8, .35, 1) infinite !important;
+}
+.kgh-bolt-wrap .kgh-bolt-tip {
+  stroke-dasharray: 36 120;
+  stroke-dashoffset: 120;
+  animation: kgh-bolt-sweep 2.6s cubic-bezier(.25, .8, .35, 1) infinite !important;
+  animation-delay: 0.14s !important;
+}
+
+.kgh-chest {
+  position: absolute;
+  width: 64px;
+  height: 60px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+}
+.kgh-chest-img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(15, 23, 42, .22));
+}
+.kgh-chest.is-locked { filter: grayscale(1); opacity: .72; }
+.kgh-chest.is-claimed .kgh-chest-img { opacity: .72; filter: saturate(.75) drop-shadow(0 2px 4px rgba(15, 23, 42, .14)); }
+.kgh-chest-badge {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #18B47B;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .18);
+}
+
+.kgh-pop-pos {
+  position: absolute;
+  z-index: 40;
+  transform: none;
+}
+.kgh-pop {
+  position: relative;
+  background: #fff;
+  border-radius: 22px;
+  padding: 15px 16px;
+  border: 2px solid #DCD6FF;
+  box-shadow: 0 10px 28px rgba(30, 32, 48, .12);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  z-index: 40;
+}
+.kgh-pop-arrow {
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-left: 2px solid #DCD6FF;
+  border-top: 2px solid #DCD6FF;
+  transform: rotate(45deg);
+}
+.kgh-pop-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: #EEEBFF;
+  color: #4B3BC9;
+  font-size: 12px;
+  font-weight: 800;
+}
+.kgh-pop-title {
+  font-size: 18px;
+  font-weight: 900;
+  color: #1E2030;
+  margin: 6px 0 0;
+}
+.kgh-pop-sub {
+  font-size: 12.5px;
+  color: #686C7E;
+  margin: 2px 0 0;
+}
+.kgh-pop-start {
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 16px;
+  background: #6B5BEF;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #4B3BC9;
+  cursor: pointer;
+  transform: none;
+}
+.kgh-pop-start:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #4B3BC9;
+}
+
+.kgh-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  background: #1E2030;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 800;
+  z-index: 9999;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .24);
+}
+
+/* 2x2 4지선다 그리드 (기존 3지선다였던 'mean' 유형만 적용) */
+.kgh-opts.is-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.kgh-opts.is-grid2 .kgh-opt {
+  min-height: 64px;
+  padding: 10px 8px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  word-break: keep-all;
+  line-height: 1.3;
+  font-size: 14.5px;
+}
+@media (max-width: 360px) {
+  .kgh-opts.is-grid2 { gap: 8px; }
+  .kgh-opts.is-grid2 .kgh-opt { min-height: 58px; font-size: 13.5px; padding: 8px 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kgh-ring-wrap, .kgh-bolt-wrap .kgh-bolt-path { animation: none !important; }
+}
+
+/* === hanja-unify-20261229: 한자 결과 화면 보카 동일 통일 === */
+.kgh-res-wrap {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 20px 18px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.kgh-rhero {
+  position: relative;
+  margin-top: 18px;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  background: #EEEBFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.kgh-res-mascot {
+  width: 126px;
+  height: 126px;
+  object-fit: contain;
+  display: block;
+}
+.kgh-res-score {
+  position: absolute;
+  right: -6px;
+  bottom: 6px;
+  background: #FFC531;
+  color: #5A3A00;
+  font-weight: 900;
+  border-radius: 14px;
+  padding: 6px 11px;
+  font-size: 15px;
+  box-shadow: 0 3px 0 #E0A100;
+}
+.kgh-rstars {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+.kgh-rstar {
+  font-size: 32px;
+  color: #D2D5E3;
+  line-height: 1;
+}
+.kgh-rstar.is-on { color: #FFC531; text-shadow: 0 2px 0 #E0A100; }
+.kgh-rtitle {
+  font-size: 27px;
+  font-weight: 900;
+  margin: 10px 0 0;
+  color: #1E2030;
+}
+.kgh-rsub {
+  font-size: 13.5px;
+  color: #686C7E;
+  margin: 5px 0 0;
+}
+.kgh-rstreak {
+  margin: 10px 0 0;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: #FFF1E0;
+  color: #B5530A;
+  font-size: 13px;
+  font-weight: 900;
+}
+.kgh-rstats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin-top: 18px;
+}
+.kgh-rstat {
+  background: #fff;
+  border-radius: 18px;
+  padding: 12px 6px;
+  box-shadow: 0 1px 2px rgba(30, 32, 48, .05), 0 6px 16px rgba(30, 32, 48, .05);
+}
+.kgh-rs-ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+.kgh-rs-lbl { font-size: 12px; color: #5F6375; margin: 6px 0 0; }
+.kgh-rs-val { font-size: 21px; font-weight: 900; margin: 2px 0 0; }
+.kgh-rdia {
+  margin: 12px 0 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: #E8F6FF;
+  color: #0B69A3;
+  font-size: 13.5px;
+  font-weight: 900;
+}
+.kgh-rrule {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: #686C7E;
+  line-height: 1.45;
+}
+.kgh-rbtns {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 18px;
+}
+.kgh-cta.kgh-cta-ghost {
+  background: #fff;
+  color: #4B3BC9;
+  border: 2px solid #DCD6FF;
+  box-shadow: 0 3px 0 #DCD6FF;
+}

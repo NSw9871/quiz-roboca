@@ -114,10 +114,7 @@ function homeView(){
       '<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span style="flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden"><i style="display:block;width:' + (reg.length ? Math.round(dn * 100 / reg.length) : 0) + '%;height:100%;background:#FFC531;border-radius:99px;min-width:6px"></i></span><span style="font-size:13px;font-weight:700">' + dn + '/' + reg.length + '단계</span></div>' +
       '<span style="position:absolute;right:18px;top:22px;width:52px;height:52px;border-radius:50%;background:#FFC531;color:#3B2DB8;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #E0A100">' + IC(43) + '</span></a>';
   }
-  h += '<div class="sk-home-hanja-seg" role="tablist" aria-label="퀴즈로보카와 한자 전환">' +
-    '<button type="button" role="tab" aria-selected="true" class="sk-hh-tab is-on" data-sk="lv" data-lv="' + lv + '">' + E(levelInfo(lv).name) + '</button>' +
-    '<button type="button" role="tab" aria-selected="false" class="sk-hh-tab sk-hh-hanja" data-kgh-open="1" aria-label="한자 퀴즈 열기"><span class="kgh-tab-han" aria-hidden="true">漢</span><span>한자</span></button>' +
-    '</div>';
+  /* 2026-12-29: 상단 '퀴즈로보카 | 한자' 탭 제거 → 아래 2×2(7|8, 9|한자) 그리드로 통합 */
   var SHOW_PILOT_MODES = (typeof window !== 'undefined' && window.KG_SHOW_PILOT_MODES === true);
   if(SHOW_PILOT_MODES){
     h += '<div class="vkq-pilot-row">' +
@@ -126,11 +123,20 @@ function homeView(){
       '</div>';
   }
   try{ if(lv < 4 && !levelUnlocked(lv + 1)) h += '<p class="sk-sub" style="padding:8px 22px 0;font-size:12.5px;line-height:1.5">다음 수준은 ' + E(levelInfo(lv).name) + '의 핵심 단계를 80% 이상 끝내면 열려요.</p>'; }catch(e){}
-  h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 18px 0">' + COURSES.map(function(t){
+  var _hjCard = '';
+  try{
+    var _hjProg = JSON.parse(localStorage.getItem('vkq_v1.hanja.progress') || '{}') || {};
+    var _hjDone = _hjProg.doneStages ? Object.keys(_hjProg.doneStages).filter(function(k){ return !!_hjProg.doneStages[k]; }).length : 0;
+    var _hjTot = (window.KGHanjaData && window.KGHanjaData.manifest && window.KGHanjaData.manifest.totalStages) || 351;
+    _hjCard = '<button type="button" data-sk="hanja-open" class="sk-card sk-home-tile sk-home-hanja-tile" aria-label="한자 퀴즈 열기"><span class="sk-home-tile-ic" style="background:linear-gradient(135deg,#6B5BEF 0%,#5646D8 100%);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22)">漢</span><span class="sk-home-tile-nm">한자</span><span class="sk-home-tile-sub">' + _hjDone + '/' + _hjTot + '단계</span></button>';
+  }catch(e){
+    _hjCard = '<button type="button" data-sk="hanja-open" class="sk-card sk-home-tile sk-home-hanja-tile" aria-label="한자 퀴즈 열기"><span class="sk-home-tile-ic" style="background:linear-gradient(135deg,#6B5BEF 0%,#5646D8 100%);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22)">漢</span><span class="sk-home-tile-nm">한자</span><span class="sk-home-tile-sub">학습 열기</span></button>';
+  }
+  h += '<div class="sk-home-grid2">' + COURSES.map(function(t){
     var l = stagesOf(lv, t.id).filter(function(s){ return s.status === 'ready'; }), d = l.filter(function(s){ return isDone(s.id); }).length;
     var ok = l.length > 0;
-    return '<a data-sk="topic" data-c="' + t.id + '" role="button" tabindex="0" class="sk-card" style="height:86px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-decoration:none;color:#1E2030;cursor:pointer' + (ok ? '' : ';opacity:.55') + (t.id === c ? ';box-shadow:0 0 0 2px #6B5BEF' : '') + '"><span style="width:38px;height:38px;border-radius:13px;background:' + t.c + ';color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)">' + E(t.icon) + '</span><span style="font-size:13.5px;font-weight:700">' + E(cName(t.id)) + '</span><span style="font-size:11.5px;color:#686C7E;margin-top:-3px">' + (ok ? d + '/' + l.length + '단계' : '준비 중') + '</span></a>';
-  }).join('') + '</div>';
+    return '<a data-sk="topic" data-c="' + t.id + '" role="button" tabindex="0" class="sk-card sk-home-tile" style="' + (ok ? '' : 'opacity:.55;') + (t.id === c ? 'box-shadow:0 0 0 2px #6B5BEF' : '') + '"><span class="sk-home-tile-ic" style="background:' + t.c + ';color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)">' + E(t.icon) + '</span><span class="sk-home-tile-nm">' + E(cName(t.id)) + '</span><span class="sk-home-tile-sub">' + (ok ? d + '/' + l.length + '단계' : '준비 중') + '</span></a>';
+  }).join('') + _hjCard + '</div>';
   try{ var allS = (MF.stages || []).filter(function(x){ return x.status === 'ready'; }), allD = allS.filter(function(x){ return isDone(x.id); }).length, nItems = MF.counts && MF.counts.items; h += '<p class="sk-sub" style="padding:10px 22px 0;font-size:12.5px">전체 ' + allS.length + '단계 중 ' + allD + '단계 완료' + (nItems ? ' · 문항 ' + Number(nItems).toLocaleString('ko-KR') + '개' : '') + '</p>'; }catch(e){}
   var qd = questDone();
   h += '<a data-act="winter-quest-open" role="button" tabindex="0" class="sk-card" style="margin:12px 18px 0;height:62px;border-radius:20px;display:flex;align-items:center;gap:12px;padding:0 16px;text-decoration:none;color:#1E2030;cursor:pointer"><span style="width:38px;height:38px;border-radius:12px;background:#FFF4D6;color:#C98A00;display:flex;align-items:center;justify-content:center">' + IC(44) + '</span><span style="flex:1"><b style="font-size:15px">오늘의 퀘스트</b><span class="sk-sub" style="display:block">' + (qd === 3 ? '3개 모두 끝!' : qd + '개 끝, ' + (3 - qd) + '개 남았어요') + '</span></span>' + IC(45) + '</a>';
@@ -179,18 +185,23 @@ function claimChest(cid){
 }
 function splitRingSVG(total, doneCount, col){
   var n = Math.max(1, total || 1), d = Math.max(0, Math.min(n, doneCount || 0));
-  var cx = 50, cy = 50, r = 43, gap = n === 1 ? 0 : 12;
-  var step = 360 / n, out = '';
-  for(var i = 0; i < n; i++){
-    var a0 = -90 + i * step + gap / 2, a1 = -90 + (i + 1) * step - gap / 2;
-    var r0 = a0 * Math.PI / 180, r1 = a1 * Math.PI / 180;
-    var x0 = (cx + r * Math.cos(r0)).toFixed(2), y0 = (cy + r * Math.sin(r0)).toFixed(2);
-    var x1 = (cx + r * Math.cos(r1)).toFixed(2), y1 = (cy + r * Math.sin(r1)).toFixed(2);
-    var lg = (a1 - a0) > 180 ? 1 : 0;
-    var stroke = i < d ? (col || '#6B5BEF') : '#DFE2EE';
-    out += '<path d="M ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 ' + lg + ' 1 ' + x1 + ' ' + y1 + '" fill="none" stroke="' + stroke + '" stroke-width="6.5" stroke-linecap="round"/>';
+  var cx = 50, cy = 50, r = 43, out = '';
+  if(n === 1){
+    var sc = d >= 1 ? (col || '#6B5BEF') : '#DFE2EE';
+    out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + sc + '" stroke-width="6.5"/>';
+  } else {
+    var gap = 12, step = 360 / n;
+    for(var i = 0; i < n; i++){
+      var a0 = -90 + i * step + gap / 2, a1 = -90 + (i + 1) * step - gap / 2;
+      var r0 = a0 * Math.PI / 180, r1 = a1 * Math.PI / 180;
+      var x0 = (cx + r * Math.cos(r0)).toFixed(2), y0 = (cy + r * Math.sin(r0)).toFixed(2);
+      var x1 = (cx + r * Math.cos(r1)).toFixed(2), y1 = (cy + r * Math.sin(r1)).toFixed(2);
+      var lg = (a1 - a0) > 180 ? 1 : 0;
+      var stroke = i < d ? (col || '#6B5BEF') : '#DFE2EE';
+      out += '<path d="M ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 ' + lg + ' 1 ' + x1 + ' ' + y1 + '" fill="none" stroke="' + stroke + '" stroke-width="6.5" stroke-linecap="round"/>';
+    }
   }
-  return '<svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">' + out + '</svg>';
+  return '<svg viewBox="0 0 100 100" width="100" height="100" preserveAspectRatio="none" aria-hidden="true">' + out + '</svg>';
 }
 function lightningBoltSVG(){
   return '<svg viewBox="0 0 110 110" width="110" height="110" aria-hidden="true">' +
@@ -403,7 +414,7 @@ function mapView(){
       if(now){
         var rTotal = [1, 2, 3, 4, 5].filter(function(r){ return roundCount(s, r) > 0; }).length || 1;
         var rDone = Math.min(rTotal, tierOf(s.id));
-        nodes += '<span class="sk-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 3.5) + 'px">' + splitRingSVG(rTotal, rDone, '#6B5BEF') + '</span>';
+        nodes += '<span class="sk-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.1) + 'px">' + splitRingSVG(rTotal, rDone, '#6B5BEF') + '</span>';
         nodes += '<span class="sk-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningBoltSVG() + '</span>';
       }
       nodes += '<a' + (now ? ' class="sk-now-btn"' : '') + ' data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:#6B5BEF;box-shadow:0 7px 0 #4F3FD0;display:flex;align-items:center;justify-content:center;cursor:pointer' + (now ? ';z-index:3' : '') + '">' + IC(50) + '</a>';
@@ -1430,6 +1441,10 @@ function skAct(a, el){
       var lv = +el.getAttribute('data-lv');
       if(!levelUnlocked(lv)){ sktoast(levelInfo(lv - 1).name + ' 핵심 단계를 80% 이상 끝내면 열려요'); return; }
       state.level = lv; try{ soundTick(); }catch(e){} skDraw(); return;
+    case 'hanja-open':
+      if(window.KGHanja && typeof window.KGHanja.open === 'function'){ window.KGHanja.open(); }
+      else { sktoast('한자 모듈을 불러오지 못했어요. 새로고침해 주세요.'); }
+      return;
     case 'topic':
       var c = el.getAttribute('data-c');
       if(!stagesOf(state.level, c).length && !courseSeq(c).length){ sktoast('이 과목은 아직 준비 중이에요'); return; }
@@ -2267,7 +2282,7 @@ window.KGSkin = { SK: SK, draw: skDraw, on: ON, pathOf: pathOf, mgSpotOpen: mgSp
      Nam 12-27: 홈 화면 모든 버튼(히어로·수준·과목 카드·다이아·퀘스트) + 학습 길 모든 버튼(과목 고르기·단계 노드·미니게임 자리·퀘스트·탭) + 하단 6개 탭(홈·학습·게임·기록·나·설정)을 셀렉터로 명시해 누락 없이 받는다.
      처리기는 이 하나뿐이라 겹쳐 눌려도 한 번만 울리고, 진동 설정(vib)을 끄면 buzz가 아무것도 하지 않으며, navigator.vibrate가 없는 기기(iOS Safari·데스크톱)에서는 조용히 넘어간다. */
   var TAPSEL = '#sk button,#sk [role="button"],#sk .sk-tabs a,#sk [data-sk="tab"],' +
-    '#sk [data-sk="stage"],#sk [data-sk="lv"],#sk [data-sk="topic"],#sk [data-sk="shop-char"],#sk [data-act="winter-quest-open"],' +
+    '#sk [data-sk="stage"],#sk [data-sk="lv"],#sk [data-sk="topic"],#sk [data-sk="hanja-open"],#sk [data-sk="shop-char"],#sk [data-act="winter-quest-open"],' +
     '#sk [data-sk="topic-sheet"],#sk [data-sk="page"],#sk [data-sk="page-close"],#sk [data-act="open-stage"],#sk [data-act="mg2-open"],#sk [data-sk="mg-lock"],#sk [data-sk="mg"],#sk [data-sk="g-lv"],#sk [data-sk="g-tp"],' +
     '.skx-go,.skx-ov button';
   window.addEventListener('click', function(e){

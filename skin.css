@@ -974,27 +974,39 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
 
 /* === map-pop-anim-20261229: 학습 길 팝오버 버튼 중심 펼침/접힘 애니메이션 === */
 #sk .sk-map-pop {
+  z-index: 80 !important;
   will-change: transform, opacity;
-  transform-origin: var(--sk-pop-origin, 50% -12px);
-  transition: transform 240ms cubic-bezier(.22, 1, .36, 1), opacity 180ms ease;
+  transform-origin: var(--sk-pop-origin, 50% -14px);
+  transition: transform 280ms cubic-bezier(.22, 1.16, .36, 1), opacity 200ms ease;
 }
 #sk .sk-map-pop.is-closed {
-  transform: translateY(-10px) scale(0.16);
+  transform: translateY(-6px) scale(0.10);
   opacity: 0;
   pointer-events: none;
+  transition: transform 200ms cubic-bezier(.45, 0, .85, .3), opacity 160ms ease;
 }
 #sk .sk-map-pop.is-open {
   transform: translateY(0) scale(1);
   opacity: 1;
   pointer-events: auto;
 }
+#sk .sk-chest-img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.22));
+}
+#sk .sk-chest-img.is-claimed { opacity: 0.72; filter: saturate(0.75) drop-shadow(0 2px 4px rgba(15, 23, 42, 0.14)); }
+#sk .sk-chest-stage .sk-chest-img { width: 96px; height: 96px; }
 @media (prefers-reduced-motion: reduce) {
   #sk .sk-map-pop { transition: none !important; }
 }
 
 /* === ringbolt-20261229: 현재 단계 바깥 링 깊이 신축 + 중앙 대각선 전기(번개) 효과 === */
 @keyframes sk-ring-breathe-deep {
-  0%, 100% { transform: translate(-50%, -50%) scale(0.66); opacity: 0.4; }
+  0%, 100% { transform: translate(-50%, -50%) scale(0.84); opacity: 0.62; }
   38%, 62% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
 }
 @keyframes sk-bolt-sweep {
@@ -1057,3 +1069,30 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
 .sk-hc.lv10{background:#2F1A8E}
 .sk-hlegend{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:8px;font-size:11px;font-weight:700;color:#686C7E}
 .sk-hlegend .sk-hc{width:10px;height:10px;border-radius:3px;cursor:default}
+
+/* === polish7-20261229: 3D 기울임 단계 버튼 + 팝오버 큰 시작 버튼 === */
+#sk .sk-map-pop .sk-pop-start {
+  width: 100% !important;
+  height: 50px !important;
+  border-radius: 16px !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 4px 0 #4B3BC9 !important;
+  flex: none !important;
+}
+#sk .sk-map-pop .sk-pop-start:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 2px 0 #4B3BC9 !important;
+}
+#skMap a[data-act="open-stage"],
+#skMap a[data-sk="lvl-lock"] {
+  transform: perspective(260px) rotateX(18deg) !important;
+  transform-origin: center center !important;
+  transition: transform 110ms ease, box-shadow 110ms ease !important;
+}
+#skMap a[data-act="open-stage"]:active {
+  transform: perspective(260px) rotateX(18deg) translateY(5px) !important;
+}

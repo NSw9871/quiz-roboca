@@ -203,19 +203,9 @@ function lightningBoltSVG(){
   '</svg>';
 }
 function chestSVG(mode){
-  var open = mode === 'claimed';
-  var body = mode === 'locked' ? '#B9BDC9' : (open ? '#D4B47A' : '#F4A922');
-  var lid = mode === 'locked' ? '#CED2DC' : (open ? '#E5C992' : '#FFC93C');
-  var trim = mode === 'locked' ? '#8F94A5' : '#9B6508';
-  var lock = mode === 'locked' ? '#E4E7F0' : '#FFF4C2';
-  return '<svg viewBox="0 0 64 56" width="56" height="49" aria-hidden="true">' +
-    (open
-      ? '<rect x="8" y="8" width="48" height="16" rx="5" fill="' + lid + '" stroke="' + trim + '" stroke-width="2.5" transform="rotate(-14 8 24)"/>'
-      : '<path d="M8 22c0-7 5-12 12-12h24c7 0 12 5 12 12v4H8v-4z" fill="' + lid + '" stroke="' + trim + '" stroke-width="2.5"/>') +
-    '<rect x="8" y="24" width="48" height="26" rx="6" fill="' + body + '" stroke="' + trim + '" stroke-width="2.5"/>' +
-    '<rect x="8" y="23" width="48" height="5" fill="' + trim + '"/>' +
-    '<circle cx="32" cy="34" r="5" fill="' + lock + '" stroke="' + trim + '" stroke-width="2"/>' +
-  '</svg>';
+  var m = mode || 'locked';
+  var src = (m === 'claimed') ? 'img/treasure_chest_open.webp?v=1229polish7' : 'img/treasure_chest.webp?v=1229polish7';
+  return '<img class="sk-chest-img is-' + m + '" src="' + src + '" width="56" height="56" alt="" draggable="false" decoding="async">';
 }
 function _skReducedMotion(){
   try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; }
@@ -317,13 +307,13 @@ function mapView(){
     seg.list.forEach(function(s, i){
       var x = Math.round(XS[pxi % XS.length] * KX); pxi++;
       pts.push({ x: x, y: y + 33, s: s });
-      if(cur && s.id === cur.id) y += 104 + 140; else y += 84;
+      y += 76;
       if((i + 1) % 5 === 0 && i < seg.list.length - 1){
         var _nextX = Math.round(XS[pxi % XS.length] * KX);
         var cxChest = Math.round((x + _nextX) / 2);
         var _cyChest = y + 33;
         pts.push({ chest: true, cid: 'chest_' + c + '_lv' + seg.lv + '_' + (i + 1), prevId: s.id, x: cxChest, y: _cyChest });
-        y += 84;
+        y += 76;
       }
       (spots[i] || []).forEach(function(g){ pts.push({ g: g, y: y + 29, at: i, lv: seg.lv, llist: seg.list }); y += 90; });
     });
@@ -397,10 +387,10 @@ function mapView(){
       var fx = p.x < MW / 2 ? Math.min(p.x + 76, MW - 110) : Math.max(p.x - 162, 20);
       var myAv = ''; try{ if(window.V2Avatar && V2Avatar.hasSaved()) myAv = V2Avatar.thumbHTML(78, 'glad', null, 98); }catch(e){}
       if(myAv) nodes += '<span class="sk-mapme" style="left:' + fx + 'px;top:' + (p.y - 30) + 'px">' + myAv + '</span>';
-      else nodes += '<img src="' + P(meWho(), 'talk', 'full') + '" alt="" style="position:absolute;left:' + fx + 'px;top:' + (p.y - 30) + 'px;z-index:6;width:86px;height:102px;object-fit:cover;object-position:50% 0;border-radius:28px;box-shadow:0 6px 16px rgba(30,32,48,.10);background:#fff">';
+      else nodes += '<img src="' + P(meWho(), 'talk', 'full') + '" alt="" style="position:absolute;left:' + fx + 'px;top:' + (p.y - 30) + 'px;z-index:6;width:86px;height:102px;object-fit:cover;object-position:50% 0;border-radius:0;box-shadow:none;background:transparent">';
       var round = Math.min(3, tierOf(s.id) + 1), best = bestOf(s.id);
       var _popClosed = SK.popClosedId === String(s.id);
-      nodes += '<div class="sk-card sk-map-pop ' + (_popClosed ? 'is-closed' : 'is-open') + '" data-pop-id="' + E(s.id) + '" style="position:absolute;left:24px;right:24px;top:' + (p.y + (s.sp ? 70 : 72)) + 'px;padding:16px 16px 16px 18px;border:2px solid #DCD6FF;display:' + (_popClosed ? 'none' : 'flex') + ';align-items:center;gap:12px;z-index:15"><span style="position:absolute;left:' + Math.max(20, Math.min(MW - 84, p.x - 34)) + 'px;top:-11px;width:20px;height:20px;background:#fff;border-left:2px solid #DCD6FF;border-top:2px solid #DCD6FF;transform:rotate(45deg)"></span><div style="flex:1;min-width:0"><span class="sk-tag" style="height:24px;font-size:12px">' + E(s.order + '단계') + '</span><p style="font-size:17px;font-weight:900;margin-top:6px">' + lbl + '</p><p class="sk-sub" style="margin-top:2px">' + round + '회차 · ' + roundCount(s, round) + '문항 · ' + (best ? '최고 ' + best + '점' : '최고 점수 없음') + '</p></div><a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" class="sk-btn sk-b-pri" style="height:48px;font-size:15px;padding:0 16px;flex:none">시작</a></div>';
+      nodes += '<div class="sk-card sk-map-pop ' + (_popClosed ? 'is-closed' : 'is-open') + '" data-pop-id="' + E(s.id) + '" style="position:absolute;left:24px;right:24px;top:' + (p.y + (s.sp ? 70 : 72)) + 'px;padding:16px 16px 16px 18px;border:2px solid #DCD6FF;display:' + (_popClosed ? 'none' : 'flex') + ';flex-direction:column;align-items:stretch;gap:12px;z-index:80"><span style="position:absolute;left:' + Math.max(20, Math.min(MW - 84, p.x - 34)) + 'px;top:-11px;width:20px;height:20px;background:#fff;border-left:2px solid #DCD6FF;border-top:2px solid #DCD6FF;transform:rotate(45deg)"></span><div style="flex:1;min-width:0"><span class="sk-tag" style="height:24px;font-size:12px">' + E(s.order + '단계') + '</span><p style="font-size:17px;font-weight:900;margin-top:6px">' + lbl + '</p><p class="sk-sub" style="margin-top:2px">' + round + '회차 · ' + roundCount(s, round) + '문항 · ' + (best ? '최고 ' + best + '점' : '최고 점수 없음') + '</p></div><a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" class="sk-btn sk-b-pri sk-pop-start">시작</a></div>';
     }
   });
   var LVCOL = { 1: '#6B5BEF', 2: '#0E9F8E', 3: '#E8772A', 4: '#9B4DE5' };

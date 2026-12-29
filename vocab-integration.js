@@ -29,7 +29,7 @@ startRun=function(id,r){
   run={stageId:id,round:r,ids:selected.map(function(i){return i.id;}),items:items,startedAt:Date.now(),len:selected.length,i:0,hits:[],picks:{},correct:0,streak:0,gain:0,draft:{text:'',hintUsed:false},reason:null,vocabPilot:true,redo:kgRoundPassed(id,r)}; /* QA 1차 2-1: 어휘 스페셜도 통과한 회차 재도전은 XP 20% */
   last=null;state.sheet=null;state.view='quiz';state.resultCtx={level:m.level,topic:m.topic};radioStopAudio();render();
 };
-var vpDraft=newDraft;newDraft=function(it){return it&&it.id&&/v\d+q\d+$/.test(it.id)?{text:'',hintUsed:false}:vpDraft(it);};
+var vpDraft=newDraft;newDraft=function(it){return it&&((run&&run.vocabPilot)||(it.id&&/v\d+q\d+$/.test(it.id)))?{text:'',hintUsed:false}:vpDraft(it);};
 function vpEl(id){return document.getElementById(id);}
 const VP_WIDTH_KEY='vkq_v1.v1.vocabWidth';
 function vpWidthOn(){return store.get(VP_WIDTH_KEY,'1')==='1';}
@@ -143,13 +143,14 @@ function vpQuiz(){
   }
   if(vpRenderedIndex!==run.i){
     vpRenderedIndex=run.i;vpComposing=false;
+    if(!i||!Array.isArray(i.answer)||!i.answer[0]){if(typeof finishRun==='function')finishRun('done');return;}
     const len=[...VocabPilot.norm(i.answer[0])].length;
     vpEl('vpCard').style.setProperty('--vp-count',String(len));
     vpEl('vpPrompt').innerHTML=rich(i.q)+' <span class="vp-kind">('+esc(i.vocabKind)+')</span>';
     vpEl('vpExample').innerHTML=vpExampleHTML(i.example);vpEl('vpExample').hidden=!i.example;
     vpEl('vpTags').innerHTML='<span class="tag num">✍️ 어휘</span><span class="tag plain vp-tag">'+esc(vpLevelName())+'</span>'+vpWidthButton('vpWidthButton');
     const opt=vpEl('vpWidthButton'),holdFocus=e=>{if(document.activeElement===vpEl('vpInput'))e.preventDefault();};
-    opt.onpointerdown=holdFocus;opt.onmousedown=holdFocus;
+    if(opt){opt.onpointerdown=holdFocus;opt.onmousedown=holdFocus;}
     vpApplyWidth();
     vpEl('vpInput').value=run.draft.text||'';vpEl('vpInput').removeAttribute('aria-invalid');vpEl('vpInput').classList.remove('vp-ending-retry');vpEl('vpEnding').hidden=true;vpEl('vpEnding').textContent='';
     vpEl('vpFirst').textContent='';vpEl('vpHint').setAttribute('aria-expanded','false');vpEl('vpHint').disabled=false;vpEl('vpInput').classList.remove('vp-hinted');
@@ -158,8 +159,9 @@ function vpQuiz(){
   }
   vpEl('vpHead').innerHTML='<button class="iconbtn" data-act="quit" aria-label="그만두기">←</button><div class="meta"><b>어휘 · '+esc(vpLevelName())+'</b><span>'+ (run.i+1)+' / '+run.len+' 문항</span></div><span class="chip plain">🔥 '+run.streak+'</span>'+heartsChipHTML();
   vpEl('vpBar').innerHTML=run.ids.map((_,x)=>'<i class="'+(x<=run.i&&run.hits[x]!==undefined?(run.hits[x]?'on':'bad'):x===run.i?'cur':'')+'"></i>').join('');
-  if(last){
-    const j=run.draft.judgement;const answer=i.answer[0];
+  if(last&&i&&Array.isArray(i.answer)&&i.answer.length){
+    const j=(run&&run.draft&&run.draft.judgement)||{correct:!!last.correct,similar:false,hintUsed:!!(run&&run.draft&&run.draft.hintUsed)};
+    const answer=i.answer[0];
     vpEl('vpHint').disabled=true;
     vpEl('vpInput').setAttribute('aria-invalid',j.correct?'false':'true');
     // Always retain the original typed answer; show the canonical spelling separately.

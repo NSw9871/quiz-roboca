@@ -187,7 +187,7 @@ function splitRingSVG(total, doneCount, col){
   var n = Math.max(1, total || 1), d = Math.max(0, Math.min(n, doneCount || 0));
   var cx = 50, cy = 50, r = 43, out = '';
   if(n === 1){
-    var sc = d >= 1 ? (col || '#6B5BEF') : '#DFE2EE';
+    var sc = d >= 1 ? (col || '#86EFAC') : '#DCFCE7';
     out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + sc + '" stroke-width="6.5"/>';
   } else {
     var gap = 12, step = 360 / n;
@@ -197,7 +197,7 @@ function splitRingSVG(total, doneCount, col){
       var x0 = (cx + r * Math.cos(r0)).toFixed(2), y0 = (cy + r * Math.sin(r0)).toFixed(2);
       var x1 = (cx + r * Math.cos(r1)).toFixed(2), y1 = (cy + r * Math.sin(r1)).toFixed(2);
       var lg = (a1 - a0) > 180 ? 1 : 0;
-      var stroke = i < d ? (col || '#6B5BEF') : '#DFE2EE';
+      var stroke = i < d ? (col || '#86EFAC') : '#DCFCE7';
       out += '<path d="M ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 ' + lg + ' 1 ' + x1 + ' ' + y1 + '" fill="none" stroke="' + stroke + '" stroke-width="6.5" stroke-linecap="round"/>';
     }
   }
@@ -414,7 +414,7 @@ function mapView(){
       if(now){
         var rTotal = [1, 2, 3, 4, 5].filter(function(r){ return roundCount(s, r) > 0; }).length || 1;
         var rDone = Math.min(rTotal, tierOf(s.id));
-        nodes += '<span class="sk-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.1) + 'px">' + splitRingSVG(rTotal, rDone, '#6B5BEF') + '</span>';
+        nodes += '<span class="sk-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(rTotal, rDone, '#86EFAC') + '</span>';
         nodes += '<span class="sk-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningBoltSVG() + '</span>';
       }
       nodes += '<a' + (now ? ' class="sk-now-btn"' : '') + ' data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:#6B5BEF;box-shadow:0 7px 0 #4F3FD0;display:flex;align-items:center;justify-content:center;cursor:pointer' + (now ? ';z-index:3' : '') + '">' + IC(50) + '</a>';
@@ -1240,6 +1240,15 @@ function settingsView(){
   h += sgroup('소리와 진동', [srow('효과음', '정답·오답, 연속 정답, 판 끝, 새 단계가 열릴 때 소리가 나요', tog('sound', sound, '효과음')), srow('소리 크기', '1단계 아래로 줄이면 진동만, 한 번 더 줄이면 소리와 진동이 모두 꺼져요', sseg), srow('진동', '맞히거나 틀릴 때, 카드를 놓거나 버튼을 누를 때 짧게 울려요 (안드로이드)', tog('vib', rdGet('vib', '1') === '1', '진동')), srow('진동 길이', '짧게↔길게, 고르면 한 번 울려요', vseg)]);
   h += sgroup('화면', [srow('글자 크기', '', seg), srow('움직임 줄이기', '날아가기·튀어 오르기 효과를 꺼요', tog('calm', rdGet('calm', '0') === '1', '움직임 줄이기')), (window.KGShop ? srow('테마', '상점에서 고르고 살 수 있어요', link('열기', 'data-sk="shop-theme"')) : '')]);
   h += xsec(false);
+  var rbtn = function(label, act, danger){ return '<button type="button" data-sk="' + act + '" style="border:0;border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;background:' + (danger ? '#FEE2E2' : '#F3F4F6') + ';color:' + (danger ? '#B91C1C' : '#374151') + '">' + label + '</button>'; };
+  h += sgroup('팬더 꾸미기', [srow('내 팬더 꾸미기', '모자·안경·스카프·소품·배경을 팬더에 맞게 꾸며요', link('꾸미기', 'data-sk="panda-open"'))]);
+  h += sgroup('기록 초기화', [
+    srow('7학년 초기화', '7학년 단계 완료·점수 기록만 지워요', rbtn('초기화', 'reset-g7', false)),
+    srow('8학년 초기화', '8학년 단계 완료·점수 기록만 지워요', rbtn('초기화', 'reset-g8', false)),
+    srow('9학년 초기화', '9학년 단계 완료·점수 기록만 지워요', rbtn('초기화', 'reset-g9', false)),
+    srow('한자 초기화', '한자 급수·단계·보물상자·진단 기록만 지워요', rbtn('초기화', 'reset-hanja', false)),
+    srow('전체 초기화', '퀴즈로보카·한자 모든 학습 기록(vkq_v1.*)을 지워요', rbtn('전체 초기화', 'reset-all', true))
+  ]);
   h += sgroup('기타', [(window.KGOnline ? '' : srow('순위표', '', link('열기', 'data-x="rank"'))), srow('의견 보내기', '', link('열기', 'data-x="fb"'))]);
   h += '<p class="sk-sub" style="text-align:center;padding:18px 20px 0;font-size:12px">로그인하면 기록이 계정에도 저장돼요</p>';
   h += (SK.back === 'quiz' ? '' : tabs(6)) + '</div>';
@@ -1441,6 +1450,29 @@ function skAct(a, el){
       var lv = +el.getAttribute('data-lv');
       if(!levelUnlocked(lv)){ sktoast(levelInfo(lv - 1).name + ' 핵심 단계를 80% 이상 끝내면 열려요'); return; }
       state.level = lv; try{ soundTick(); }catch(e){} skDraw(); return;
+    case 'panda-open':
+      if(window.KGPandaCust && typeof KGPandaCust.open === 'function') KGPandaCust.open();
+      else sktoast('팬더 꾸미기를 불러오지 못했어요.');
+      return;
+    case 'reset-g7':
+      if(confirm('7학년 학습 기록을 초기화할까요? (되돌릴 수 없어요)')){ if(window.KGReset) KGReset.resetTopic('g7'); sktoast('7학년 기록을 초기화했어요'); skDraw(); }
+      return;
+    case 'reset-g8':
+      if(confirm('8학년 학습 기록을 초기화할까요? (되돌릴 수 없어요)')){ if(window.KGReset) KGReset.resetTopic('g8'); sktoast('8학년 기록을 초기화했어요'); skDraw(); }
+      return;
+    case 'reset-g9':
+      if(confirm('9학년 학습 기록을 초기화할까요? (되돌릴 수 없어요)')){ if(window.KGReset) KGReset.resetTopic('g9'); sktoast('9학년 기록을 초기화했어요'); skDraw(); }
+      return;
+    case 'reset-hanja':
+      if(confirm('한자 학습 기록(급수·단계·진단·보물상자)을 초기화할까요?')){ if(window.KGReset) KGReset.resetHanja(); sktoast('한자 기록을 초기화했어요'); skDraw(); }
+      return;
+    case 'reset-all':
+      if(confirm('퀴즈로보카와 한자의 모든 기록(vkq_v1.*)을 초기화할까요?') && confirm('정말 모든 학습 기록과 XP·설정을 지우고 처음부터 시작할까요?')){
+        if(window.KGReset) KGReset.resetAll();
+        sktoast('전체 기록을 초기화했어요');
+        setTimeout(function(){ try{ location.reload(); }catch(e){ skDraw(); } }, 250);
+      }
+      return;
     case 'hanja-open':
       if(window.KGHanja && typeof window.KGHanja.open === 'function'){ window.KGHanja.open(); }
       else { sktoast('한자 모듈을 불러오지 못했어요. 새로고침해 주세요.'); }
@@ -2632,3 +2664,177 @@ if(__skDrawOrigFX2){
 })();
 
 (function(){ document.addEventListener('click', function(e){ var el = e.target && e.target.closest && e.target.closest('[data-heat-tip]'); if(!el) return; var tip = el.getAttribute('data-heat-tip'), box = document.getElementById('skHeatTip'); if(tip && box) box.textContent = tip; }); })();
+
+/* === mega12-20261229: 과목별/전체 초기화(vkq_v1.* 격리) + 팬더 꾸미기 스튜디오 + 팬더 탭 바운스 === */
+(function(){
+  'use strict';
+  function resetTopic(topic){
+    try{
+      var ids = {};
+      if(window.KGV2_MANIFEST && Array.isArray(window.KGV2_MANIFEST.stages)){
+        window.KGV2_MANIFEST.stages.forEach(function(st){ if(st.topic === topic) ids[String(st.id)] = true; });
+      }
+      // Clear done/best/tier keys matching topic stages inside vkq_v1.*
+      ['vkq_v1.v1.done','vkq_v1.v1.best','vkq_v1.v1.tiers','vkq_v1.v1.scores'].forEach(function(k){
+        var raw = localStorage.getItem(k);
+        if(!raw) return;
+        try{
+          var obj = JSON.parse(raw);
+          if(obj && typeof obj === 'object' && !Array.isArray(obj)){
+            Object.keys(ids).forEach(function(id){ delete obj[id]; });
+            localStorage.setItem(k, JSON.stringify(obj));
+          }
+        }catch(e){}
+      });
+      // Clear chests for this topic
+      var ck = 'vkq_v1.v1.chests';
+      var craw = localStorage.getItem(ck);
+      if(craw){
+        try{
+          var cl = JSON.parse(craw);
+          if(Array.isArray(cl)){
+            var pref = 'chest_' + topic + '_';
+            localStorage.setItem(ck, JSON.stringify(cl.filter(function(x){ return String(x).indexOf(pref) !== 0; })));
+          }
+        }catch(e){}
+      }
+      // Sync in-memory state if present
+      if(window.state){
+        if(state.done && typeof state.done === 'object') Object.keys(ids).forEach(function(id){ delete state.done[id]; });
+        if(state.best && typeof state.best === 'object') Object.keys(ids).forEach(function(id){ delete state.best[id]; });
+        if(state.tiers && typeof state.tiers === 'object') Object.keys(ids).forEach(function(id){ delete state.tiers[id]; });
+      }
+    }catch(e){}
+    return true;
+  }
+  function resetHanja(){
+    try{
+      ['vkq_v1.hanja.progress','vkq_v1.hanja.chests','vkq_v1.hanja.migrated_v1'].forEach(function(k){
+        localStorage.removeItem(k);
+      });
+    }catch(e){}
+    return true;
+  }
+  function resetAll(){
+    try{
+      var toDel = [];
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(k && k.indexOf('vkq_v1.') === 0) toDel.push(k);
+      }
+      toDel.forEach(function(k){ localStorage.removeItem(k); });
+    }catch(e){}
+    return true;
+  }
+  window.KGReset = { resetTopic: resetTopic, resetHanja: resetHanja, resetAll: resetAll };
+
+  // 팬더 캐릭터 꾸미기 스튜디오 (귀·머리·눈·목·손 위치 맞춤형 SVG)
+  var PKEY = 'vkq_v1.panda.look';
+  var P_OPTS = {
+    hat: [
+      { id:'none', name:'없음', svg:'' },
+      { id:'leaf', name:'대나무 잎', svg:'<path d="M98 30 Q108 8 128 16 Q116 32 98 30 Z" fill="#4ADE80" stroke="#15803D" stroke-width="2"/><path d="M96 30 Q84 12 72 24 Q84 34 96 30 Z" fill="#22C55E" stroke="#15803D" stroke-width="2"/><circle cx="97" cy="31" r="4" fill="#16A34A"/>' },
+      { id:'ribbon', name:'빨간 리본', svg:'<path d="M92 28 L72 16 Q64 28 74 36 Z" fill="#F43F5E" stroke="#BE123C" stroke-width="2"/><path d="M108 28 L128 16 Q136 28 126 36 Z" fill="#F43F5E" stroke="#BE123C" stroke-width="2"/><circle cx="100" cy="28" r="8" fill="#FB7185" stroke="#BE123C" stroke-width="2"/>' },
+      { id:'cap', name:'학사모', svg:'<polygon points="100,8 148,22 100,36 52,22" fill="#1E293B" stroke="#0F172A" stroke-width="2"/><rect x="78" y="29" width="44" height="10" rx="3" fill="#334155"/><path d="M142 24 L146 44" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/><circle cx="146" cy="46" r="4" fill="#FACC15"/>' },
+      { id:'crown', name:'별 왕관', svg:'<path d="M72 34 L76 14 L90 25 L100 10 L110 25 L124 14 L128 34 Z" fill="#FACC15" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="10" r="3" fill="#FFFBEB"/>' },
+      { id:'beret', name:'베레모', svg:'<ellipse cx="100" cy="24" rx="36" ry="14" transform="rotate(-10 100 24)" fill="#7C3AED" stroke="#4C1D95" stroke-width="2"/><circle cx="98" cy="10" r="4" fill="#5B21B6"/>' }
+    ],
+    glasses: [
+      { id:'none', name:'없음', svg:'' },
+      { id:'round', name:'둥근 안경', svg:'<circle cx="80" cy="84" r="14" fill="rgba(255,255,255,.16)" stroke="#1E293B" stroke-width="3.2"/><circle cx="120" cy="84" r="14" fill="rgba(255,255,255,.16)" stroke="#1E293B" stroke-width="3.2"/><path d="M94 84 H106" stroke="#1E293B" stroke-width="3"/>' },
+      { id:'square', name:'사각 안경', svg:'<rect x="65" y="72" width="28" height="22" rx="5" fill="rgba(255,255,255,.15)" stroke="#334155" stroke-width="3.2"/><rect x="107" y="72" width="28" height="22" rx="5" fill="rgba(255,255,255,.15)" stroke="#334155" stroke-width="3.2"/><path d="M93 82 H107" stroke="#334155" stroke-width="3"/>' },
+      { id:'heart', name:'하트 선글라스', svg:'<path d="M80 94 C64 84 64 70 76 72 C80 73 80 76 80 76 C80 76 80 73 84 72 C96 70 96 84 80 94 Z" fill="rgba(244,63,94,.72)" stroke="#9F1239" stroke-width="2"/><path d="M120 94 C104 84 104 70 116 72 C120 73 120 76 120 76 C120 76 120 73 124 72 C136 70 136 84 120 94 Z" fill="rgba(244,63,94,.72)" stroke="#9F1239" stroke-width="2"/><path d="M93 80 H107" stroke="#9F1239" stroke-width="2.5"/>' },
+      { id:'cool', name:'선글라스', svg:'<rect x="64" y="74" width="30" height="20" rx="8" fill="#0F172A" opacity=".88"/><rect x="106" y="74" width="30" height="20" rx="8" fill="#0F172A" opacity=".88"/><path d="M94 82 H106" stroke="#0F172A" stroke-width="3.5"/><path d="M70 78 L80 86" stroke="rgba(255,255,255,.4)" stroke-width="2.5" stroke-linecap="round"/><path d="M112 78 L122 86" stroke="rgba(255,255,255,.4)" stroke-width="2.5" stroke-linecap="round"/>' }
+    ],
+    scarf: [
+      { id:'none', name:'없음', svg:'' },
+      { id:'red', name:'빨간 스카프', svg:'<path d="M64 122 Q100 136 136 122 Q138 134 100 144 Q62 134 64 122 Z" fill="#EF4444" stroke="#991B1B" stroke-width="2"/><path d="M114 134 L126 160 L110 158 L104 138 Z" fill="#DC2626" stroke="#991B1B" stroke-width="2"/>' },
+      { id:'purple', name:'보라 머플러', svg:'<path d="M62 122 Q100 136 138 122 Q138 136 100 146 Q62 136 62 122 Z" fill="#8B5CF6" stroke="#5B21B6" stroke-width="2"/><path d="M78 136 L70 162 L86 162 L90 138 Z" fill="#7C3AED" stroke="#5B21B6" stroke-width="2"/>' },
+      { id:'mint', name:'민트 넥타이', svg:'<path d="M68 124 Q100 134 132 124" fill="none" stroke="#10B981" stroke-width="6" stroke-linecap="round"/><polygon points="100,130 92,150 100,162 108,150" fill="#34D399" stroke="#047857" stroke-width="2"/>' },
+      { id:'bowtie', name:'나비넥타이', svg:'<polygon points="100,130 78,120 78,140" fill="#F59E0B" stroke="#92400E" stroke-width="2"/><polygon points="100,130 122,120 122,140" fill="#F59E0B" stroke="#92400E" stroke-width="2"/><circle cx="100" cy="130" r="6" fill="#FBBF24" stroke="#92400E" stroke-width="2"/>' }
+    ],
+    prop: [
+      { id:'none', name:'없음', svg:'' },
+      { id:'bamboo', name:'대나무', svg:'<g transform="rotate(-14 162 128)"><rect x="158" y="64" width="10" height="90" rx="4" fill="#4ADE80" stroke="#15803D" stroke-width="2"/><line x1="158" y1="90" x2="168" y2="90" stroke="#15803D" stroke-width="2.5"/><line x1="158" y1="120" x2="168" y2="120" stroke="#15803D" stroke-width="2.5"/><path d="M168 84 Q186 70 190 88 Q176 92 168 84 Z" fill="#22C55E" stroke="#15803D" stroke-width="1.5"/></g>' },
+      { id:'star', name:'반짝이 별', svg:'<path d="M166 78 L170 88 L180 92 L170 96 L166 106 L162 96 L152 92 L162 88 Z" fill="#FACC15" stroke="#B45309" stroke-width="1.5"/><path d="M34 64 L36 70 L42 72 L36 74 L34 80 L32 74 L26 72 L32 70 Z" fill="#38BDF8"/>' },
+      { id:'heart', name:'하트 풍선', svg:'<path d="M166 104 L166 144" stroke="#94A3B8" stroke-width="2"/><path d="M166 104 C144 88 144 68 158 70 C164 71 166 76 166 76 C166 76 168 71 174 70 C188 68 188 88 166 104 Z" fill="#FB7185" stroke="#BE123C" stroke-width="2"/>' },
+      { id:'book', name:'어휘 책', svg:'<rect x="144" y="122" width="34" height="28" rx="4" fill="#6366F1" stroke="#312E81" stroke-width="2"/><line x1="152" y1="122" x2="152" y2="150" stroke="#E0E7FF" stroke-width="2"/><line x1="158" y1="132" x2="172" y2="132" stroke="#E0E7FF" stroke-width="2"/>' }
+    ],
+    bg: [
+      { id:'lavender', name:'라벤더', css:'radial-gradient(circle at 50% 35%,#F5F3FF,#DDD6FE)' },
+      { id:'bamboo', name:'대나무 숲', css:'linear-gradient(180deg,#DCFCE7 0%,#86EFAC 100%)' },
+      { id:'night', name:'밤하늘', css:'linear-gradient(180deg,#1E1B4B 0%,#4338CA 100%)' },
+      { id:'peach', name:'복숭아', css:'linear-gradient(180deg,#FFEDD5 0%,#FDBA74 100%)' },
+      { id:'mint', name:'민트', css:'linear-gradient(180deg,#CCFBF1 0%,#5EEAD4 100%)' }
+    ]
+  };
+  var P_TABS = [['hat','모자'],['glasses','안경'],['scarf','스카프'],['prop','소품'],['bg','배경']];
+  function getPandaLook(){
+    try{
+      var o = JSON.parse(localStorage.getItem(PKEY) || '{}') || {};
+      return { hat: o.hat || 'leaf', glasses: o.glasses || 'none', scarf: o.scarf || 'none', prop: o.prop || 'none', bg: o.bg || 'lavender' };
+    }catch(e){ return { hat:'leaf', glasses:'none', scarf:'none', prop:'none', bg:'lavender' }; }
+  }
+  function savePandaLook(o){ try{ localStorage.setItem(PKEY, JSON.stringify(o)); }catch(e){} }
+  function findOpt(cat, id){ var a = P_OPTS[cat] || []; for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return a[0]; }
+  function renderPandaHTML(size){
+    var lk = getPandaLook();
+    var sz = size || 140;
+    var bg = findOpt('bg', lk.bg);
+    var ov = findOpt('hat', lk.hat).svg + findOpt('glasses', lk.glasses).svg + findOpt('scarf', lk.scarf).svg + findOpt('prop', lk.prop).svg;
+    return '<div class="sk-panda-stage" style="width:' + sz + 'px;height:' + sz + 'px;background:' + bg.css + '">' +
+      '<img class="sk-panda-base" src="img/mg/panda.webp" alt="팬더 캐릭터" draggable="false"/>' +
+      '<svg class="sk-panda-ov" viewBox="0 0 200 200" aria-hidden="true">' + ov + '</svg>' +
+    '</div>';
+  }
+  function openPandaCust(){
+    var prev = document.getElementById('sk-panda-cust');
+    if(prev && prev.parentNode) prev.parentNode.removeChild(prev);
+    var curTab = 'hat';
+    var lk = getPandaLook();
+    var ov = document.createElement('div');
+    ov.id = 'sk-panda-cust';
+    ov.className = 'sk-pc-ov';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', '팬더 캐릭터 꾸미기');
+    function draw(){
+      var tabsH = P_TABS.map(function(t){
+        return '<button type="button" class="sk-pc-tab' + (curTab===t[0]?' is-on':'') + '" data-pc-tab="' + t[0] + '">' + t[1] + '</button>';
+      }).join('');
+      var itemsH = (P_OPTS[curTab]||[]).map(function(it){
+        var sel = lk[curTab] === it.id;
+        return '<button type="button" class="sk-pc-item' + (sel?' is-on':'') + '" data-pc-cat="' + curTab + '" data-pc-id="' + it.id + '">' +
+          (curTab==='bg' ? '<span class="sk-pc-swatch" style="background:' + it.css + '"></span>' : '') +
+          '<span>' + it.name + '</span></button>';
+      }).join('');
+      ov.innerHTML = '<div class="sk-pc-card">' +
+        '<div class="sk-pc-head"><b>팬더 꾸미기</b><button type="button" class="sk-pc-close" data-pc-close="1" aria-label="닫기">✕</button></div>' +
+        '<div class="sk-pc-preview">' + renderPandaHTML(168) + '</div>' +
+        '<div class="sk-pc-tabs">' + tabsH + '</div>' +
+        '<div class="sk-pc-grid">' + itemsH + '</div>' +
+        '<button type="button" class="sk-btn sk-b-pri sk-pc-save" data-pc-save="1">저장하기</button>' +
+      '</div>';
+    }
+    draw();
+    ov.addEventListener('click', function(e){
+      var t = e.target && e.target.closest ? e.target.closest('[data-pc-tab],[data-pc-id],[data-pc-close],[data-pc-save]') : null;
+      if(!t){ if(e.target === ov) ov.parentNode.removeChild(ov); return; }
+      if(t.hasAttribute('data-pc-close')){ ov.parentNode.removeChild(ov); return; }
+      if(t.hasAttribute('data-pc-tab')){ curTab = t.getAttribute('data-pc-tab'); draw(); return; }
+      if(t.hasAttribute('data-pc-id')){ lk[t.getAttribute('data-pc-cat')] = t.getAttribute('data-pc-id'); savePandaLook(lk); draw(); return; }
+      if(t.hasAttribute('data-pc-save')){ savePandaLook(lk); ov.parentNode.removeChild(ov); try{ if(typeof sktoast==='function') sktoast('팬더 꾸미기를 저장했어요!'); }catch(e2){} }
+    });
+    document.body.appendChild(ov);
+  }
+  window.KGPandaCust = { open: openPandaCust, getLook: getPandaLook, renderHTML: renderPandaHTML, options: P_OPTS };
+
+  // 기본 팬더 캐릭터 탭 반응(통통 튀기)
+  document.addEventListener('click', function(e){
+    var p = e.target && e.target.closest ? e.target.closest('.sk-res-mascot,.kgh-res-mascot,.sk-panda-stage') : null;
+    if(!p) return;
+    p.classList.remove('is-panda-hop');
+    void p.offsetWidth;
+    p.classList.add('is-panda-hop');
+  }, true);
+})();

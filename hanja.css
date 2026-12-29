@@ -476,14 +476,14 @@
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  transform: perspective(260px) rotateX(18deg) !important;
+  transform: perspective(260px) rotateX(27deg) !important;
   transform-origin: center center !important;
   transition: transform 110ms ease, box-shadow 110ms ease !important;
   z-index: 3 !important;
   cursor: pointer;
 }
 .kgh-mapwrap .kgh-node:active {
-  transform: perspective(260px) rotateX(18deg) translateY(5px) !important;
+  transform: perspective(260px) rotateX(27deg) translateY(5px) !important;
 }
 .kgh-mapwrap .kgh-node.is-done {
   z-index: 3 !important;
@@ -521,7 +521,7 @@
 .kgh-ring-wrap {
   position: absolute !important;
   width: 108px !important;
-  height: 112px !important;
+  height: 108px !important;
   transform: translate(-50%, -50%) !important;
   pointer-events: none !important;
   z-index: 1 !important;
@@ -538,13 +538,12 @@
 }
 .kgh-bolt-wrap {
   position: absolute !important;
-  width: 72px !important;
-  height: 72px !important;
-  border-radius: 50% !important;
-  overflow: hidden !important;
-  clip-path: circle(50% at 50% 50%) !important;
-  transform: translate(-50%, -50%) perspective(260px) rotateX(18deg) !important;
-  transform-origin: center center !important;
+  width: 104px !important;
+  height: 104px !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  clip-path: none !important;
+  transform: translate(-50%, -50%) !important;
   pointer-events: none !important;
   z-index: 6 !important;
 }
@@ -837,4 +836,19 @@
   color: #4B3BC9;
   border: 2px solid #DCD6FF;
   box-shadow: 0 3px 0 #DCD6FF;
+}
+
+/* === mega12-20261229: 부수 배지 + 파스텔 연두 링 색상 === */
+.kgh-rad-chip {
+  display: inline-block;
+  margin: 6px auto 2px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #F1EEFF;
+  color: #4E3CC9;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.kgh-ring-wrap path, .kgh-ring-wrap circle {
+  transition: stroke 0.25s ease;
 }

@@ -11,14 +11,14 @@
   var STAGE_SIZE = (DATA.manifest && DATA.manifest.stageSize) || 10;
 
   var PLACEMENT_RULES = [
-    { min: 0, max: 3, grade: '8', label: '8급' },
-    { min: 4, max: 6, grade: '7', label: '7급' },
-    { min: 7, max: 9, grade: '6', label: '6급' },
-    { min: 10, max: 12, grade: '5', label: '5급' },
-    { min: 13, max: 14, grade: '4', label: '4급' },
-    { min: 15, max: 16, grade: '3', label: '3급' },
-    { min: 17, max: 18, grade: '2', label: '2급' },
-    { min: 19, max: 20, grade: '1', label: '1급' }
+    { min: 0, max: 6, grade: '8', label: '8급' },
+    { min: 7, max: 12, grade: '7', label: '7급' },
+    { min: 13, max: 18, grade: '6', label: '6급' },
+    { min: 19, max: 24, grade: '5', label: '5급' },
+    { min: 25, max: 28, grade: '4', label: '4급' },
+    { min: 29, max: 32, grade: '3', label: '3급' },
+    { min: 33, max: 36, grade: '2', label: '2급' },
+    { min: 37, max: 40, grade: '1', label: '1급' }
   ];
 
   var S = {
@@ -152,6 +152,53 @@
     return null;
   }
   migrateLegacyHanjaXP();
+  function vibOn() {
+    try { return localStorage.getItem('vkq_v1.v1.rd.vib') !== '0'; } catch (e) { return true; }
+  }
+  function vibMs() {
+    try {
+      if (window.KGVib && typeof KGVib.ms === 'function') return KGVib.ms();
+      var v = parseInt(localStorage.getItem('vkq_v1.v1.rd.vibMs') || '300', 10);
+      return isNaN(v) ? 300 : v;
+    } catch (e) { return 300; }
+  }
+  function buzz(kind) {
+    try {
+      if (vibOn() && navigator.vibrate) {
+        var ms = vibMs();
+        navigator.vibrate(kind === 'tap' ? Math.min(20, ms) : kind === 'card' ? Math.min(40, ms) : ms);
+      }
+    } catch (e) {}
+  }
+  function radicalSVGFor(it) {
+    var entry = (it && DATA.radicals) ? DATA.radicals[it.radical] : null;
+    if (typeof entry === 'string' && entry.indexOf('<svg') >= 0) {
+      return { name: (it.radMean || it.radical), svg: entry };
+    }
+    if (entry && entry.svg) {
+      var rawSvg = String(entry.svg);
+      var wrapped = rawSvg.indexOf('<svg') >= 0 ? rawSvg : ('<svg viewBox="0 0 100 100" width="72" height="72" aria-hidden="true">' + rawSvg + '</svg>');
+      return { name: entry.name || (it.radMean || it.radical), svg: wrapped };
+    }
+    var rad = (it && it.radical) ? String(it.radical) : '一';
+    var nm = (it && it.radMean) ? String(it.radMean) : rad;
+    return {
+      name: nm,
+      svg: '<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">' +
+        '<rect x="6" y="6" width="68" height="68" rx="16" fill="#EEEBFF" stroke="#C4B5FD" stroke-width="2.5"/>' +
+        '<text x="40" y="53" text-anchor="middle" font-size="40" font-weight="900" fill="#4E3CC9">' + esc(rad) + '</text>' +
+      '</svg>'
+    };
+  }
+  function hardPoolOfGrade(g) {
+    var items = (g && g.items) ? g.items.slice() : [];
+    items.sort(function (a, b) {
+      var sa = (a.totalStrokes || 0) * 2 + (a.strokes || 0) * 2 + (a.radical && a.radical !== a.ch ? 5 : 0);
+      var sb = (b.totalStrokes || 0) * 2 + (b.strokes || 0) * 2 + (b.radical && b.radical !== b.ch ? 5 : 0);
+      return sb - sa;
+    });
+    return items.slice(0, 20);
+  }
   function loadChests() {
     try {
       var a = JSON.parse(localStorage.getItem(CHEST_KEY) || '[]');
@@ -173,7 +220,7 @@
   }
   function chestImgHTML(mode) {
     var m = mode || 'locked';
-    var src = (m === 'claimed') ? 'img/treasure_chest_open.webp?v=1229hanjaunify' : 'img/treasure_chest.webp?v=1229hanjaunify';
+    var src = (m === 'claimed') ? 'img/treasure_chest_open.webp?v=1229mega12' : 'img/treasure_chest.webp?v=1229mega12';
     return '<img class="kgh-chest-img is-' + m + '" src="' + src + '" width="56" height="56" alt="" draggable="false" decoding="async">';
   }
   function toastMsg(msg) {
@@ -243,7 +290,7 @@
     var n = Math.max(1, total || 1), d = Math.max(0, Math.min(n, done || 0));
     var cx = 50, cy = 50, r = 43, out = '';
     if (n === 1) {
-      var sc = d >= 1 ? (col || '#6B5BEF') : '#DFE2EE';
+      var sc = d >= 1 ? (col || '#86EFAC') : '#DCFCE7';
       out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + sc + '" stroke-width="6.5"/>';
     } else {
       var gap = 12, step = 360 / n;
@@ -253,7 +300,7 @@
         var x0 = (cx + r * Math.cos(r0)).toFixed(2), y0 = (cy + r * Math.sin(r0)).toFixed(2);
         var x1 = (cx + r * Math.cos(r1)).toFixed(2), y1 = (cy + r * Math.sin(r1)).toFixed(2);
         var lg = (a1 - a0) > 180 ? 1 : 0;
-        var stroke = i < d ? (col || '#6B5BEF') : '#DFE2EE';
+        var stroke = i < d ? (col || '#86EFAC') : '#DCFCE7';
         out += '<path d="M ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 ' + lg + ' 1 ' + x1 + ' ' + y1 + '" fill="none" stroke="' + stroke + '" stroke-width="6.5" stroke-linecap="round"/>';
       }
     }
@@ -273,10 +320,10 @@
     var items = st.items;
     var pool = allPool(st.gradeId);
     var steps = [];
-    // 1. 부수 개념 카드 (첫 1자, SVG 있을 때)
+    // 1. 부수 개념 카드 (첫 1자 — 모든 급수/한자 100% 표시, SVG 미보유 시 기본 부수 카드 자동 생성)
     var first = items[0];
-    if (first && DATA.radicals && DATA.radicals[first.radical]) {
-      steps.push({ kind: 'morph', item: first, rad: DATA.radicals[first.radical] });
+    if (first) {
+      steps.push({ kind: 'morph', item: first, rad: radicalSVGFor(first) });
     }
     // 2. 모든 한자를 최소 1회 이상 출제 (mean 훈음 고르기 + grid6 한자 찾기 + match 4쌍)
     items.forEach(function (it, idx) {
@@ -326,19 +373,21 @@
     return steps;
   }
 
-  /* 20문제 급수 진단(배치) 테스트: 8급~1급 계층 추출 */
+  /* 최초 1회 40문제 급수 레벨 테스트: 급수별 가장 어려운 20자 풀에서 각 5문제 랜덤 추출 (총 40문항) */
   function buildDiagnosticSteps() {
-    var quotas = [
-      { gid: '8', n: 3 }, { gid: '7', n: 3 }, { gid: '6', n: 3 }, { gid: '5', n: 3 },
-      { gid: '4', n: 2 }, { gid: '3', n: 2 }, { gid: '2', n: 2 }, { gid: '1', n: 2 }
-    ];
     var steps = [];
     var used = {};
-    quotas.forEach(function (q, qi) {
-      var g = gradeObj(q.gid);
+    var gOrder = ['8', '7', '6', '5', '4', '3', '2', '1'];
+    gOrder.forEach(function (gid, qi) {
+      var g = gradeObj(gid);
       if (!g) return;
-      var pool = allPool(q.gid);
-      var picks = shuffle(g.items || []).filter(function (x) { if (used[x.ch]) return false; used[x.ch] = true; return true; }).slice(0, q.n);
+      var pool = allPool(gid);
+      var hard20 = hardPoolOfGrade(g);
+      var picks = shuffle(hard20).filter(function (x) {
+        if (!x || used[x.ch]) return false;
+        used[x.ch] = true;
+        return true;
+      }).slice(0, 5);
       picks.forEach(function (it, idx) {
         var dist = pickDistractors(it, pool, 3);
         var isCharMode = ((qi + idx) % 2 === 1);
@@ -347,7 +396,7 @@
         });
         steps.push({
           kind: 'diag',
-          gradeId: q.gid,
+          gradeId: gid,
           item: it,
           charMode: isCharMode,
           opts: opts,
@@ -355,7 +404,7 @@
         });
       });
     });
-    return steps.slice(0, 20);
+    return steps.slice(0, 40);
   }
 
   function gradeFromScore(score) {
@@ -395,7 +444,7 @@
       if (fsts.length) firstUnfinished = fsts[0].id;
     }
     var totChars = (DATA.manifest && DATA.manifest.totalChars) || 3500;
-    var placedText = prog.placedGrade ? (' · 최근 진단: ' + prog.placedGrade + '급 (' + (prog.lastScore || 0) + '/20)') : '';
+    var placedText = prog.placedGrade ? (' · 최근 진단: ' + prog.placedGrade + '급 (' + (prog.lastScore || 0) + '/40)') : '';
 
     var h = '<div class="kgh-hdr">' +
       '<button type="button" class="kgh-back" data-kgh-act="close" aria-label="닫기">←</button>' +
@@ -406,8 +455,8 @@
     h += '<div class="kgh-body" id="kgh-map-body"><div class="kgh-wrap">';
     h += '<div class="kgh-diag-card">' +
       '<div class="kgh-diag-info">' +
-      '<p class="kgh-diag-t">나의 급수 확인하기 (20문제 테스트)</p>' +
-      '<p class="kgh-diag-s">8급~1급 전 범위 계층 추출 진단' + esc(placedText) + '</p>' +
+      '<p class="kgh-diag-t">나의 급수 레벨 테스트 (40문제)</p>' +
+      '<p class="kgh-diag-s">급수별 고난도 20자 풀에서 5문제씩 총 40문항' + esc(placedText) + '</p>' +
       '</div>' +
       '<button type="button" class="kgh-diag-btn" data-kgh-act="start-diag">테스트</button>' +
       '</div>';
@@ -435,15 +484,15 @@
         var x = Math.round(XS[pxi % XS.length] * KX); pxi++;
         var blockedByChest = !!(prevChestCid && !isChestClaimed(prevChestCid));
         pts.push({ x: x, y: y + 33, st: st, g: g, sidx: i, skipped: skipped, chestLockCid: blockedByChest ? prevChestCid : null });
-        y += 76;
+        y += 152;
         if ((i + 1) % 5 === 0 && i < sts.length - 1) {
           var nextX = Math.round(XS[pxi % XS.length] * KX);
           var cxChest = Math.round((x + nextX) / 2);
-          var cyChest = y + 27;
+          var cyChest = y + 54;
           var cid = 'hchest_g' + g.id + '_' + (i + 1);
           pts.push({ chest: true, cid: cid, prevId: st.id, x: cxChest, y: cyChest });
           prevChestCid = cid;
-          y += 53;
+          y += 106;
         }
       });
       y += 16;
@@ -486,11 +535,10 @@
 
       if (isDone) {
         // 클리어 시 테두리(링)가 사라지지 않고 완료 색(#E0A100)으로 가득 채워 표시 (보카 기둥 포함 균일 간격 동일)
-        nodes += '<span class="kgh-ring-wrap is-done" style="left:' + p.x + 'px;top:' + (p.y + 5.1) + 'px">' + splitRingSVG(1, 1, '#E0A100') + '</span>';
+        nodes += '<span class="kgh-ring-wrap is-done" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 1, '#86EFAC') + '</span>';
         nodes += '<button type="button" class="kgh-node is-done" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" aria-label="' + esc(g.name + ' ' + labelTxt + ' 완료') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#FFC531;box-shadow:0 7px 0 #E0A100;color:#5C3D00">✓</button>';
-        nodes += '<span class="kgh-node-lbl is-done" style="left:' + p.x + 'px;top:' + (p.y + 44) + 'px">' + esc(st.order + '단계') + '</span>';
       } else if (isCur) {
-        nodes += '<span class="kgh-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.1) + 'px">' + splitRingSVG(1, 0, g.color) + '</span>';
+        nodes += '<span class="kgh-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 0, '#86EFAC') + '</span>';
         nodes += '<span class="kgh-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningSVG() + '</span>';
         nodes += '<button type="button" class="kgh-node is-now" data-kgh-act="toggle-pop" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" data-sid="' + esc(st.id) + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:' + g.color + ';box-shadow:0 7px 0 ' + g.dark + '">' + st.order + '</button>';
         var popClosed = (S.popClosedId === String(st.id));
@@ -507,7 +555,6 @@
         nodes += '<button type="button" class="kgh-node is-lock" data-kgh-act="chest-lock-msg" aria-label="' + esc(g.name + ' ' + labelTxt + ' 보물상자 개봉 후 열림') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#E4E5EE;box-shadow:0 7px 0 #CFD1DD;color:#9EA2B3">🔒</button>';
       } else {
         nodes += '<button type="button" class="kgh-node' + (p.skipped ? ' is-skip' : '') + '" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:' + (p.skipped ? '#C7D2FE' : g.color) + ';box-shadow:0 7px 0 ' + (p.skipped ? '#93A3F8' : g.dark) + (p.skipped ? ';color:#312E81' : '') + '">' + st.order + '</button>';
-        nodes += '<span class="kgh-node-lbl" style="left:' + p.x + 'px;top:' + (p.y + 44) + 'px">' + esc(st.order + '단계') + '</span>';
       }
     });
 
@@ -519,7 +566,7 @@
   function renderQuiz() {
     var st = S.steps[S.idx];
     var pct = S.steps.length ? Math.round(((S.idx + (S.fb ? 1 : 0)) / S.steps.length) * 100) : 0;
-    var title = S.mode === 'diag' ? '20문제 급수 진단' : (S.gradeId + '급 · ' + (S.stageIdx + 1) + '단계');
+    var title = S.mode === 'diag' ? '40문제 레벨 테스트' : (S.gradeId + '급 · ' + (S.stageIdx + 1) + '단계');
     var h = '<div class="kgh-hdr">' +
       '<button type="button" class="kgh-back" data-kgh-act="to-map" aria-label="길로 돌아가기">←</button>' +
       '<div class="kgh-hdr-title">' + esc(title) + ' (' + (S.idx + 1) + '/' + S.steps.length + ')</div>' +
@@ -543,7 +590,7 @@
         '<span class="kgh-tag">' + (st.kind === 'diag' ? ('진단 · ' + st.gradeId + '급 수준') : '훈·음 고르기') + '</span>' +
         (askChar
           ? '<p class="kgh-qtitle" style="font-size:24px;margin:18px 0">' + esc(st.item.hun + ' ' + st.item.eum) + '</p><p class="kgh-qsub">알맞은 한자를 고르세요.</p>'
-          : '<div class="kgh-big-ch">' + esc(st.item.ch) + '</div><p class="kgh-qsub">알맞은 훈·음을 고르세요.</p>') +
+          : '<div class="kgh-big-ch">' + esc(st.item.ch) + '</div><p class="kgh-rad-chip">부수: ' + esc(st.item.radical || '-') + (S.fb && st.item.radMean ? ' (' + esc(st.item.radMean) + ')' : '') + ' · 총 ' + (st.item.totalStrokes || '-') + '획</p><p class="kgh-qsub">알맞은 훈·음을 고르세요.</p>') +
         '</div><div class="kgh-opts' + (st.kind === 'mean' ? ' is-grid2' : '') + '">';
       st.opts.forEach(function (o, oi) {
         var cls = 'kgh-opt';
@@ -603,7 +650,7 @@
     else if (S.fb) btnLbl = (S.idx >= S.steps.length - 1) ? '결과 보기' : '계속하기';
     else if (st.kind === 'mean' || st.kind === 'diag') dis = (S.picked === null);
     else if (st.kind === 'grid6') dis = (S.sel3.length !== 3);
-    else if (st.kind === 'match') { dis = Object.keys(S.matchDone).length < st.pairs.length; btnLbl = '다음으로'; }
+    else if (st.kind === 'match') { var allM = Object.keys(S.matchDone).length >= st.pairs.length; dis = !allM; btnLbl = allM ? ((S.idx >= S.steps.length - 1) ? '결과 보기' : '계속하기') : '계속하기'; }
 
     h += '<div class="' + barCls + '">' +
       (S.fb ? '<p class="kgh-fb-msg">' + esc(S.fb.msg) + '</p>' : '') +
@@ -669,7 +716,7 @@
       '<div class="kgh-hdr-title">급수 진단 결과</div>' +
       '</div>';
     h += '<div class="kgh-body"><div class="kgh-wrap"><div class="kgh-qcard">' +
-      '<span class="kgh-tag">20문제 계층 진단 결과</span>' +
+      '<span class="kgh-tag">40문제 레벨 테스트 결과</span>' +
       '<p class="kgh-qtitle" style="font-size:28px;margin:10px 0">' + sc + ' / 20</p>' +
       '<p class="kgh-qtitle" style="color:#4E3CC9">추천 시작 급수: <b>' + esc(rec) + '급</b></p>' +
       '<p class="kgh-qsub">시작 버튼을 누르면 이전 급수는 "진단 완료"로 표시되고 언제든 직접 선택해 학습할 수 있습니다.</p>' +
@@ -733,7 +780,14 @@
   function handleAction(act, btn) {
     if (act === 'close') { S.view = 'closed'; render(); try { if (typeof window.skDraw === 'function') window.skDraw(); } catch (e) {} return; }
     if (act === 'to-map') { S.view = 'map'; render(); return; }
-    if (act === 'start-diag') { startDiag(); return; }
+    if (act === 'start-diag') {
+      var dp = loadProg();
+      if (dp.diagCompleted || Object.keys(dp.doneStages || {}).length > 0) {
+        if (!confirm('40문제 레벨 테스트를 끝까지 완료하면 진행 상황이 새 레벨에 맞게 초기화됩니다. 중도 취소하면 기존 진행은 그대로 보존됩니다. 계속할까요?')) return;
+      }
+      startDiag();
+      return;
+    }
     if (act === 'jump') {
       var jg = btn.getAttribute('data-gid');
       var sec = S.el && S.el.querySelector('#kgh-sec-' + jg);
@@ -776,7 +830,10 @@
       var prog = loadProg();
       prog.placedGrade = targetG;
       prog.lastScore = S.correct;
-      prog.lastTotal = 20;
+      prog.diagCompleted = true;
+      prog.diagPrompted = true;
+      prog.lastTotal = 40;
+      prog.doneStages = {};
       prog.lastAt = Date.now();
       prog.skippedGrades = {};
       var tPos = order.indexOf(String(targetG));
@@ -893,6 +950,11 @@
   }
 
   document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.kgh-ov button, [data-kgh-open]') : null;
+    if (b && !b.disabled) buzz('tap');
+  }, true);
+
+  document.addEventListener('click', function (e) {
     var openBtn = e.target && e.target.closest ? e.target.closest('[data-kgh-open]') : null;
     if (openBtn) {
       e.preventDefault();
@@ -924,6 +986,9 @@
     gradeFromScore: gradeFromScore,
     stagesOfGrade: stagesOfGrade,
     sharedTotalXP: sharedTotalXP,
-    migrateLegacyHanjaXP: migrateLegacyHanjaXP
+    migrateLegacyHanjaXP: migrateLegacyHanjaXP,
+    hardPoolOfGrade: hardPoolOfGrade,
+    radicalSVGFor: radicalSVGFor,
+    buzz: buzz
   };
 })();

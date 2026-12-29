@@ -1027,7 +1027,7 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
   z-index: 1 !important;
   pointer-events: none !important;
   width: 108px !important;
-  height: 112px !important;
+  height: 108px !important;
   animation: sk-ring-breathe-deep 2.6s cubic-bezier(.42, 0, .58, 1) infinite !important;
 }
 #sk a.sk-now-btn {
@@ -1036,13 +1036,12 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
 #sk .sk-bolt-wrap {
   z-index: 6 !important;
   pointer-events: none !important;
-  width: 72px !important;
-  height: 72px !important;
-  border-radius: 50% !important;
-  overflow: hidden !important;
-  clip-path: circle(50% at 50% 50%) !important;
-  transform: translate(-50%, -50%) perspective(260px) rotateX(18deg) !important;
-  transform-origin: center center !important;
+  width: 104px !important;
+  height: 104px !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  clip-path: none !important;
+  transform: translate(-50%, -50%) !important;
 }
 #sk .sk-bolt-wrap .sk-bolt-path {
   stroke-dasharray: 145 190;
@@ -1103,14 +1102,14 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
 #skMap a[data-act="open-stage"]:not(.sk-pop-start):not(.sk-btn),
 #skMap a[data-sk="lvl-lock"]:not(.sk-pop-start):not(.sk-btn),
 #skMap a[data-sk="chest-lock"]:not(.sk-pop-start):not(.sk-btn) {
-  transform: perspective(260px) rotateX(18deg) !important;
+  transform: perspective(260px) rotateX(27deg) !important;
   transform-origin: center center !important;
   transition: transform 110ms ease, box-shadow 110ms ease !important;
 }
 #skMap a[data-act="open-stage"]:not(.sk-pop-start):not(.sk-btn):active,
 #skMap a[data-sk="lvl-lock"]:not(.sk-pop-start):not(.sk-btn):active,
 #skMap a[data-sk="chest-lock"]:not(.sk-pop-start):not(.sk-btn):active {
-  transform: perspective(260px) rotateX(18deg) translateY(5px) !important;
+  transform: perspective(260px) rotateX(27deg) translateY(5px) !important;
 }
 
 /* === polish9-20261229: 올바른 뜻 해설 확대 + 마무리 맞아요(파란 O) / 틀려요(빨간 X) === */
@@ -1251,4 +1250,85 @@ html, body, #sk, #sk .sk-ph, #app {
 @media (max-width: 360px) {
   #sk .sk-home-grid2 { padding-left: 14px; padding-right: 14px; gap: 8px; }
   #sk .sk-home-tile { height: 82px; }
+}
+
+/* === mega12-20261229: 팬더 호흡/갸웃거림 대기 애니메이션 + 탭 통통 반응 + 팬더 꾸미기 스튜디오 === */
+@keyframes sk-panda-idle {
+  0%, 100% { transform: translateY(0) scale(1, 1) rotate(-1.5deg); }
+  50% { transform: translateY(-5px) scale(1.03, 0.98) rotate(2deg); }
+}
+@keyframes sk-panda-hop {
+  0% { transform: translateY(0) scale(1, 1); }
+  25% { transform: translateY(-16px) scale(0.95, 1.07); }
+  55% { transform: translateY(0) scale(1.06, 0.93); }
+  78% { transform: translateY(-6px) scale(0.98, 1.02); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.sk-res-mascot, .kgh-res-mascot, .sk-panda-stage {
+  cursor: pointer;
+  animation: sk-panda-idle 2.8s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
+.sk-res-mascot.is-panda-hop, .kgh-res-mascot.is-panda-hop, .sk-panda-stage.is-panda-hop {
+  animation: sk-panda-hop 0.55s cubic-bezier(.22, 1.25, .36, 1) !important;
+}
+.sk-panda-stage {
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(30, 32, 48, .12);
+}
+.sk-panda-base {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  pointer-events: none;
+  position: relative;
+  z-index: 1;
+}
+.sk-panda-ov {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.sk-pc-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  background: rgba(15, 23, 42, .52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.sk-pc-card {
+  width: 100%;
+  max-width: 390px;
+  background: #fff;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, .32);
+}
+.sk-pc-head { display: flex; align-items: center; justify-content: space-between; font-size: 17px; color: #1E2030; }
+.sk-pc-close { width: 34px; height: 34px; border: 0; border-radius: 10px; background: #F2F3F8; font-size: 16px; font-weight: 900; cursor: pointer; }
+.sk-pc-preview { display: flex; justify-content: center; padding: 14px 0 10px; }
+.sk-pc-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
+.sk-pc-tab { flex: 1; min-width: 52px; height: 34px; border: 0; border-radius: 10px; background: #F2F3F8; color: #4A4E62; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.sk-pc-tab.is-on { background: #6B5BEF; color: #fff; }
+.sk-pc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.sk-pc-item { min-height: 44px; border: 2px solid #E5E7F0; border-radius: 12px; background: #fff; color: #1E2030; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.sk-pc-item.is-on { border-color: #6B5BEF; background: #F1EEFF; color: #4B3BC9; }
+.sk-pc-swatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); flex: none; }
+.sk-pc-save { width: 100%; height: 46px; }
+@media (prefers-reduced-motion: reduce) {
+  .sk-res-mascot, .kgh-res-mascot, .sk-panda-stage,
+  .sk-res-mascot.is-panda-hop, .kgh-res-mascot.is-panda-hop, .sk-panda-stage.is-panda-hop {
+    animation: none !important;
+  }
 }

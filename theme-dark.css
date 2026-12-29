@@ -1152,3 +1152,9 @@ html[data-theme="dark"] .sk-hc.lv8,html[data-theme="dark"] .lk-heat i.lk-h8{back
 html[data-theme="dark"] .sk-hc.lv9,html[data-theme="dark"] .lk-heat i.lk-h9{background:#CCC0FD}
 html[data-theme="dark"] .sk-hc.lv10,html[data-theme="dark"] .lk-heat i.lk-h10{background:#E3DCFF}
 html[data-theme="dark"] .sk-hlegend{color:#9AA0B5}
+
+/* === polish9-20261229: 올바른 뜻 해설 + 파란 O / 빨간 X 다크 테마 === */
+html[data-theme="dark"] #sk .sk-real-exp { background: rgba(32, 35, 47, 0.9); color: #E4E7F2; }
+html[data-theme="dark"] #sk .sk-real-exp b { color: #4ADE80; }
+html[data-theme="dark"] #sk .sk-ox-mark.is-o { color: #60A5FA; }
+html[data-theme="dark"] #sk .sk-ox-mark.is-x { color: #F87171; }

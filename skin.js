@@ -360,7 +360,7 @@ function mapView(){
     var Lx = p.x - 36, Tp = p.y - 36, lbl = E(stTitle(s));
     if(s.sp && done){
       /* 2차 베타처럼 끝낸 스페셜도 일반 단계와 같은 회차 색(구리·은·금)과 체크로 표시 */
-      var tS = tierOf(s.id), rS = [1, 2, 3].filter(function(r){ return roundCount(s, r) > 0; }).length || 1, TS = tS >= 3 ? ['#FFC531', '#E0A100'] : tS === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33'];
+      var tS = tierOf(s.id), rS = roundsOfStage(s).length, TS = tS >= 3 ? ['#FFC531', '#E0A100'] : tS === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33'];
       nodes += '<a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + lbl + ' 완료 · ' + tS + '/' + rS + '회차" style="position:absolute;left:' + (p.x - 38) + 'px;top:' + (p.y - 35) + 'px;width:76px;height:70px;border-radius:24px;background:' + TS[0] + ';box-shadow:0 7px 0 ' + TS[1] + ';display:flex;align-items:center;justify-content:center;cursor:pointer">' + IC(49) + '</a>';
       nodes += '<span aria-hidden="true" style="position:absolute;left:' + (p.x - 60) + 'px;width:120px;text-align:center;top:' + (p.y + 43) + 'px"><span style="font-size:12px;font-weight:700;color:#7A5A00;background:#FFF1C7;border-radius:99px;padding:3px 9px;white-space:nowrap">' + E(spLabel(s.sp)) + ' 스페셜 · ' + tS + '/' + rS + '회차</span></span>';
     } else if(s.sp){
@@ -368,7 +368,7 @@ function mapView(){
       nodes += '<a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + lbl + '" style="position:absolute;left:' + (p.x - 38) + 'px;top:' + (p.y - 35) + 'px;width:76px;height:70px;border-radius:24px;background:' + (done ? '#FFF6DB' : '#fff') + ';border:2.5px dashed ' + (done ? '#F0B323' : '#9C8FF5') + ';display:flex;align-items:center;justify-content:center;color:' + col + ';cursor:pointer' + (open ? '' : ';opacity:.6') + (now ? ';box-shadow:0 0 0 8px rgba(107,91,239,.14)' : '') + '">' + spIc(s.sp) + '</a>';
       nodes += '<span style="position:absolute;left:' + (p.x - 46) + 'px;width:92px;text-align:center;top:' + (p.y + 41) + 'px"><span style="font-size:12px;font-weight:700;color:#4B3BC9;background:#EEEBFF;border-radius:99px;padding:3px 9px;white-space:nowrap">' + E(spLabel(s.sp)) + ' 스페셜</span></span>';
     } else if(done){
-      var tno = tierOf(s.id), rMax = [1, 2, 3].filter(function(r){ return roundCount(s, r) > 0; }).length || 1, TC = tno >= 3 ? ['#FFC531', '#E0A100'] : tno === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33'];
+      var tno = tierOf(s.id), rMax = roundsOfStage(s).length, TC = tno >= 3 ? ['#FFC531', '#E0A100'] : tno === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33'];
       nodes += '<span aria-hidden="true" style="position:absolute;left:' + (p.x - 24) + 'px;top:' + (p.y + 40) + 'px;width:48px;text-align:center;font-size:11px;font-weight:900;color:#7A5A00">' + tno + '/' + rMax + '회차</span>';
       nodes += '<a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + ' 완료 · ' + tno + '/' + rMax + '회차" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:' + TC[0] + ';box-shadow:0 7px 0 ' + TC[1] + ';display:flex;align-items:center;justify-content:center;cursor:pointer">' + IC(49) + '</a>';
     } else if(now || open){
@@ -388,7 +388,7 @@ function mapView(){
       var myAv = ''; try{ if(window.V2Avatar && V2Avatar.hasSaved()) myAv = V2Avatar.thumbHTML(78, 'glad', null, 98); }catch(e){}
       if(myAv) nodes += '<span class="sk-mapme" style="left:' + fx + 'px;top:' + (p.y - 30) + 'px">' + myAv + '</span>';
       else nodes += '<img src="' + P(meWho(), 'talk', 'full') + '" alt="" style="position:absolute;left:' + fx + 'px;top:' + (p.y - 30) + 'px;z-index:6;width:86px;height:102px;object-fit:cover;object-position:50% 0;border-radius:0;box-shadow:none;background:transparent">';
-      var round = Math.min(3, tierOf(s.id) + 1), best = bestOf(s.id);
+      var round = Math.min(roundsOfStage(s).length, tierOf(s.id) + 1), best = bestOf(s.id);
       var _popClosed = SK.popClosedId === String(s.id);
       nodes += '<div class="sk-card sk-map-pop ' + (_popClosed ? 'is-closed' : 'is-open') + '" data-pop-id="' + E(s.id) + '" style="position:absolute;left:24px;right:24px;top:' + (p.y + (s.sp ? 70 : 72)) + 'px;padding:16px 16px 16px 18px;border:2px solid #DCD6FF;display:' + (_popClosed ? 'none' : 'flex') + ';flex-direction:column;align-items:stretch;gap:12px;z-index:80"><span style="position:absolute;left:' + Math.max(20, Math.min(MW - 84, p.x - 34)) + 'px;top:-11px;width:20px;height:20px;background:#fff;border-left:2px solid #DCD6FF;border-top:2px solid #DCD6FF;transform:rotate(45deg)"></span><div style="flex:1;min-width:0"><span class="sk-tag" style="height:24px;font-size:12px">' + E(s.order + '단계') + '</span><p style="font-size:17px;font-weight:900;margin-top:6px">' + lbl + '</p><p class="sk-sub" style="margin-top:2px">' + round + '회차 · ' + roundCount(s, round) + '문항 · ' + (best ? '최고 ' + best + '점' : '최고 점수 없음') + '</p></div><a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" class="sk-btn sk-b-pri sk-pop-start">시작</a></div>';
     }
@@ -465,6 +465,14 @@ function conceptOf(st){
   return c;
 }
 var ROUND_SUB = ['', '기본 문제', '응용·함정', '고난도'];
+function roundsOfStage(st){
+  var maxR = (window.MF && Array.isArray(MF.rounds) && MF.rounds.length) ? MF.rounds.length : 5;
+  var out = [];
+  for(var r = 1; r <= maxR; r++){
+    if(!st || roundCount(st, r) > 0) out.push(r);
+  }
+  return out.length ? out : [1];
+}
 function stageSheet(st){
   if(!st) return '';
   var c = conceptOf(st), tp = stTopicOf(st), open = st.status === 'ready' && isStageOpen(st);
@@ -479,13 +487,13 @@ function stageSheet(st){
   if(st.status === 'soon') h += '<p style="margin-top:14px;background:#F4F5F9;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.5">준비 중인 단계예요. 문항이 채워지면 바로 풀 수 있어요.</p>';
   else if(!open) h += '<p style="margin-top:14px;background:#F4F5F9;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.5;display:flex;gap:8px;align-items:center">' + IC(81) + '<span>앞 단계를 80점 이상으로 끝내면 열려요.</span></p>';
   h += '<div style="margin-top:14px;display:flex;flex-direction:column;gap:9px">';
-  var orb = [['#18B47B', '#0F8A5C'], ['#9AA3B5', '#7A8397'], ['#F0B323', '#C98A00']];
-  [1, 2, 3].forEach(function(r){
+  var orb = [['#18B47B', '#0F8A5C'], ['#6B5BEF', '#4F3FD0'], ['#F0B323', '#C98A00'], ['#0EA5E9', '#0369A1'], ['#EC4899', '#BE185D']];
+  roundsOfStage(st).forEach(function(r){
     var n = roundCount(st, r), rd = MF.rounds[r - 1];
     var cleared = tierOf(st.id) >= r, rOpen = n > 0 && isRoundOpen(st, r);
-    var o = cleared || rOpen ? (r === 2 && !cleared ? ['#6B5BEF', '#4F3FD0'] : orb[r - 1]) : ['#9AA3B5', '#7A8397'];
+    var o = cleared || rOpen ? orb[(r - 1) % orb.length] : ['#9AA3B5', '#7A8397'];
     var best = num(K.best(st.id, r));
-    var sub = ROUND_SUB[r] + ' ' + n + '문항 · ' + (n === 0 ? '준비 중' : cleared ? '완료' + (best ? ' · 최고 ' + best + '점' : '') : rOpen ? '도전할 수 있어요' : (r === 1 ? '앞 단계를 끝내면 열림' : (r - 1) + '회차를 80점 이상으로 끝내면 열림'));
+    var sub = (ROUND_SUB[r] || (r + '회차')) + ' ' + n + '문항 · ' + (n === 0 ? '준비 중' : cleared ? '완료' + (best ? ' · 최고 ' + best + '점' : '') : rOpen ? '도전할 수 있어요' : (r === 1 ? '앞 단계를 끝내면 열림' : (r - 1) + '회차를 80점 이상으로 끝내면 열림'));
     var _lockMsg = r === 1 ? '앞 단계를 80점 이상으로 끝내면 열려요.' : (r - 1) + '회차를 80점 이상으로 끝내면 열려요.';
     h += '<button type="button" class="sk-tier-card' + (rOpen ? ' is-open' : ' is-locked') + '" ' + (rOpen ? ('data-act="start-round" data-id="' + st.id + '" data-round="' + r + '"') : ('data-sk="tier-lock" data-msg="' + E(_lockMsg) + '" aria-disabled="true"')) + ' style="display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:18px;border:2px solid ' + (rOpen ? '#DCD6FF' : '#ECEDF3') + ';background:#fff;text-align:left;cursor:' + (rOpen ? 'pointer' : 'not-allowed') + ';font:inherit;color:inherit"><span style="width:40px;height:40px;border-radius:50%;background:' + o[0] + ';box-shadow:0 3px 0 ' + o[1] + ';color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none">' + r + '</span><span style="flex:1;min-width:0"><b style="font-size:15px">' + E(rd ? rd.name + ' · ' + rd.medal : r + '회차') + '</b><span class="sk-sub" style="display:block;font-size:12.5px">' + E(sub) + '</span></span>' +
       (rOpen ? '<span class="sk-btn ' + (cleared ? 'sk-b-gho' : 'sk-b-pri') + '" style="height:42px;font-size:14px;padding:0 14px;flex:none;pointer-events:none">' + (cleared ? '다시 풀기' : '시작') + '</span>' : '<span style="color:#A3A6B6;flex:none">' + IC(81) + '</span>') + '</button>';
@@ -713,9 +721,9 @@ function quizView(){
         var realExp = '';
         if(r.pos === '틀려요' || !r.ok){
           var rawE = String(r.exp || '').replace(/^틀린 뜻풀이입니다\.\s*/, '').replace(/^맞는 뜻풀이입니다\.\s*/, '').trim();
-          if(rawE) realExp = '<div style="margin-top:5px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,0.75);font-size:12.5px;line-height:1.45;color:#2E3148"><b style="color:#0B7A51">올바른 뜻:</b> ' + E(rawE) + '</div>';
+          if(rawE) realExp = '<div class="sk-real-exp"><b>올바른 뜻:</b> ' + E(rawE) + '</div>';
         }
-        return '<div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:14px;background:' + (r.ok ? '#EBF9F3' : '#FFF5E6') + '"><div style="display:flex;align-items:flex-start;gap:10px">' + CHK(r.ok).replace('margin-left:auto;', '') + '<span style="flex:1;line-height:1.4;font-size:13.5px">' + (stkPh(r) ? Rt(r.ex) : ('<b>' + wHtml + '</b>' + (r.ex ? ' · ' + Rt(r.ex) : ''))) + '</span><span style="display:flex;flex-direction:column;align-items:flex-end;flex:none;gap:2px"><b style="font-size:13px">' + E(r.pos) + '</b>' + (r.ok ? '' : '<span class="sk-sub" style="font-size:11px;color:#B45309">내 답 ' + E(r.mine) + '</span>') + '</span></div>' + realExp + '</div>';
+        return '<div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:14px;background:' + (r.ok ? '#EBF9F3' : '#FFF5E6') + '"><div style="display:flex;align-items:flex-start;gap:10px">' + CHK(r.ok).replace('margin-left:auto;', '') + '<span style="flex:1;line-height:1.4;font-size:13.5px">' + (stkPh(r) ? Rt(r.ex) : ('<b>' + wHtml + '</b>' + (r.ex ? ' · ' + Rt(r.ex) : ''))) + '</span><span style="display:flex;flex-direction:column;align-items:flex-end;flex:none;gap:2px"><b class="sk-sum-ans">' + (r.pos === '맞아요' ? '<span class="sk-ox-mark is-o" aria-label="맞아요">O</span>' : r.pos === '틀려요' ? '<span class="sk-ox-mark is-x" aria-label="틀려요">X</span>' : E(r.pos)) + '</b>' + (r.ok ? '' : '<span class="sk-sub" style="font-size:12px;color:#B45309">내 답 ' + (r.mine === '맞아요' ? '<span class="sk-ox-mark is-o is-sm" aria-label="맞아요">O</span>' : r.mine === '틀려요' ? '<span class="sk-ox-mark is-x is-sm" aria-label="틀려요">X</span>' : E(r.mine)) + '</span>') + '</span></div>' + realExp + '</div>';
       }).join('') + '</div>');
     } else {
       var c5 = d5.cards[d5.idx] || {}, fl = SK.flash, plh = stkPh(c5), left5 = d5.cards.length - d5.idx;
@@ -988,7 +996,7 @@ function resultView(){
   if(run.reason === 'done' && run.passed && nxOpen) h += '<button type="button" data-act="next-stage" data-id="' + nx.id + '" class="sk-btn sk-b-pri">다음 단계로 · ' + E(String(nx.title).length > 14 ? String(nx.title).slice(0, 13) + '…' : nx.title) + '</button>';
   else if(run.reason === 'done' && run.passed) h += '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-pri">지도로 돌아가기</button>';
   else h += '<button type="button" data-act="retry-round" class="sk-btn ' + (wrongN ? 'sk-b-gho' : 'sk-b-pri') + '">' + (rev ? '회차 전체 다시 풀기' : run.redo ? '다시 풀기' : '다시 풀기 · 80점이면 통과') + '</button>';
-  var others = [1, 2, 3].filter(function(r){ return r !== run.round && roundCount(m, r) > 0 && isRoundOpen(m, r); }), canNext = others.length > 0;
+  var others = roundsOfStage(m).filter(function(r){ return r !== run.round && isRoundOpen(m, r); }), canNext = others.length > 0;
   h += '<div style="display:flex;gap:10px">' + (run.reason === 'done' && run.passed ? '<button type="button" data-act="retry-round" class="sk-btn sk-b-gho" style="flex:1;font-size:15px">' + IC(19) + '다시 풀기</button>' : '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-gho" style="flex:1;font-size:15px">지도로</button>') +
     (canNext ? others.map(function(nr){ return '<button type="button" data-act="start-round" data-id="' + m.id + '" data-round="' + nr + '" class="sk-btn sk-b-gho" style="flex:1;font-size:15px">' + nr + '회차' + (others.length > 1 ? '' : ' 풀기') + '</button>'; }).join('') : (run.reason === 'done' && run.passed ? '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-gho" style="flex:1;font-size:15px">지도로</button>' : '')) + '</div>';
   if(h.indexOf('data-act="go-map-keep"') < 0) h += '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-gho" style="font-size:15px">지도로 돌아가기</button>'; /* 14회차 [1]: 버튼 줄 안이 아닌 바깥 세로 묶음 안에 */ /* Nam 12-25: 결과에서 늘 지도로 갈 수 있게 */
